@@ -1,8 +1,99 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1021,
+  "total_competitions": 1022,
   "separated_by_year": true,
   "competitions": [
+    {
+      "wa_id": 7246691,
+      "name": "Benita Willis Shield, QSAC Warm Up Track, Brisbane (AUS)",
+      "raw_name": "Benita Willis Shield",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-11-28",
+      "category": "F",
+      "venue": "QSAC Warm Up Track, Brisbane (AUS)",
+      "indoor": false,
+      "dates_seen": [
+        "28 NOV 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Jalen RUCKER",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "7.92",
+          "place": "1.",
+          "performance_score": 1163,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.0"
+        },
+        {
+          "athlete": "Colby EDDOWES",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "7.22",
+          "place": "2.",
+          "performance_score": 1010,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.9"
+        },
+        {
+          "athlete": "Cruz COLLINS",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "6.94",
+          "place": "3.",
+          "performance_score": 949,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.0"
+        },
+        {
+          "athlete": "Hamish MACINTOSH",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "6.77",
+          "place": "4.",
+          "performance_score": 912,
+          "round": "Final",
+          "remark": "",
+          "wind": "+3.6"
+        },
+        {
+          "athlete": "Hamish MACINTOSH",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "6.46",
+          "place": "",
+          "performance_score": 844,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.0"
+        },
+        {
+          "athlete": "Josiah FANNING",
+          "country": "AUS",
+          "date": "28 NOV 2026",
+          "mark": "6.22",
+          "place": "5.",
+          "performance_score": 792,
+          "round": "Final",
+          "remark": "",
+          "wind": "+4.3"
+        }
+      ],
+      "results_count": 6,
+      "total_results_count": 6,
+      "best_mark": 7.92,
+      "avg_mark": 6.92,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": true,
+      "is_tour_or_major": false
+    },
     {
       "wa_id": 7245125,
       "name": "The 8th Nihon University Competition, Nihon University Stadium, Tokyo (JPN)",
@@ -71749,6 +71840,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-11-26T01:55:14.492444",
+  "updated_at": "2026-12-01T22:14:39.931203",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
