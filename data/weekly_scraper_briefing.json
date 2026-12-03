@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01",
-  "rank_date": "2026-11-24",
-  "prev_rank_date": "2026-11-17",
+  "generated_at": "2026-12-03",
+  "rank_date": "2026-12-01",
+  "prev_rank_date": "2026-11-24",
   "luka": {
     "rank": 69,
     "score": 1144,
@@ -9,15 +9,15 @@
     "delta_score": 0,
     "eu_rank": 27,
     "ger_rank": 4,
-    "rank_date": "2026-11-24"
+    "rank_date": "2026-12-01"
   },
-  "summary_note": "WA Ranking-Stand (2026-11-24): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 5 Top-100 Änderungen seit 2026-11-17. Kalender: 785 Meetings (+87 neu / -90 entfernt / 0 Kat.-Updates).",
-  "ranking_diff_summary": "5 Top-100 Änderungen seit 2026-11-17",
+  "summary_note": "WA Ranking-Stand (2026-12-01): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 3 Top-100 Änderungen seit 2026-11-24. Kalender: 785 Meetings (+785 neu / -0 entfernt / 0 Kat.-Updates).",
+  "ranking_diff_summary": "3 Top-100 Änderungen seit 2026-11-24",
   "calendar_diff": {
     "total_kept": 785,
     "removed_unrelevant": 0,
-    "added_count": 87,
-    "removed_count": 90,
+    "added_count": 785,
+    "removed_count": 0,
     "category_changed_count": 0,
     "category_counts": {
       "D": 51,
@@ -33,6 +33,36 @@
     },
     "notable_added": [
       {
+        "id": "wa-7247355",
+        "date": "2026-12-05",
+        "displayDate": "05. DEZ 2026",
+        "name": "Visit Winston-Salem College Kickoff",
+        "city": "NC",
+        "country": "USA",
+        "category": "D",
+        "tier": "Challenger"
+      },
+      {
+        "id": "wa-7248674",
+        "date": "2026-12-12",
+        "displayDate": "12. DEZ 2026",
+        "name": "Premier Track Classic",
+        "city": "KY",
+        "country": "USA",
+        "category": "D",
+        "tier": "Challenger"
+      },
+      {
+        "id": "wa-7249250",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "17. Hallenmeeting des TLV u. Thür. Hallen-LM 3000m",
+        "city": "Erfurt",
+        "country": "GER",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
         "id": "wa-7250156",
         "date": "2027-01-09",
         "displayDate": "09. JAN 2027",
@@ -43,12 +73,172 @@
         "tier": "National Permit"
       },
       {
+        "id": "wa-7246421",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Rush Athletic Club Track and Field Meeting",
+        "city": "Marsa",
+        "country": "MLT",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248255",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "The Nor'Easter",
+        "city": "MA",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7247747",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "7. Frankfurter Wintercup",
+        "city": "Frankfurt",
+        "country": "GER",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7245622",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Ivy vs. America East Schedule",
+        "city": "NH",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248386",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Floraspelen",
+        "city": "Skelleftea",
+        "country": "SWE",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
         "id": "wa-7249928",
         "date": "2027-01-09",
         "displayDate": "09. JAN 2027",
         "name": "LCZ Hallenmeeting",
         "city": "Zürich",
         "country": "SUI",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7247073",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "NTA/NW Interclub Round 7A",
+        "city": "Launceston",
+        "country": "AUS",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249558",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Randers Indoor",
+        "city": "Randers",
+        "country": "DEN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249276",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Landeshallenmeisterschaften Hamburg / Schleswig-Holstein Männer, Frauen, Jugend U18",
+        "city": "Hamburg",
+        "country": "GER",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248940",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "Vert et Or Invitation",
+        "city": "Sherbrooke",
+        "country": "CAN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248932",
+        "date": "2027-01-09",
+        "displayDate": "09. JAN 2027",
+        "name": "VS indoor",
+        "city": "Gent",
+        "country": "BEL",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248943",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "Halowy mityng DZLA",
+        "city": "Wrocław",
+        "country": "POL",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249517",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "Provas Preparação - Triatlo S16",
+        "city": "Lisboa",
+        "country": "POR",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248469",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "Journée Open CJES LHDFA",
+        "city": "Liévin",
+        "country": "FRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248670",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "BFTTA Indoor Series 2",
+        "city": "London",
+        "country": "GBR",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248665",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "4J scottishathletics National Indoor Open",
+        "city": "Glasgow",
+        "country": "GBR",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249066",
+        "date": "2027-01-10",
+        "displayDate": "10. JAN 2027",
+        "name": "Středočeský krajský přebor mužů, žen, dorostenců, dorostenek, juniorů a juniorek",
+        "city": "Praha",
+        "country": "CZE",
         "category": "F",
         "tier": "National Permit"
       },
@@ -73,412 +263,215 @@
         "tier": "National Permit"
       },
       {
-        "id": "wa-7249935",
-        "date": "2027-01-15",
-        "displayDate": "15. JAN 2027",
-        "name": "UW Preview",
-        "city": "WA",
-        "country": "USA",
+        "id": "wa-7249511",
+        "date": "2027-01-11",
+        "displayDate": "11. JAN 2027",
+        "name": "Wingate #1 Winter",
+        "city": "Wingate",
+        "country": "ISR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250158",
-        "date": "2027-01-15",
-        "displayDate": "15. JAN 2027",
-        "name": "Virginia Tech Invitational",
-        "city": "VA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250196",
-        "date": "2027-01-16",
-        "displayDate": "16. JAN 2027",
-        "name": "Campeonato Distrital Sub23 e Absoluto",
-        "city": "Vagos",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250128",
-        "date": "2027-01-16",
-        "displayDate": "16. JAN 2027",
-        "name": "Mistrovství LKAS ve vícebojích a chůzi",
-        "city": "Jablonec nad Nisou",
+        "id": "wa-7248572",
+        "date": "2027-01-11",
+        "displayDate": "11. JAN 2027",
+        "name": "Czech Academic Indoor Athletics Championships",
+        "city": "Praha",
         "country": "CZE",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250154",
-        "date": "2027-01-16",
-        "displayDate": "16. JAN 2027",
-        "name": "Bob Parks Memorial",
-        "city": "MI",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250195",
-        "date": "2027-01-16",
-        "displayDate": "16. JAN 2027",
-        "name": "KS Dynamic Cup Combined Events",
-        "city": "Spala",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250183",
-        "date": "2027-01-16",
-        "displayDate": "16. JAN 2027",
-        "name": "Ogólnopolski mityng Łódzkiego Okręgowego Związku Lekkiej Atletyki",
-        "city": "Łódź",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250199",
-        "date": "2027-01-17",
-        "displayDate": "17. JAN 2027",
-        "name": "Halowy mityng LA w Aleksandrowie Łódzkim",
-        "city": "Aleksandrów Łódzki",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250166",
-        "date": "2027-01-17",
-        "displayDate": "17. JAN 2027",
-        "name": "Ogólnopolski mityng lekkoaltetyczny MKL Toruń",
-        "city": "Toruń",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250210",
-        "date": "2027-01-20",
-        "displayDate": "20. JAN 2027",
-        "name": "International Indoor Athletics meeting \" Lokomotiv\"",
-        "city": "Plovdiv",
-        "country": "BUL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250155",
-        "date": "2027-01-22",
-        "displayDate": "22. JAN 2027",
-        "name": "Doc Hale Invitational",
-        "city": "VA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247884",
-        "date": "2027-01-23",
-        "displayDate": "23. JAN 2027",
-        "name": "VI Memorial Alessio Giovannini",
-        "city": "Ancona",
-        "country": "ITA",
-        "category": "D",
-        "tier": "Challenger"
-      },
-      {
-        "id": "wa-7250120",
-        "date": "2027-01-23",
-        "displayDate": "23. JAN 2027",
-        "name": "Upper Austrian U18 and U20 Indoor Championships",
-        "city": "Linz",
-        "country": "AUT",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250177",
-        "date": "2027-01-23",
-        "displayDate": "23. JAN 2027",
-        "name": "Mityng pamięci Ireny Szewińskiej",
-        "city": "Toruń",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250149",
-        "date": "2027-01-23",
-        "displayDate": "23. JAN 2027",
-        "name": "Allianz Championnats LBFA indoor TC & U20 + AV marche TC",
-        "city": "Louvain-La-Neuve",
-        "country": "BEL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250159",
-        "date": "2027-01-24",
-        "displayDate": "24. JAN 2027",
-        "name": "Compétition indoor du MOHA TC",
-        "city": "Obourg",
-        "country": "BEL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250006",
-        "date": "2027-01-24",
-        "displayDate": "24. JAN 2027",
-        "name": "Campionato Galicia U23 short track",
-        "city": "Ourense",
-        "country": "ESP",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250170",
-        "date": "2027-01-24",
-        "displayDate": "24. JAN 2027",
-        "name": "Grzegorz Dunecki Memorial",
-        "city": "Toruń",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250064",
-        "date": "2027-01-29",
-        "displayDate": "29. JAN 2027",
-        "name": "Göteborgs Inomhus",
-        "city": "Göteborg",
-        "country": "SWE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250220",
-        "date": "2027-01-29",
-        "displayDate": "29. JAN 2027",
-        "name": "Campeonato Tamaulipeco de Pista y Campo \"Dania Aguillon\"",
-        "city": "",
-        "country": "MEX",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7249952",
-        "date": "2027-01-29",
-        "displayDate": "29. JAN 2027",
-        "name": "UW Invite/Mile City",
-        "city": "WA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250087",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "1° Meeting Internazionale Indoor Città di Ancona",
-        "city": "Ancona",
-        "country": "ITA",
-        "category": "C",
-        "tier": "Bronze"
-      },
-      {
-        "id": "wa-7250184",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Halowe Mistrzostwa Woj. Łódzkiego U18 & U20",
-        "city": "Spala",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7249942",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Championnat Intermediaire",
-        "city": "Les Abymes",
+        "id": "wa-7249677",
+        "date": "2027-01-13",
+        "displayDate": "13. JAN 2027",
+        "name": "Meeting du Val de Marne Indoor",
+        "city": "Paris",
         "country": "FRA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7249943",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Championnat de la Réunion U18-U20-U23 + Lancers Longs",
-        "city": "L'etang sale",
-        "country": "FRA",
+        "id": "wa-7248875",
+        "date": "2027-01-14",
+        "displayDate": "14. JAN 2027",
+        "name": "NYRR Night at the Races #3",
+        "city": "NY",
+        "country": "USA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250065",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Hissmoforsspelen",
-        "city": "Ås",
-        "country": "SWE",
+        "id": "wa-7247213",
+        "date": "2027-01-14",
+        "displayDate": "14. JAN 2027",
+        "name": "Jimmy Carnes",
+        "city": "FL",
+        "country": "USA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250121",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Upper Austrian Indoor Championships",
-        "city": "Linz",
-        "country": "AUT",
+        "id": "wa-7245541",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Bearson/Gathje Classic",
+        "city": "MN",
+        "country": "USA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250169",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Ogólnopolski mityng Łódzkiego Okręgowego Związku Lekkiej Atletyki",
-        "city": "Spala",
-        "country": "POL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250221",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "XI Encuentro Invernal Atletissimo",
-        "city": "Ciudad de México",
-        "country": "MEX",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250003",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Dunakanyar Kupa - 2. forduló",
-        "city": "Vác",
-        "country": "HUN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250130",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Mistrovství LKAS + KHKAS open",
-        "city": "Jablonec nad Nisou",
-        "country": "CZE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250010",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Mistrovství Pardubického kraje a kraje Vysočina v hale",
-        "city": "Ostrava",
-        "country": "CZE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7249944",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Munster Indoor Championships",
-        "city": "Nenagh",
-        "country": "IRL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250015",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Campionato Galicia absoluto short track",
-        "city": "Ourense",
-        "country": "ESP",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7250223",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "SantaClaus hallit",
-        "city": "Rovaniemi",
+        "id": "wa-7248980",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Hipposhallit 1",
+        "city": "Jyväskylä",
         "country": "FIN",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7250150",
-        "date": "2027-02-04",
-        "displayDate": "04. FEB 2027",
-        "name": "UNLV Elite",
-        "city": "NV",
+        "id": "wa-7249460",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Campeonatos Regionais e Inverno Sub 14 e Sub 16",
+        "city": "Câmara de Lobos",
+        "country": "POR",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248524",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "18th Annual uOttawa Winter Classic",
+        "city": "Ottawa",
+        "country": "CAN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248907",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "The VA Showcase",
+        "city": "VA",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249570",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Spokane Sports Showcase",
+        "city": "WA",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7246817",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Indiana Invitational",
+        "city": "IN",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7249678",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "2e soirée du Cdavo",
+        "city": "Eaubonne",
+        "country": "FRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7246823",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Fred Foot Classic",
+        "city": "Toronto",
+        "country": "CAN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7247758",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Orange and Purple Invitational",
+        "city": "SC",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248512",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Golden Bear Open",
+        "city": "Edmonton",
+        "country": "CAN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7248468",
+        "date": "2027-01-15",
+        "displayDate": "15. JAN 2027",
+        "name": "Arkansas Invitational",
+        "city": "AR",
         "country": "USA",
         "category": "F",
         "tier": "National Permit"
       }
     ],
     "category_changes": [],
-    "summary_text": "Kalender: 785 Meetings (+87 neu / -90 entfernt / 0 Kat.-Updates)"
+    "summary_text": "Kalender: 785 Meetings (+785 neu / -0 entfernt / 0 Kat.-Updates)"
   },
   "ranking_movers": [
     {
-      "name": "Heng SHU",
-      "country": "CHN",
-      "rank": 33,
-      "score": 1185,
-      "delta_rank": -4,
-      "delta_score": -12
+      "name": "Jalen RUCKER",
+      "country": "AUS",
+      "rank": 54,
+      "score": 1156,
+      "delta_rank": 2,
+      "delta_score": 3
     },
     {
-      "name": "Isaac GRIMES",
+      "name": "Tyler NICHOLS",
       "country": "USA",
-      "rank": 29,
-      "score": 1197,
-      "delta_rank": 1,
+      "rank": 55,
+      "score": 1156,
+      "delta_rank": -1,
       "delta_score": 0
     },
     {
-      "name": "Gregory FOSTER",
-      "country": "USA",
-      "rank": 30,
-      "score": 1196,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Emiliano LASA",
-      "country": "URU",
-      "rank": 31,
-      "score": 1193,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Steffin MCCARTER",
-      "country": "USA",
-      "rank": 32,
-      "score": 1188,
-      "delta_rank": 1,
+      "name": "Vladyslav MAZUR",
+      "country": "UKR",
+      "rank": 56,
+      "score": 1156,
+      "delta_rank": -1,
       "delta_score": 0
     }
   ],
   "recent_relevant_results": [
+    {
+      "date": "2026-11-28",
+      "name": "UJ Summer Challenge, UJ Stadium, Johannesburg (RSA)",
+      "category": "F",
+      "best_mark": 8.03,
+      "luka_mark": null,
+      "marks_over_8m": 1,
+      "winner": "Luvo MANYONGA (RSA) – 8.03m"
+    },
     {
       "date": "2026-11-28",
       "name": "Benita Willis Shield, QSAC Warm Up Track, Brisbane (AUS)",
@@ -559,15 +552,6 @@
       "luka_mark": null,
       "marks_over_8m": 0,
       "winner": "Yukiya ONISHI (JPN) – 7.91m"
-    },
-    {
-      "date": "2026-09-04",
-      "name": "Allianz Memorial van Damme 2026, Boudewijnstadion, Bruxelles",
-      "category": "GW",
-      "best_mark": 8.46,
-      "luka_mark": null,
-      "marks_over_8m": 3,
-      "winner": "Tajay GAYLE (JAM) – 8.46m"
     }
   ],
   "upcoming_meetings": [

@@ -1,8 +1,198 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1022,
+  "total_competitions": 1023,
   "separated_by_year": true,
   "competitions": [
+    {
+      "wa_id": 7247568,
+      "name": "UJ Summer Challenge, UJ Stadium, Johannesburg (RSA)",
+      "raw_name": "UJ Summer Challenge",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-11-28",
+      "category": "F",
+      "venue": "UJ Stadium, Johannesburg (RSA)",
+      "indoor": true,
+      "dates_seen": [
+        "28 NOV 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Luvo MANYONGA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "8.03",
+          "place": "1.",
+          "performance_score": 1187,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Asande MTHEMBU",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "7.94",
+          "place": "2.",
+          "performance_score": 1167,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.2"
+        },
+        {
+          "athlete": "Levi Luke FICK",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "7.50",
+          "place": "1.",
+          "performance_score": 1071,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.8"
+        },
+        {
+          "athlete": "Khotso MOTSAMAI",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "7.23",
+          "place": "1.",
+          "performance_score": 1012,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.6"
+        },
+        {
+          "athlete": "Monghla MATISA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "7.09",
+          "place": "1.",
+          "performance_score": 982,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.4"
+        },
+        {
+          "athlete": "Hanno DE KLERK",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.80",
+          "place": "2.",
+          "performance_score": 918,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.8"
+        },
+        {
+          "athlete": "Modisane MAKOBE",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.70",
+          "place": "3.",
+          "performance_score": 897,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.2"
+        },
+        {
+          "athlete": "Thabo NTOBELA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.69",
+          "place": "2.",
+          "performance_score": 894,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.6"
+        },
+        {
+          "athlete": "Ernest BOTERERE",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.42",
+          "place": "3.",
+          "performance_score": 836,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Relebohile RASENYA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.37",
+          "place": "4.",
+          "performance_score": 825,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Neoentle MOLAPO",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.36",
+          "place": "4.",
+          "performance_score": 822,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.4"
+        },
+        {
+          "athlete": "Manson BANDA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.28",
+          "place": "2.",
+          "performance_score": 805,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.0"
+        },
+        {
+          "athlete": "John MAMABOLO",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.26",
+          "place": "3.",
+          "performance_score": 801,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.1"
+        },
+        {
+          "athlete": "Bokang MAFAKO",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.14",
+          "place": "5.",
+          "performance_score": 774,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.2"
+        },
+        {
+          "athlete": "Glenn ESSOMBA",
+          "country": "RSA",
+          "date": "28 NOV 2026",
+          "mark": "6.12",
+          "place": "4.",
+          "performance_score": 770,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.0"
+        }
+      ],
+      "results_count": 15,
+      "total_results_count": 15,
+      "best_mark": 8.03,
+      "avg_mark": 6.8,
+      "marks_over_8m": 1,
+      "luka_mark": null,
+      "has_top100": true,
+      "is_tour_or_major": false
+    },
     {
       "wa_id": 7246691,
       "name": "Benita Willis Shield, QSAC Warm Up Track, Brisbane (AUS)",
@@ -71840,6 +72030,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-01T22:14:39.931203",
+  "updated_at": "2026-12-03T19:56:52.537634",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
