@@ -8,7 +8,7 @@
     "DLV Rahmenterminplan 2027 (leichtathletik.de/wettkaempfe/termine/wettkampf-kalender)",
     "European Athletics & World Athletics 2027 Championships Roadmap (Hallen-EM Valencia, Team-EM, WM Peking)"
   ],
-  "total_meetings": 748,
+  "total_meetings": 749,
   "championships_count": 6,
   "diamond_league_count": 5,
   "promising_runways_count": 129,
@@ -85073,6 +85073,67 @@
       "resultsPageUrl": "https://ergebnisse.leichtathletik.de",
       "liveStreamingUrl": null,
       "historicalEditions": []
+    },
+    {
+      "id": "champ-fisu-wug-2027",
+      "wa_id": 9908,
+      "date": "2027-08-01",
+      "endDate": "2027-08-12",
+      "displayDate": "01.–12. AUG 2027",
+      "month": "August 2027",
+      "year": 2027,
+      "name": "FISU World University Games 2027 (Chungcheong, Südkorea)",
+      "tour": "Meisterschaften (FISU / adh)",
+      "tier": "Meisterschaft",
+      "category": "B",
+      "subgroup": "World University Games",
+      "isChampionship": true,
+      "championshipType": "FISU",
+      "venue": "Chungcheong Athletics Stadium",
+      "city": "Chungcheong",
+      "country": "KOR",
+      "indoor": false,
+      "mensLongJump": true,
+      "womensLongJump": true,
+      "standardEligible": true,
+      "status": "FISU Altersgrenze auf 28 Jahre (Jg. 1999–2009) angehoben! Luka (09.02.2000) startberechtigt bei Immatrikulation 2027 oder Abschluss 2026 • Kat. B (60 Bonuspunkte) • adh-Bewerbung Frühjahr 2027!",
+      "promisingRunway": true,
+      "runwayNote": "Top-Option ⭐ (Kat. B + perfekte Asien-Generalprobe UTC+9 genau 4 Wochen vor WM Peking!)",
+      "lukaHistory": [],
+      "topHistoricalMarks": [
+        8.22,
+        8.15,
+        8.08,
+        7.98,
+        7.9
+      ],
+      "contactPersons": [
+        {
+          "name": "Allgemeiner Deutscher Hochschulsportverband (adh)",
+          "email": "adh@adh.de",
+          "phone": "+49 6071 2086-10",
+          "title": "Team Studi Nominierung (Portal: events-international.adh.de)"
+        }
+      ],
+      "disciplinesMen": [
+        "Long Jump",
+        "100m",
+        "200m",
+        "400m",
+        "High Jump",
+        "Triple Jump"
+      ],
+      "disciplinesWomen": [
+        "Long Jump",
+        "100m",
+        "200m",
+        "400m",
+        "High Jump",
+        "Triple Jump"
+      ],
+      "websiteUrl": "https://www.adh.de",
+      "resultsPageUrl": null,
+      "liveStreamingUrl": null
     },
     {
       "id": "wa-7248444",

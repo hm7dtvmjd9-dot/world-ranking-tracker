@@ -757,15 +757,23 @@ const VideoBiomechanicsModule = (() => {
       if (exact) return exact;
     }
     const titleLow = (item.title || '').toLowerCase();
-    // 1. Match Video Filename
+    const itemYear = (item.date || '').slice(0, 4);
+    // 1. Match Video Filename NUR wenn Datum leer oder gleiches Jahr (verhindert z.B. Herden (6).mp4 2018 vs. Dortmund 2025!)
     const byVid = trials.find(t => {
+      if (itemYear && t.date && t.date.slice(0, 4) !== itemYear) return false;
       const rec = t.video_match?.recommended_video?.toLowerCase();
       if (rec && titleLow.includes(rec)) return true;
       return (t.video_match?.all_attempt_videos || []).some(v => titleLow.includes(v.toLowerCase()));
     });
     if (byVid) return byVid;
-    // 2. Match DLV display_ref (z.B. "23.05.2026 / Versuch 5")
-    return trials.find(t => t.display_ref && titleLow.includes(t.display_ref.toLowerCase())) || null;
+    // 2. Match DLV display_ref (z.B. "23.05.2026 / Versuch 5") oder exaktes Datum
+    const byRef = trials.find(t => t.display_ref && titleLow.includes(t.display_ref.toLowerCase()));
+    if (byRef) return byRef;
+    if (item.date) {
+      const sameDate = trials.filter(t => t.date === item.date);
+      if (sameDate.length === 1) return sameDate[0];
+    }
+    return null;
   }
 
   function compactPhaseMarksForCal(marks) {
@@ -885,6 +893,19 @@ const VideoBiomechanicsModule = (() => {
     if (!marks.TD || !marks.TO) {
       alert('Bitte mindestens Touchdown (TD), Max. Beugung (MKF) und Take-off (TO) — idealerweise auch 🏖️ Landung (LAND) — markieren, um gegen die DLV-Zeile zu kalibrieren.');
       return;
+    }
+
+    // Duplikat-Schutz: verhindern, dass dasselbe Video versehentlich unter einem zweiten DLV-Sprung gespeichert wird
+    const existingPairs = getCalibrationPairs();
+    const dupOther = existingPairs.find(p =>
+      p.trialId !== bm.id &&
+      p.phaseMarks?.TD?.frame === marks.TD?.frame &&
+      p.phaseMarks?.TO?.frame === marks.TO?.frame &&
+      p.videoFilename === (currentVideoFilename || bm.video_match?.recommended_video || 'manuell')
+    );
+    if (dupOther) {
+      const ok = confirm(`Achtung: Exakt dieselben Video-Frames (TD F${marks.TD?.frame} / TO F${marks.TO?.frame}) sind bereits für „${dupOther.label}“ kalibriert.\n\nTrotzdem zusätzlich auf „${bm.label}“ speichern? (Abbrechen schützt das Ridge-Modell vor Duplikaten.)`);
+      if (!ok) return;
     }
 
     upsertCalibrationPair(bm, marks, hist, scaleInfo, currentVideoFilename);

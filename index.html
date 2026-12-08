@@ -2485,7 +2485,7 @@
   <script src="js/qualification.js?v=9.1.0"></script>
   <script src="js/venues.js?v=9.1.0"></script>
   <script src="js/training_plan.js?v=9.1.0"></script>
-  <script src="js/video_biomechanics.js?v=9.3.0"></script>
+  <script src="js/video_biomechanics.js?v=9.4.0"></script>
   <script src="js/app.js?v=9.1.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
@@ -2514,7 +2514,8 @@
     let autoDirSign = -1;
     let isCalibratingScale = false;
     let isLockingAthlete = false;
-    let athleteTrack = null; // { nx, ny, bodyH, t, lockedNx, lockedNy }
+    let athleteTrack = null; // { nx, ny, vx, vy, bodyH, t, lockedNx, lockedNy, userLocked }
+    let officialZones = []; // [{ nx, ny, hits }] – bekannte stehende/hockende Kampfrichter-Positionen
     let scalePoints = [];
     let manualPxPerMeter = null;
     let autoBodyPxPerMeter = null;
@@ -2675,20 +2676,33 @@
       }
     };
 
+    function recordOfficialZone(nx, ny) {
+      const hit = officialZones.find(z => Math.hypot(z.nx - nx, z.ny - ny) < 0.045);
+      if (hit) {
+        hit.nx = 0.7 * hit.nx + 0.3 * nx;
+        hit.ny = 0.7 * hit.ny + 0.3 * ny;
+        hit.hits = Math.min(12, hit.hits + 1);
+      } else {
+        officialZones.push({ nx, ny, hits: 1 });
+        if (officialZones.length > 10) officialZones.shift();
+      }
+    }
+
     function selectTrackedAthlete(allPoses, vw, vh, curT) {
       if (!allPoses || allPoses.length === 0) return { idx: -1, pts: null };
-      if (allPoses.length === 1) {
-        const pts = allPoses[0];
-        const nx = 0.5 * (pts[23].x + pts[24].x);
-        const ny = 0.5 * (pts[23].y + pts[24].y);
-        const bH = Math.max(pts[27].y, pts[28].y) - pts[0].y;
-        athleteTrack = { nx, ny, bodyH: bH > 0.05 ? bH : (athleteTrack?.bodyH || 0.28), t: curT, lockedNx: null, lockedNy: null };
-        return { idx: 0, pts };
+      // Bei großem Zeitsprung (> 2.0s Scrubbing) alten Track & Kampfrichter-Hotspots zurücksetzen
+      if (athleteTrack && athleteTrack.lockedNx === null && Math.abs(curT - athleteTrack.t) > 2.0) {
+        athleteTrack = null;
+        officialZones = [];
       }
 
-      let bestIdx = 0;
-      let bestScore = -1e9;
-      allPoses.forEach((pts, idx) => {
+      const dt = athleteTrack ? (curT - athleteTrack.t) : 0;
+      const dtClamped = Math.max(-0.25, Math.min(0.25, dt));
+      const hasRecentTrack = Boolean(athleteTrack && Math.abs(dt) < 0.85);
+      const predNx = hasRecentTrack ? (athleteTrack.nx + (athleteTrack.vx || 0) * dtClamped) : null;
+      const predNy = hasRecentTrack ? (athleteTrack.ny + (athleteTrack.vy || 0) * dtClamped) : null;
+
+      const analyzePose = (pts) => {
         const nx = 0.5 * (pts[23].x + pts[24].x);
         const ny = 0.5 * (pts[23].y + pts[24].y);
         const bH = Math.max(pts[27].y, pts[28].y) - pts[0].y;
@@ -2696,29 +2710,67 @@
         const rK = calcAngle2D({ x: pts[24].x * vw, y: pts[24].y * vh }, { x: pts[26].x * vw, y: pts[26].y * vh }, { x: pts[28].x * vw, y: pts[28].y * vh }) || 180;
         const ankSpread = Math.abs(pts[27].x - pts[28].x);
         const midShY = 0.5 * (pts[11].y + pts[12].y);
-        const isStandingBystander = lK > 167 && rK > 167 && ankSpread < 0.045 && (ny - midShY) > 0.08;
+        const isStandingBystander = lK > 165 && rK > 165 && ankSpread < 0.05 && (ny - midShY) > 0.08;
+        const isCrouchingOfficial = lK < 108 && rK < 108 && ankSpread < 0.055 && (ny - midShY) < 0.14;
+        const isEdgeOfFrame = nx < 0.08 || nx > 0.92;
+        return { nx, ny, bH, lK, rK, ankSpread, isStandingBystander, isCrouchingOfficial, isEdgeOfFrame };
+      };
 
+      // Anti-Kampfrichter-Schutz bei Einzel-Erkennung: Wenn der Athlet für 1 Frame verdeckt ist und NUR ein Kampfrichter erkannt wird, Track NICHT kapern!
+      if (allPoses.length === 1) {
+        const m = analyzePose(allPoses[0]);
+        if (hasRecentTrack && athleteTrack.lockedNx === null) {
+          const jumpDist = Math.hypot(m.nx - predNx, (m.ny - predNy) * 1.25);
+          const nearOfficial = officialZones.some(z => z.hits >= 2 && Math.hypot(z.nx - m.nx, z.ny - m.ny) < 0.05);
+          if ((Math.abs(dt) < 0.35 && jumpDist > 0.28) || (m.isStandingBystander && (m.isEdgeOfFrame || jumpDist > 0.16)) || nearOfficial) {
+            recordOfficialZone(m.nx, m.ny);
+            return { idx: -1, pts: null };
+          }
+        }
+        const newVx = (hasRecentTrack && Math.abs(dt) > 0.004 && Math.abs(dt) < 0.25)
+          ? Math.max(-2.5, Math.min(2.5, 0.65 * (athleteTrack.vx || 0) + 0.35 * ((m.nx - athleteTrack.nx) / dt)))
+          : (athleteTrack?.vx || 0);
+        const newVy = (hasRecentTrack && Math.abs(dt) > 0.004 && Math.abs(dt) < 0.25)
+          ? Math.max(-2.0, Math.min(2.0, 0.65 * (athleteTrack.vy || 0) + 0.35 * ((m.ny - athleteTrack.ny) / dt)))
+          : (athleteTrack?.vy || 0);
+        athleteTrack = {
+          nx: m.nx, ny: m.ny, vx: newVx, vy: newVy,
+          bodyH: m.bH > 0.07 ? m.bH : (athleteTrack?.bodyH || 0.28),
+          t: curT, lockedNx: null, lockedNy: null, userLocked: Boolean(athleteTrack?.userLocked)
+        };
+        return { idx: 0, pts: allPoses[0] };
+      }
+
+      let bestIdx = 0;
+      let bestScore = -1e9;
+      const metricsList = allPoses.map(analyzePose);
+      metricsList.forEach((m, idx) => {
         let score = 0;
         // 1. Direkter Nutzer-Klick ("Athlet fixieren") hat absolute Priorität!
         if (athleteTrack && athleteTrack.lockedNx !== null && athleteTrack.lockedNy !== null) {
-          const distLock = Math.hypot(nx - athleteTrack.lockedNx, ny - athleteTrack.lockedNy);
-          score -= distLock * 80;
-        } else if (athleteTrack && Math.abs(curT - athleteTrack.t) < 1.8) {
-          // 2. Zeitliche Kontinuität zum vorherigen Frame (verhindert Springen auf Kampfrichter/Zuschauer!)
-          const distPrev = Math.hypot(nx - athleteTrack.nx, (ny - athleteTrack.ny) * 1.3);
-          score -= distPrev * 32;
+          const distLock = Math.hypot(m.nx - athleteTrack.lockedNx, m.ny - athleteTrack.lockedNy);
+          score -= distLock * 110;
+        } else if (hasRecentTrack) {
+          // 2. Geschwindigkeits-prädizierte Kontinuität (verhindert Springen auf stehende/hockende Kampfrichter!)
+          const distPred = Math.hypot(m.nx - predNx, (m.ny - predNy) * 1.35);
+          score -= distPred * (athleteTrack.userLocked ? 52 : 38);
+          if (Math.abs(dt) < 0.25 && distPred > 0.28) score -= 45;
         }
-        // 3. Kamera-Zentrum-Fokus (Kamera schwenkt mit dir mit -> du bist i.d.R. in der Mitte 0.30..0.75)
-        score -= Math.abs(nx - 0.52) * 8;
-        // 4. Dynamische Sprung-/Lauf-/Landepose bevorzugen, stehende Zuschauer bestrafen
-        if (isStandingBystander) score -= 9;
-        else score += Math.min(6, ankSpread * 35);
-        // 5. Körpergrößen-Konsistenz (winzige Hintergrund-Zuschauer oder riesige Vordergrund-Personen dämpfen)
-        if (athleteTrack && athleteTrack.bodyH > 0.08 && bH > 0.05) {
-          const ratioErr = Math.abs(Math.log(bH / athleteTrack.bodyH));
-          score -= ratioErr * 6;
+        // 3. Kamera-Zentrum-Fokus (Schwenkkamera hält dich zentral 0.25..0.75; Randpersonen sind fast immer Kampfrichter!)
+        score -= Math.abs(m.nx - 0.50) * 10;
+        if (m.isEdgeOfFrame) score -= 22;
+        // 4. Stehende/hockende Kampfrichter & bekannte stationäre Hotspots massiv bestrafen
+        if (m.isStandingBystander) score -= 18;
+        else if (m.isCrouchingOfficial) score -= 14;
+        else score += Math.min(7, m.ankSpread * 38);
+        const offZone = officialZones.find(z => z.hits >= 2 && Math.hypot(z.nx - m.nx, z.ny - m.ny) < 0.045);
+        if (offZone && (!athleteTrack || athleteTrack.lockedNx === null)) score -= 24;
+        // 5. Körpergrößen-Konsistenz
+        if (athleteTrack && athleteTrack.bodyH > 0.08 && m.bH > 0.05) {
+          const ratioErr = Math.abs(Math.log(m.bH / athleteTrack.bodyH));
+          score -= ratioErr * 8;
         }
-        if (bH < 0.09) score -= 12;
+        if (m.bH < 0.09) score -= 14;
 
         if (score > bestScore) {
           bestScore = score;
@@ -2726,19 +2778,32 @@
         }
       });
 
-      const chosen = allPoses[bestIdx];
-      const cNx = 0.5 * (chosen[23].x + chosen[24].x);
-      const cNy = 0.5 * (chosen[23].y + chosen[24].y);
-      const cBH = Math.max(chosen[27].y, chosen[28].y) - chosen[0].y;
+      // Abgelehnte Personen als potenzielle Kampfrichter-Positionen merken
+      metricsList.forEach((m, idx) => {
+        if (idx !== bestIdx && (m.isStandingBystander || m.isCrouchingOfficial || m.isEdgeOfFrame)) {
+          recordOfficialZone(m.nx, m.ny);
+        }
+      });
+
+      const cm = metricsList[bestIdx];
+      const newVx = (hasRecentTrack && athleteTrack.lockedNx === null && Math.abs(dt) > 0.004 && Math.abs(dt) < 0.25)
+        ? Math.max(-2.5, Math.min(2.5, 0.65 * (athleteTrack.vx || 0) + 0.35 * ((cm.nx - athleteTrack.nx) / dt)))
+        : (athleteTrack?.vx || 0);
+      const newVy = (hasRecentTrack && athleteTrack.lockedNx === null && Math.abs(dt) > 0.004 && Math.abs(dt) < 0.25)
+        ? Math.max(-2.0, Math.min(2.0, 0.65 * (athleteTrack.vy || 0) + 0.35 * ((cm.ny - athleteTrack.ny) / dt)))
+        : (athleteTrack?.vy || 0);
       athleteTrack = {
-        nx: cNx,
-        ny: cNy,
-        bodyH: cBH > 0.08 ? cBH : (athleteTrack?.bodyH || 0.28),
+        nx: cm.nx,
+        ny: cm.ny,
+        vx: newVx,
+        vy: newVy,
+        bodyH: cm.bH > 0.08 ? cm.bH : (athleteTrack?.bodyH || 0.28),
         t: curT,
         lockedNx: null,
-        lockedNy: null
+        lockedNy: null,
+        userLocked: Boolean(athleteTrack?.userLocked)
       };
-      return { idx: bestIdx, pts: chosen };
+      return { idx: bestIdx, pts: allPoses[bestIdx] };
     }
 
     if (canvasEl) {
@@ -2748,13 +2813,19 @@
         const py = ((e.clientY - rect.top) / rect.height) * canvasEl.height;
 
         if (isLockingAthlete) {
+          const clickNx = px / Math.max(1, canvasEl.width);
+          const clickNy = py / Math.max(1, canvasEl.height);
+          officialZones = officialZones.filter(z => Math.hypot(z.nx - clickNx, z.ny - clickNy) > 0.08);
           athleteTrack = {
-            nx: px / Math.max(1, canvasEl.width),
-            ny: py / Math.max(1, canvasEl.height),
+            nx: clickNx,
+            ny: clickNy,
+            vx: athleteTrack?.vx || 0,
+            vy: athleteTrack?.vy || 0,
             bodyH: athleteTrack?.bodyH || 0.28,
             t: videoEl ? videoEl.currentTime : 0,
-            lockedNx: px / Math.max(1, canvasEl.width),
-            lockedNy: py / Math.max(1, canvasEl.height)
+            lockedNx: clickNx,
+            lockedNy: clickNy,
+            userLocked: true
           };
           isLockingAthlete = false;
           const btn = document.getElementById("bioLockAthleteBtn");
@@ -3287,7 +3358,7 @@
       if (res && res.landmarks && res.landmarks.length > 0) {
         const picked = selectTrackedAthlete(res.landmarks, vw, vh, curT);
         // Fremdpersonen (z.B. Kampfrichter an der Grube) schwach grau markieren, damit du siehst, wen das Modell ignoriert
-        if (res.landmarks.length > 1) {
+        if (res.landmarks.length > 1 || picked.idx === -1) {
           ctx.save();
           ctx.setLineDash([3, 3]);
           res.landmarks.forEach((otherPts, oIdx) => {
@@ -3297,10 +3368,11 @@
             drawBone(otherPts[25], otherPts[27], vw, vh, "rgba(148,163,184,0.35)", 2);
             drawBone(otherPts[24], otherPts[26], vw, vh, "rgba(148,163,184,0.35)", 2);
             drawBone(otherPts[26], otherPts[28], vw, vh, "rgba(148,163,184,0.35)", 2);
-            drawAngleLabel(otherPts[0], vw, vh, "Ignoriert (🎯 Klick = wählen)", "rgba(15,23,42,0.7)", "#94a3b8", -28, -12);
+            drawAngleLabel(otherPts[0], vw, vh, "Kampfrichter/Fremdperson ignoriert", "rgba(15,23,42,0.75)", "#94a3b8", -45, -12);
           });
           ctx.restore();
         }
+        if (!picked.pts) return;
         const pts = picked.pts;
         const dirSign = resolveDirSign(pts);
         const pNose = pts[0], pLEye = pts[2], pREye = pts[5], pLEar = pts[7], pREar = pts[8];
@@ -3617,6 +3689,7 @@
       manualPxPerMeter = null;
       autoBodyPxPerMeter = null;
       athleteTrack = null;
+      officialZones = [];
       isLockingAthlete = false;
       scalePoints = [];
       isCalibratingScale = false;
