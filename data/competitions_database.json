@@ -20021,6 +20021,17 @@
           "wind": null
         },
         {
+          "athlete": "Johnathon RODGERS",
+          "country": "BAH",
+          "date": "13 FEB 2026",
+          "mark": "7.14",
+          "place": "21.",
+          "performance_score": 992,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
           "athlete": "Oliver DUFFY",
           "country": "USA",
           "date": "13 FEB 2026",
@@ -20098,10 +20109,10 @@
           "wind": null
         }
       ],
-      "results_count": 44,
-      "total_results_count": 44,
+      "results_count": 45,
+      "total_results_count": 45,
       "best_mark": 8.29,
-      "avg_mark": 7.54,
+      "avg_mark": 7.53,
       "marks_over_8m": 9,
       "luka_mark": null,
       "has_top100": true,
@@ -72030,6 +72041,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-03T19:56:52.537634",
+  "updated_at": "2026-12-08T15:11:00.924168",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
