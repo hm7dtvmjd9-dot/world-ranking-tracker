@@ -85133,7 +85133,8 @@
       ],
       "websiteUrl": "https://www.adh.de",
       "resultsPageUrl": null,
-      "liveStreamingUrl": null
+      "liveStreamingUrl": null,
+      "historicalEditions": []
     },
     {
       "id": "wa-7248444",
@@ -89326,5 +89327,5 @@
       "historicalEditions": []
     }
   ],
-  "totalMeetings": 748
+  "totalMeetings": 749
 }
