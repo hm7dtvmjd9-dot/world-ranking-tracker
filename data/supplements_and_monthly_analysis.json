@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-13T18:49:14.011893",
+  "generated_at": "2026-12-10T20:44:32.886600",
   "whoop_supplements": {
     "by_supplement": {
       "AG1": {
@@ -10763,181 +10763,181 @@
         "factor": "💊 Elektrolyte",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 10,
-        "n_no": 71,
-        "mean_yes": 74.5,
-        "mean_no": 65.7,
-        "delta_recovery_pct": 8.78
+        "n_yes": 12,
+        "n_no": 94,
+        "mean_yes": 72.9,
+        "mean_no": 66.3,
+        "delta_recovery_pct": 6.66
       },
       {
         "factor": "💤 Schlafmaske",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 62,
-        "n_no": 34,
-        "mean_yes": 69.5,
-        "mean_no": 63.7,
-        "delta_recovery_pct": 5.75
-      },
-      {
-        "factor": "🧬 Kollagen",
-        "category": "Supplements",
-        "lag": "Tag +1",
-        "n_yes": 7,
-        "n_no": 74,
-        "mean_yes": 71.4,
-        "mean_no": 66.4,
-        "delta_recovery_pct": 5.06
+        "n_yes": 85,
+        "n_no": 37,
+        "mean_yes": 69.0,
+        "mean_no": 64.6,
+        "delta_recovery_pct": 4.35
       },
       {
         "factor": "💊 Zink",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 69,
-        "n_no": 12,
-        "mean_yes": 67.4,
-        "mean_no": 63.4,
-        "delta_recovery_pct": 3.97
+        "n_yes": 90,
+        "n_no": 16,
+        "mean_yes": 67.5,
+        "mean_no": 64.1,
+        "delta_recovery_pct": 3.47
       },
       {
         "factor": "💊 Magnesium",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 64,
-        "n_no": 17,
-        "mean_yes": 67.4,
-        "mean_no": 64.5,
-        "delta_recovery_pct": 2.95
+        "n_yes": 86,
+        "n_no": 20,
+        "mean_yes": 67.5,
+        "mean_no": 64.8,
+        "delta_recovery_pct": 2.78
       },
       {
         "factor": "🧊 Blackroll",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 41,
-        "n_no": 50,
-        "mean_yes": 68.2,
-        "mean_no": 66.1,
-        "delta_recovery_pct": 2.1
+        "n_yes": 58,
+        "n_no": 58,
+        "mean_yes": 68.6,
+        "mean_no": 65.8,
+        "delta_recovery_pct": 2.78
       },
       {
-        "factor": "💊 Vitamin D",
+        "factor": "🧬 Kollagen",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 68,
-        "n_no": 13,
-        "mean_yes": 67.0,
-        "mean_no": 65.6,
-        "delta_recovery_pct": 1.41
+        "n_yes": 22,
+        "n_no": 84,
+        "mean_yes": 68.3,
+        "mean_no": 66.7,
+        "delta_recovery_pct": 1.59
       },
       {
         "factor": "🧊 Dehnen",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 27,
-        "n_no": 64,
-        "mean_yes": 67.3,
-        "mean_no": 67.0,
-        "delta_recovery_pct": 0.35
-      },
-      {
-        "factor": "💤 Gelesen",
-        "category": "Schlaf",
-        "lag": "Tag 0",
-        "n_yes": 41,
-        "n_no": 55,
-        "mean_yes": 67.6,
-        "mean_no": 67.3,
-        "delta_recovery_pct": 0.25
-      },
-      {
-        "factor": "⚠️ Anderes Bett / Reise",
-        "category": "Schlaf",
-        "lag": "Tag 0",
-        "n_yes": 43,
-        "n_no": 53,
-        "mean_yes": 67.2,
-        "mean_no": 67.6,
-        "delta_recovery_pct": -0.42
+        "n_yes": 29,
+        "n_no": 87,
+        "mean_yes": 67.7,
+        "mean_no": 67.1,
+        "delta_recovery_pct": 0.59
       },
       {
         "factor": "💤 Bett geteilt",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 52,
-        "n_no": 44,
-        "mean_yes": 67.1,
-        "mean_no": 67.8,
-        "delta_recovery_pct": -0.74
+        "n_yes": 63,
+        "n_no": 59,
+        "mean_yes": 67.7,
+        "mean_no": 67.7,
+        "delta_recovery_pct": -0.06
       },
       {
-        "factor": "💊 Kreatin",
-        "category": "Supplements",
-        "lag": "Tag +1",
-        "n_yes": 54,
-        "n_no": 27,
-        "mean_yes": 66.4,
-        "mean_no": 67.5,
-        "delta_recovery_pct": -1.07
-      },
-      {
-        "factor": "💊 Omega-3",
-        "category": "Supplements",
-        "lag": "Tag +1",
-        "n_yes": 54,
-        "n_no": 27,
-        "mean_yes": 66.4,
-        "mean_no": 67.5,
-        "delta_recovery_pct": -1.07
-      },
-      {
-        "factor": "⚠️ Schlaf-Unterbrechung",
+        "factor": "💤 Gelesen",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 48,
-        "n_no": 48,
-        "mean_yes": 66.6,
-        "mean_no": 68.2,
-        "delta_recovery_pct": -1.58
+        "n_yes": 42,
+        "n_no": 80,
+        "mean_yes": 67.2,
+        "mean_no": 67.9,
+        "delta_recovery_pct": -0.71
+      },
+      {
+        "factor": "⚠️ Anderes Bett / Reise",
+        "category": "Schlaf",
+        "lag": "Tag 0",
+        "n_yes": 58,
+        "n_no": 64,
+        "mean_yes": 67.2,
+        "mean_no": 68.1,
+        "delta_recovery_pct": -0.84
       },
       {
         "factor": "☕ Koffein",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 24,
-        "n_no": 57,
-        "mean_yes": 64.3,
-        "mean_no": 67.8,
-        "delta_recovery_pct": -3.51
+        "n_yes": 34,
+        "n_no": 72,
+        "mean_yes": 66.3,
+        "mean_no": 67.3,
+        "delta_recovery_pct": -1.01
       },
       {
         "factor": "💤 Hot-Shower",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 34,
-        "n_no": 62,
-        "mean_yes": 65.0,
-        "mean_no": 68.8,
-        "delta_recovery_pct": -3.79
+        "n_yes": 49,
+        "n_no": 73,
+        "mean_yes": 67.0,
+        "mean_no": 68.1,
+        "delta_recovery_pct": -1.07
+      },
+      {
+        "factor": "💊 Vitamin D",
+        "category": "Supplements",
+        "lag": "Tag +1",
+        "n_yes": 90,
+        "n_no": 16,
+        "mean_yes": 66.8,
+        "mean_no": 68.2,
+        "delta_recovery_pct": -1.46
+      },
+      {
+        "factor": "💊 Kreatin",
+        "category": "Supplements",
+        "lag": "Tag +1",
+        "n_yes": 77,
+        "n_no": 29,
+        "mean_yes": 66.4,
+        "mean_no": 68.7,
+        "delta_recovery_pct": -2.27
+      },
+      {
+        "factor": "💊 Omega-3",
+        "category": "Supplements",
+        "lag": "Tag +1",
+        "n_yes": 77,
+        "n_no": 29,
+        "mean_yes": 66.4,
+        "mean_no": 68.7,
+        "delta_recovery_pct": -2.27
       },
       {
         "factor": "⚠️ Late Meal (Spät gegessen)",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 40,
+        "n_yes": 53,
+        "n_no": 69,
+        "mean_yes": 66.4,
+        "mean_no": 68.7,
+        "delta_recovery_pct": -2.3
+      },
+      {
+        "factor": "⚠️ Schlaf-Unterbrechung",
+        "category": "Schlaf",
+        "lag": "Tag 0",
+        "n_yes": 66,
         "n_no": 56,
-        "mean_yes": 65.2,
-        "mean_no": 69.0,
-        "delta_recovery_pct": -3.84
+        "mean_yes": 66.0,
+        "mean_no": 69.7,
+        "delta_recovery_pct": -3.76
       },
       {
         "factor": "🧊 Spaziergang / Outdoor",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 77,
-        "n_no": 14,
-        "mean_yes": 66.4,
-        "mean_no": 71.1,
-        "delta_recovery_pct": -4.71
+        "n_yes": 95,
+        "n_no": 21,
+        "mean_yes": 66.2,
+        "mean_no": 71.7,
+        "delta_recovery_pct": -5.44
       }
     ],
     "all_time_drivers": [
@@ -10945,181 +10945,181 @@
         "factor": "💊 Kreatin",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 608,
-        "n_no": 261,
+        "n_yes": 659,
+        "n_no": 284,
         "mean_yes": 70.8,
         "mean_no": 65.5,
-        "delta_recovery_pct": 5.32
+        "delta_recovery_pct": 5.22
       },
       {
         "factor": "💤 Bett geteilt",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 688,
-        "n_no": 288,
-        "mean_yes": 70.5,
-        "mean_no": 65.7,
-        "delta_recovery_pct": 4.8
+        "n_yes": 743,
+        "n_no": 310,
+        "mean_yes": 70.4,
+        "mean_no": 66.1,
+        "delta_recovery_pct": 4.29
       },
       {
         "factor": "💊 Magnesium",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 610,
-        "n_no": 259,
-        "mean_yes": 70.4,
-        "mean_no": 66.5,
-        "delta_recovery_pct": 3.9
-      },
-      {
-        "factor": "💤 Gelesen",
-        "category": "Schlaf",
-        "lag": "Tag 0",
-        "n_yes": 257,
-        "n_no": 719,
-        "mean_yes": 71.3,
-        "mean_no": 68.3,
-        "delta_recovery_pct": 3.04
+        "n_yes": 654,
+        "n_no": 289,
+        "mean_yes": 70.3,
+        "mean_no": 66.6,
+        "delta_recovery_pct": 3.78
       },
       {
         "factor": "🧊 Blackroll",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 289,
-        "n_no": 681,
+        "n_yes": 342,
+        "n_no": 706,
         "mean_yes": 71.2,
-        "mean_no": 68.3,
-        "delta_recovery_pct": 2.92
+        "mean_no": 68.1,
+        "delta_recovery_pct": 3.0
+      },
+      {
+        "factor": "💤 Gelesen",
+        "category": "Schlaf",
+        "lag": "Tag 0",
+        "n_yes": 259,
+        "n_no": 794,
+        "mean_yes": 71.3,
+        "mean_no": 68.4,
+        "delta_recovery_pct": 2.86
       },
       {
         "factor": "💊 Vitamin D",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 568,
-        "n_no": 301,
-        "mean_yes": 70.2,
+        "n_yes": 624,
+        "n_no": 319,
+        "mean_yes": 70.1,
         "mean_no": 67.4,
-        "delta_recovery_pct": 2.76
-      },
-      {
-        "factor": "🧬 Kollagen",
-        "category": "Supplements",
-        "lag": "Tag +1",
-        "n_yes": 7,
-        "n_no": 862,
-        "mean_yes": 71.4,
-        "mean_no": 69.2,
-        "delta_recovery_pct": 2.2
-      },
-      {
-        "factor": "💊 Omega-3",
-        "category": "Supplements",
-        "lag": "Tag +1",
-        "n_yes": 569,
-        "n_no": 300,
-        "mean_yes": 69.8,
-        "mean_no": 68.2,
-        "delta_recovery_pct": 1.54
+        "delta_recovery_pct": 2.63
       },
       {
         "factor": "💊 Zink",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 378,
-        "n_no": 491,
-        "mean_yes": 70.1,
-        "mean_no": 68.6,
-        "delta_recovery_pct": 1.53
+        "n_yes": 407,
+        "n_no": 536,
+        "mean_yes": 70.0,
+        "mean_no": 68.5,
+        "delta_recovery_pct": 1.5
+      },
+      {
+        "factor": "💊 Omega-3",
+        "category": "Supplements",
+        "lag": "Tag +1",
+        "n_yes": 614,
+        "n_no": 329,
+        "mean_yes": 69.7,
+        "mean_no": 68.3,
+        "delta_recovery_pct": 1.41
       },
       {
         "factor": "💤 Schlafmaske",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 427,
-        "n_no": 549,
-        "mean_yes": 69.7,
+        "n_yes": 479,
+        "n_no": 574,
+        "mean_yes": 69.8,
         "mean_no": 68.6,
-        "delta_recovery_pct": 1.09
+        "delta_recovery_pct": 1.24
+      },
+      {
+        "factor": "🧬 Kollagen",
+        "category": "Supplements",
+        "lag": "Tag +1",
+        "n_yes": 29,
+        "n_no": 914,
+        "mean_yes": 69.8,
+        "mean_no": 69.2,
+        "delta_recovery_pct": 0.66
       },
       {
         "factor": "🧊 Spaziergang / Outdoor",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 799,
-        "n_no": 171,
-        "mean_yes": 69.3,
-        "mean_no": 68.4,
-        "delta_recovery_pct": 0.98
+        "n_yes": 872,
+        "n_no": 176,
+        "mean_yes": 69.2,
+        "mean_no": 68.7,
+        "delta_recovery_pct": 0.46
       },
       {
         "factor": "🧊 Dehnen",
         "category": "Regeneration",
         "lag": "Tag +1",
-        "n_yes": 462,
-        "n_no": 508,
+        "n_yes": 493,
+        "n_no": 555,
         "mean_yes": 69.1,
         "mean_no": 69.2,
-        "delta_recovery_pct": -0.05
+        "delta_recovery_pct": -0.08
       },
       {
         "factor": "💤 Hot-Shower",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 264,
-        "n_no": 712,
-        "mean_yes": 69.0,
-        "mean_no": 69.1,
-        "delta_recovery_pct": -0.09
+        "n_yes": 299,
+        "n_no": 754,
+        "mean_yes": 68.9,
+        "mean_no": 69.2,
+        "delta_recovery_pct": -0.26
       },
       {
         "factor": "☕ Koffein",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 320,
-        "n_no": 549,
-        "mean_yes": 68.5,
-        "mean_no": 69.7,
-        "delta_recovery_pct": -1.16
-      },
-      {
-        "factor": "⚠️ Schlaf-Unterbrechung",
-        "category": "Schlaf",
-        "lag": "Tag 0",
-        "n_yes": 250,
-        "n_no": 726,
-        "mean_yes": 67.5,
-        "mean_no": 69.7,
-        "delta_recovery_pct": -2.14
+        "n_yes": 344,
+        "n_no": 599,
+        "mean_yes": 68.7,
+        "mean_no": 69.5,
+        "delta_recovery_pct": -0.8
       },
       {
         "factor": "⚠️ Late Meal (Spät gegessen)",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 252,
-        "n_no": 724,
-        "mean_yes": 66.9,
+        "n_yes": 291,
+        "n_no": 762,
+        "mean_yes": 67.2,
         "mean_no": 69.9,
-        "delta_recovery_pct": -2.97
+        "delta_recovery_pct": -2.63
+      },
+      {
+        "factor": "⚠️ Schlaf-Unterbrechung",
+        "category": "Schlaf",
+        "lag": "Tag 0",
+        "n_yes": 299,
+        "n_no": 754,
+        "mean_yes": 67.2,
+        "mean_no": 69.9,
+        "delta_recovery_pct": -2.69
       },
       {
         "factor": "⚠️ Anderes Bett / Reise",
         "category": "Schlaf",
         "lag": "Tag 0",
-        "n_yes": 290,
-        "n_no": 686,
-        "mean_yes": 67.0,
-        "mean_no": 70.0,
-        "delta_recovery_pct": -3.01
+        "n_yes": 310,
+        "n_no": 743,
+        "mean_yes": 67.2,
+        "mean_no": 69.9,
+        "delta_recovery_pct": -2.78
       },
       {
         "factor": "💊 Elektrolyte",
         "category": "Supplements",
         "lag": "Tag +1",
-        "n_yes": 127,
-        "n_no": 742,
-        "mean_yes": 66.3,
-        "mean_no": 69.7,
-        "delta_recovery_pct": -3.45
+        "n_yes": 132,
+        "n_no": 811,
+        "mean_yes": 66.5,
+        "mean_no": 69.6,
+        "delta_recovery_pct": -3.15
       }
     ],
     "monthly_summary": [
@@ -11209,17 +11209,17 @@
       },
       {
         "month": "2026-11",
-        "days_logged": 13,
+        "days_logged": 30,
         "recovery_pct": 58.0,
         "hrv_ms": 75.0,
         "rhr_bpm": 47.0,
         "sleep_pct": 100.0,
         "strain": null,
-        "kcal": 2623.0,
-        "protein_g": 134.4,
-        "carbs_g": 309.4,
+        "kcal": 2680.0,
+        "protein_g": 136.0,
+        "carbs_g": 317.8,
         "expenditure_kcal": null,
-        "bw_kg": 83.57
+        "bw_kg": 83.78
       }
     ]
   }
