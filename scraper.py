@@ -179,6 +179,9 @@ def main():
             print(f"Notice: could not backup previous: {e}")
 
     athletes, detected_date = scrape_rankings(fetch_all_competitions=args.all_comps)
+    if len(athletes) < 50:
+        print(f"⚠️ Guard: World Athletics returned only {len(athletes)} athletes (date={detected_date}). Aborting overwrite to protect ranking_latest.json!")
+        sys.exit(0)
     with open(latest_path, "w", encoding="utf-8") as f:
         json.dump({
             "event": "Men's Long Jump",
