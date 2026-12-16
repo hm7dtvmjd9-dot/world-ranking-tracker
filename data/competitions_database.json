@@ -1,8 +1,146 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1023,
+  "total_competitions": 1025,
   "separated_by_year": true,
   "competitions": [
+    {
+      "wa_id": 7248235,
+      "name": "Otevřený Vánoční přebor oddílů JAC a BYAC Brno, Atletická hala, Ruská, Ostrava (CZE)",
+      "raw_name": "Otevřený Vánoční přebor oddílů JAC a BYAC Brno",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-13",
+      "category": "C",
+      "venue": "Atletická hala, Ruská, Ostrava (CZE)",
+      "indoor": false,
+      "dates_seen": [
+        "13 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "František KUBR",
+          "country": "CZE",
+          "date": "13 DEC 2026",
+          "mark": "6.36",
+          "place": "1.",
+          "performance_score": 822,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        }
+      ],
+      "results_count": 1,
+      "total_results_count": 1,
+      "best_mark": 6.36,
+      "avg_mark": 6.36,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7246588,
+      "name": "Zatopek:10, Lakeside Stadium, Melbourne (AUS)",
+      "raw_name": "Zatopek:10",
+      "tour": "National Senior 10,000m Championships",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-11",
+      "category": "B",
+      "venue": "Lakeside Stadium, Melbourne (AUS)",
+      "indoor": false,
+      "dates_seen": [
+        "11 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Harrison DOLMAN",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "7.02",
+          "place": "1.",
+          "performance_score": 966,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.8"
+        },
+        {
+          "athlete": "Ryan HOVEY",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "7.01",
+          "place": "2.",
+          "performance_score": 964,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.7"
+        },
+        {
+          "athlete": "Bailey CULBERT",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "6.99",
+          "place": "3.",
+          "performance_score": 960,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.8"
+        },
+        {
+          "athlete": "Sebastian WEICKHARDT",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "6.96",
+          "place": "4.",
+          "performance_score": 953,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.5"
+        },
+        {
+          "athlete": "Maverick JOHN",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "6.95",
+          "place": "5.",
+          "performance_score": 951,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Benjamin DAY",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "6.89",
+          "place": "6.",
+          "performance_score": 938,
+          "round": "Final",
+          "remark": "",
+          "wind": "-1.2"
+        },
+        {
+          "athlete": "Lenny ROBIN",
+          "country": "AUS",
+          "date": "11 DEC 2026",
+          "mark": "6.70",
+          "place": "7.",
+          "performance_score": 897,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.4"
+        }
+      ],
+      "results_count": 7,
+      "total_results_count": 7,
+      "best_mark": 7.02,
+      "avg_mark": 6.93,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": true
+    },
     {
       "wa_id": 7247568,
       "name": "UJ Summer Challenge, UJ Stadium, Johannesburg (RSA)",
@@ -72041,6 +72179,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-10T07:51:13.526075",
+  "updated_at": "2026-12-16T00:01:51.983699",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
