@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" class="dark" data-theme="olympic-glass">
+<html lang="de" class="dark" data-theme="olympic-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=9.7.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=9.8.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -260,19 +260,18 @@
         <!-- Single Master Data Freshness Box (Opens Refresh Hub) -->
         <div id="masterDataFreshnessBox" onclick="App.openRefreshModal()" class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/70 border border-slate-800 text-[11px] font-mono cursor-pointer hover:border-cyan-500 transition-all shadow-sm" title="Klicke für Scraper & Refresh Hub">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-slate-400">WA: <strong id="masterWaDate" class="text-emerald-300">08.12.</strong></span>
+          <span class="text-slate-400">WA: <strong id="masterWaDate" class="text-emerald-300">15.12.</strong></span>
           <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">22.12.</strong></span>
+          <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">23.12.</strong></span>
           <span class="text-slate-600">|</span>
           <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">22.12.</strong></span>
           <span class="text-slate-500 ml-0.5 text-xs">🔄</span>
         </div>
 
-        <!-- 3 Unified Theme Presets (Olympic Glass | Night | Calm) -->
-        <div class="u-theme-switcher" role="group" aria-label="Design Preset">
-          <button class="u-theme-pill active" data-set-theme="olympic-glass">Olympic Glass</button>
-          <button class="u-theme-pill" data-set-theme="night">Night</button>
-          <button class="u-theme-pill" data-set-theme="calm">Calm</button>
+        <!-- Olympic Glass Dark / Light Toggle (White Rings vs Black Rings) -->
+        <div class="u-theme-switcher" role="group" aria-label="Design Modus">
+          <button class="u-theme-pill active" data-set-theme="olympic-dark">Dunkel</button>
+          <button class="u-theme-pill" data-set-theme="olympic-light">Hell</button>
         </div>
       </div>
     </div>
@@ -2511,7 +2510,7 @@
   <script src="js/venues.js?v=9.1.0"></script>
   <script src="js/training_plan.js?v=9.1.0"></script>
   <script src="js/video_biomechanics.js?v=9.4.0"></script>
-  <script src="js/app.js?v=9.6.0"></script>
+  <script src="js/app.js?v=9.8.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">

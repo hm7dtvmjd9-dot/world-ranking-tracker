@@ -67,8 +67,116 @@ def fetch_competitions_for_athlete(data_id):
     except Exception as e:
         return []
 
+GRAPHQL_ENDPOINT = "https://4qkglvbp2bekdeyuubqhklfsru.appsync-api.eu-west-1.amazonaws.com/graphql"
+GRAPHQL_API_KEY = "da2-rg637liqmjat5azoaaxfbpd7iq"
+MONTH_MAP = {
+    "JAN": "01", "FEB": "02", "MAR": "03", "APR": "04",
+    "MAY": "05", "JUN": "06", "JUL": "07", "AUG": "08",
+    "SEP": "09", "OCT": "10", "NOV": "11", "DEC": "12"
+}
+
+def gql_request(query, variables=None, retries=3):
+    payload = json.dumps({"query": query, "variables": variables or {}}).encode("utf-8")
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(
+                GRAPHQL_ENDPOINT,
+                data=payload,
+                headers={"x-api-key": GRAPHQL_API_KEY, "Content-Type": "application/json", "User-Agent": HEADERS["User-Agent"]}
+            )
+            with urllib.request.urlopen(req, context=CTX, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            if attempt == retries - 1:
+                raise e
+            time.sleep(1 + attempt)
+
+def parse_wa_date_to_iso(d_str):
+    m = re.match(r"^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\s*$", str(d_str or "").upper())
+    if m:
+        day, mon, yr = m.groups()
+        return f"{yr}-{MONTH_MAP.get(mon, '01')}-{int(day):02d}"
+    return time.strftime("%Y-%m-%d")
+
+def scrape_rankings_graphql(top_n=100):
+    """Primary WAF-proof WA GraphQL scraper using getTopRankings + sequential getRankingScoreCalculation."""
+    top_res = gql_request('query { getTopRankings(all: true) { rankings { rankingCalculationId eventName sexCode } } }')
+    rankings = ((top_res.get("data") or {}).get("getTopRankings") or {}).get("rankings") or []
+    lj_leader = next((r for r in rankings if r.get("eventName") == "Men's Long Jump" and r.get("sexCode") == "M"), None)
+    if not lj_leader or not lj_leader.get("rankingCalculationId"):
+        return [], None
+
+    base_id = int(lj_leader["rankingCalculationId"])
+    calc_query = """
+    query($aid: Int) {
+      getRankingScoreCalculation(athleteId: $aid) {
+        rankDate eventGroup athlete athleteUrlSlug birthDate country place rankingScore
+        results { date competition country category mark wind place resultScore placingScore performanceScore indoor }
+      }
+    }"""
+
+    def fetch_one(aid):
+        try:
+            r = gql_request(calc_query, {"aid": aid})
+            d = (r.get("data") or {}).get("getRankingScoreCalculation")
+            if not d or d.get("eventGroup") != "Men's Long Jump" or not d.get("athlete"):
+                return None
+            slug = d.get("athleteUrlSlug") or ""
+            profile_url = f"https://worldathletics.org/athletes/{slug}" if slug else ""
+            comps = []
+            for c in d.get("results") or []:
+                comps.append({
+                    "date": c.get("date"),
+                    "competition": c.get("competition"),
+                    "venue": c.get("country", ""),
+                    "category": c.get("category"),
+                    "mark": c.get("mark"),
+                    "wind": c.get("wind"),
+                    "place": c.get("place"),
+                    "result_score": c.get("resultScore"),
+                    "placing_score": c.get("placingScore"),
+                    "performance_score": c.get("performanceScore"),
+                    "indoor": bool(c.get("indoor", False))
+                })
+            return {
+                "rank": int(d.get("place") or 0),
+                "name": d.get("athlete", ""),
+                "country": d.get("country", ""),
+                "dob": d.get("birthDate", ""),
+                "ranking_score": int(d.get("rankingScore") or 0),
+                "profile_url": profile_url,
+                "data_id": str(aid),
+                "rank_date_raw": d.get("rankDate"),
+                "counted_competitions": comps,
+            }
+        except Exception:
+            return None
+
+    from concurrent.futures import ThreadPoolExecutor
+    ids = [base_id + i for i in range(top_n + 5)]
+    with ThreadPoolExecutor(max_workers=20) as ex:
+        raw_items = list(ex.map(fetch_one, ids))
+
+    valid = [x for x in raw_items if x is not None]
+    valid.sort(key=lambda x: (x["rank"] or 9999, -x["ranking_score"]))
+    detected_iso = parse_wa_date_to_iso(valid[0]["rank_date_raw"]) if valid else None
+    athletes = []
+    for x in valid[:top_n]:
+        x.pop("rank_date_raw", None)
+        athletes.append(x)
+    print(f"GraphQL WA Ranking: fetched {len(athletes)} Men's Long Jump athletes (Official Rank Date: {detected_iso})")
+    return athletes, detected_iso
+
 def scrape_rankings(date_str=None, fetch_all_competitions=False):
-    """Scrapes Men's Long Jump rankings from World Athletics."""
+    """Scrapes Men's Long Jump rankings from World Athletics (GraphQL primary, HTML fallback)."""
+    if not date_str:
+        try:
+            g_athletes, g_date = scrape_rankings_graphql(top_n=100)
+            if len(g_athletes) >= 50 and g_date:
+                return g_athletes, g_date
+        except Exception as e:
+            print(f"GraphQL fallback notice: {e}")
+
     url = "https://worldathletics.org/world-rankings/long-jump/men?regionType=world&page=1&limitByCountry=0"
     if date_str:
         url += f"&rankDate={date_str}"

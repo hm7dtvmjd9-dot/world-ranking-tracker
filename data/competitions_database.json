@@ -2832,7 +2832,7 @@
       ],
       "iso_date": "2026-08-19",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -3987,7 +3987,7 @@
       ],
       "iso_date": "2026-07-24",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -4066,7 +4066,7 @@
       ],
       "iso_date": "2026-07-24",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -9541,7 +9541,7 @@
       ],
       "iso_date": "2026-06-13",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -11059,7 +11059,7 @@
       ],
       "iso_date": "2026-05-31",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -13743,7 +13743,7 @@
       "tour": "World Athletics Continental Tour",
       "wa_id": 7241767,
       "total_results_count": 6,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -18572,7 +18572,7 @@
       ],
       "iso_date": "2026-02-28",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -18718,7 +18718,7 @@
       ],
       "iso_date": "2026-02-28",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -18899,7 +18899,7 @@
       ],
       "iso_date": "2026-02-28",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -22051,7 +22051,7 @@
       "avg_mark": 7.14,
       "marks_over_8m": 1,
       "luka_mark": null,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -25747,7 +25747,7 @@
       ],
       "iso_date": "2025-08-03",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -26341,7 +26341,7 @@
       ],
       "iso_date": "2025-08-02",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -41605,7 +41605,7 @@
       ],
       "iso_date": "2025-02-15",
       "total_results_count": 2,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -43179,7 +43179,7 @@
       ],
       "iso_date": "2025-02-09",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -47442,7 +47442,7 @@
       ],
       "iso_date": "2024-07-04",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -47543,7 +47543,7 @@
       ],
       "iso_date": "2024-06-30",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -47599,7 +47599,7 @@
       ],
       "iso_date": "2024-06-30",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -48272,7 +48272,7 @@
       ],
       "iso_date": "2024-06-29",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -48720,7 +48720,7 @@
       ],
       "iso_date": "2024-06-27",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -49043,7 +49043,7 @@
       ],
       "iso_date": "2024-06-23",
       "total_results_count": 5,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -49545,7 +49545,7 @@
       ],
       "iso_date": "2024-06-19",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -55570,7 +55570,7 @@
       ],
       "iso_date": "2024-02-18",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -56611,7 +56611,7 @@
       ],
       "iso_date": "2024-02-07",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -58327,7 +58327,7 @@
       ],
       "iso_date": "2023-09-03",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -59890,7 +59890,7 @@
       ],
       "iso_date": "2023-07-29",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -60886,7 +60886,7 @@
       ],
       "iso_date": "2023-07-14",
       "total_results_count": 2,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -61055,7 +61055,7 @@
       ],
       "iso_date": "2023-07-09",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -61526,7 +61526,7 @@
       ],
       "iso_date": "2023-07-06",
       "total_results_count": 2,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -63160,7 +63160,7 @@
       ],
       "iso_date": "2023-06-14",
       "total_results_count": 4,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -64525,7 +64525,7 @@
       ],
       "iso_date": "2023-05-28",
       "total_results_count": 2,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -68065,7 +68065,7 @@
       ],
       "iso_date": "2023-02-17",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -68301,7 +68301,7 @@
       ],
       "iso_date": "2023-02-15",
       "total_results_count": 4,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -68446,7 +68446,7 @@
       ],
       "iso_date": "2023-02-12",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -68795,7 +68795,7 @@
       ],
       "iso_date": "2023-01-29",
       "total_results_count": 1,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -70070,7 +70070,7 @@
       ],
       "iso_date": "2022-08-15",
       "total_results_count": 8,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -71591,7 +71591,7 @@
       ],
       "iso_date": "2022-06-25",
       "total_results_count": 3,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -71962,7 +71962,7 @@
       ],
       "iso_date": "2022-06-24",
       "total_results_count": 2,
-      "has_top100": false,
+      "has_top100": true,
       "is_tour_or_major": true
     },
     {
@@ -72179,6 +72179,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-22T10:59:25.211460",
+  "updated_at": "2026-12-23T15:50:37.403094",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }

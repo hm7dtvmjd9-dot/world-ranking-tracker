@@ -21,8 +21,8 @@ from concurrent.futures import ThreadPoolExecutor
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMP_DB_PATH = os.path.join(BASE_DIR, "data", "competitions_database.json")
 
-GRAPHQL_ENDPOINT = "https://ptibh4tbzjfmnjn7c5jj6bu2ai.appsync-api.eu-west-1.amazonaws.com/graphql"
-GRAPHQL_API_KEY = "da2-q7toieeiobcjxbov4abq3abk5u"
+GRAPHQL_ENDPOINT = "https://4qkglvbp2bekdeyuubqhklfsru.appsync-api.eu-west-1.amazonaws.com/graphql"
+GRAPHQL_API_KEY = "da2-rg637liqmjat5azoaaxfbpd7iq"
 CTX = ssl._create_unverified_context()
 
 MONTHS = {

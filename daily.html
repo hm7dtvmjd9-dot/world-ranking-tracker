@@ -332,6 +332,8 @@ html[data-embed="1"] body {
   max-width: 1280px !important;
   padding: 16px 20px 32px 20px !important;
 }
+html[data-embed="1"][data-theme="olympic-dark"],
+html[data-embed="1"][data-theme="olympic-dark"] body,
 html[data-embed="1"][data-theme="olympic-glass"],
 html[data-embed="1"][data-theme="olympic-glass"] body {
   background: transparent !important;
@@ -341,6 +343,13 @@ html[data-embed="1"][data-theme="olympic-glass"] body {
   --muted: rgba(255, 255, 255, 0.70);
   --accent: #6B93FF;
 }
+html[data-embed="1"][data-theme="olympic-dark"] .day-banner,
+html[data-embed="1"][data-theme="olympic-dark"] .chk-item,
+html[data-embed="1"][data-theme="olympic-dark"] .notes-card,
+html[data-embed="1"][data-theme="olympic-dark"] .whoop-card,
+html[data-embed="1"][data-theme="olympic-dark"] details.tile,
+html[data-embed="1"][data-theme="olympic-dark"] details.sec-card,
+html[data-embed="1"][data-theme="olympic-dark"] .top-tabs,
 html[data-embed="1"][data-theme="olympic-glass"] .day-banner,
 html[data-embed="1"][data-theme="olympic-glass"] .chk-item,
 html[data-embed="1"][data-theme="olympic-glass"] .notes-card,
@@ -357,11 +366,20 @@ html[data-embed="1"][data-theme="olympic-glass"] .top-tabs {
   padding: 14px 16px !important;
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
+html[data-embed="1"][data-theme="olympic-dark"] .chk-item:hover,
+html[data-embed="1"][data-theme="olympic-dark"] details.tile:hover,
 html[data-embed="1"][data-theme="olympic-glass"] .chk-item:hover,
 html[data-embed="1"][data-theme="olympic-glass"] details.tile:hover {
   transform: translateY(-2px);
   border-color: rgba(107, 147, 255, 0.42) !important;
 }
+html[data-embed="1"][data-theme="olympic-dark"] .ring-box,
+html[data-embed="1"][data-theme="olympic-dark"] .notes-textarea,
+html[data-embed="1"][data-theme="olympic-dark"] .chip-btn,
+html[data-embed="1"][data-theme="olympic-dark"] .nav-btn,
+html[data-embed="1"][data-theme="olympic-dark"] .date-select,
+html[data-embed="1"][data-theme="olympic-dark"] .sub-pill,
+html[data-embed="1"][data-theme="olympic-dark"] th,
 html[data-embed="1"][data-theme="olympic-glass"] .ring-box,
 html[data-embed="1"][data-theme="olympic-glass"] .notes-textarea,
 html[data-embed="1"][data-theme="olympic-glass"] .chip-btn,
@@ -378,58 +396,49 @@ html[data-embed="1"] .sub-pill,
 html[data-embed="1"] .top-tabs label {
   border-radius: 999px !important;
 }
-html[data-embed="1"][data-theme="night"],
-html[data-embed="1"][data-theme="night"] body {
-  background: #121314 !important;
-  --card: #1D1E20;
-  --border: #34363A;
-  --text: #F2F0EC;
-  --muted: #A3A19C;
-  --accent: #6B93FF;
-}
-html[data-embed="1"][data-theme="night"] .whoop-card,
-html[data-embed="1"][data-theme="night"] .top-tabs {
-  background: #1D1E20 !important;
-}
-html[data-embed="1"][data-theme="calm"],
-html[data-embed="1"][data-theme="calm"] body {
-  background: #F5F3EF !important;
+html[data-embed="1"][data-theme="olympic-light"],
+html[data-embed="1"][data-theme="olympic-light"] body {
+  background: transparent !important;
   color: #161616 !important;
-  --bg: #F5F3EF;
-  --card: #FFFFFF;
-  --border: #E2DFD8;
+  --bg: transparent;
+  --card: rgba(255, 255, 255, 0.72);
+  --border: rgba(22, 22, 22, 0.12);
   --text: #161616;
   --muted: #5C5B57;
   --accent: #2E6BFF;
 }
-html[data-embed="1"][data-theme="calm"] .day-banner,
-html[data-embed="1"][data-theme="calm"] .chk-item,
-html[data-embed="1"][data-theme="calm"] .notes-card,
-html[data-embed="1"][data-theme="calm"] .whoop-card,
-html[data-embed="1"][data-theme="calm"] details.tile,
-html[data-embed="1"][data-theme="calm"] details.sec-card,
-html[data-embed="1"][data-theme="calm"] .top-tabs,
-html[data-embed="1"][data-theme="calm"] .ring-box {
-  background: #FFFFFF !important;
+html[data-embed="1"][data-theme="olympic-light"] .day-banner,
+html[data-embed="1"][data-theme="olympic-light"] .chk-item,
+html[data-embed="1"][data-theme="olympic-light"] .notes-card,
+html[data-embed="1"][data-theme="olympic-light"] .whoop-card,
+html[data-embed="1"][data-theme="olympic-light"] details.tile,
+html[data-embed="1"][data-theme="olympic-light"] details.sec-card,
+html[data-embed="1"][data-theme="olympic-light"] .top-tabs,
+html[data-embed="1"][data-theme="olympic-light"] .ring-box {
+  background-image: none !important;
+  background: rgba(255, 255, 255, 0.74) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   color: #161616 !important;
-  border-color: #E2DFD8 !important;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  border: 1px solid rgba(22, 22, 22, 0.12) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
 }
-html[data-embed="1"][data-theme="calm"] .chk-details,
-html[data-embed="1"][data-theme="calm"] .tile-body,
-html[data-embed="1"][data-theme="calm"] .sci-box,
-html[data-embed="1"][data-theme="calm"] td {
-  color: #33322E !important;
+html[data-embed="1"][data-theme="olympic-light"] .chk-details,
+html[data-embed="1"][data-theme="olympic-light"] .tile-body,
+html[data-embed="1"][data-theme="olympic-light"] .sci-box,
+html[data-embed="1"][data-theme="olympic-light"] td {
+  color: #2E2D2A !important;
 }
-html[data-embed="1"][data-theme="calm"] th,
-html[data-embed="1"][data-theme="calm"] .notes-textarea,
-html[data-embed="1"][data-theme="calm"] .chip-btn,
-html[data-embed="1"][data-theme="calm"] .nav-btn,
-html[data-embed="1"][data-theme="calm"] .date-select,
-html[data-embed="1"][data-theme="calm"] .sub-pill {
-  background: #F2EFE9 !important;
+html[data-embed="1"][data-theme="olympic-light"] th,
+html[data-embed="1"][data-theme="olympic-light"] .notes-textarea,
+html[data-embed="1"][data-theme="olympic-light"] .chip-btn,
+html[data-embed="1"][data-theme="olympic-light"] .nav-btn,
+html[data-embed="1"][data-theme="olympic-light"] .date-select,
+html[data-embed="1"][data-theme="olympic-light"] .sub-pill {
+  background: rgba(242, 239, 233, 0.85) !important;
   color: #161616 !important;
-  border-color: #E2DFD8 !important;
+  border-color: rgba(22, 22, 22, 0.12) !important;
 }
 body.watch-mode .chk-row {
   gap: 9px !important;

@@ -54,12 +54,11 @@ const App = (() => {
 
   function initTheme() {
     const savedPreset = localStorage.getItem('luka_nutrition_theme_v1') || localStorage.getItem('theme_preset_v2');
-    if (savedPreset && ['olympic-glass', 'night', 'calm'].includes(savedPreset)) {
-      applyThemePreset(savedPreset);
+    if (savedPreset === 'olympic-light' || savedPreset === 'calm' || savedPreset === 'light') {
+      applyThemePreset('olympic-light');
       return;
     }
-    const legacy = localStorage.getItem('theme_preference');
-    applyThemePreset(legacy === 'light' ? 'calm' : 'olympic-glass');
+    applyThemePreset('olympic-dark');
   }
 
   function broadcastThemeToFrames(preset) {
@@ -72,7 +71,7 @@ const App = (() => {
   }
 
   function applyThemePreset(preset) {
-    const valid = ['olympic-glass', 'night', 'calm'].includes(preset) ? preset : 'olympic-glass';
+    const valid = (preset === 'olympic-light' || preset === 'calm' || preset === 'light') ? 'olympic-light' : 'olympic-dark';
     document.documentElement.setAttribute('data-theme', valid);
     localStorage.setItem('luka_nutrition_theme_v1', valid);
     localStorage.setItem('theme_preset_v2', valid);
@@ -83,10 +82,10 @@ const App = (() => {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', valid === 'calm' ? '#F5F3EF' : valid === 'night' ? '#121314' : '#070B11');
+      metaTheme.setAttribute('content', valid === 'olympic-light' ? '#F5F3EF' : '#080D14');
     }
 
-    applyTheme(valid === 'calm' ? 'light' : 'dark');
+    applyTheme(valid === 'olympic-light' ? 'light' : 'dark');
     broadcastThemeToFrames(valid);
   }
 
@@ -123,9 +122,8 @@ const App = (() => {
   }
 
   function toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
-    const next = cur === 'olympic-glass' ? 'night' : cur === 'night' ? 'calm' : 'olympic-glass';
-    setThemePreset(next);
+    const cur = document.documentElement.getAttribute('data-theme') || 'olympic-dark';
+    setThemePreset(cur === 'olympic-dark' ? 'olympic-light' : 'olympic-dark');
   }
 
   async function loadInitialData() {

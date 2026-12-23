@@ -68,9 +68,9 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
 }
 
-// ---------- THEME PRESETS (Olympic Glass | Night | Calm) ----------
+// ---------- THEME PRESETS (Olympic Glass Dark | Olympic Glass Light) ----------
 function applyTheme(theme) {
-  const valid = ["olympic-glass", "night", "calm"].includes(theme) ? theme : "olympic-glass";
+  const valid = (theme === "olympic-light" || theme === "calm" || theme === "light") ? "olympic-light" : "olympic-dark";
   document.documentElement.setAttribute("data-theme", valid);
   localStorage.setItem(THEME_KEY, valid);
   document.querySelectorAll(".theme-pill").forEach((b) => {
@@ -78,7 +78,7 @@ function applyTheme(theme) {
   });
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute("content", valid === "calm" ? "#F5F3EF" : valid === "night" ? "#121314" : "#070B11");
+    metaTheme.setAttribute("content", valid === "olympic-light" ? "#F5F3EF" : "#080D14");
   }
   if (tdeeSeries.length) renderCharts();
 }
@@ -601,7 +601,7 @@ function renderCharts() {
   if (!window.Chart || !tdeeSeries.length) return;
   const slice = tdeeSeries.slice(-90);
   const labels = slice.map((r) => r.date.slice(5));
-  const isLight = document.documentElement.getAttribute("data-theme") === "calm";
+  const isLight = document.documentElement.getAttribute("data-theme") === "olympic-light";
   const gridCol = isLight ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.08)";
   const tickCol = isLight ? "#5C5B57" : "#94A3B8";
 

@@ -30,7 +30,8 @@
   --c-danger: #FF5C7A;
 }
 
-/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT — TARIN GLASS SPEC) ---------- */
+/* ---------- THEME 1: OLYMPIC GLASS DARK (DEFAULT) ---------- */
+[data-theme="olympic-dark"],
 [data-theme="olympic-glass"] {
   --bg-page: #080D14;
   --bg-card: rgba(20, 23, 26, 0.56);
@@ -49,49 +50,31 @@
   --card-blur: blur(22px);
   --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
   --rings-opacity: 0.17;
+  --rings-stroke: #FFFFFF;
   --radius: 28px;
 }
 
-/* ---------- THEME 2: NIGHT ---------- */
-[data-theme="night"] {
-  --bg-page: #121314;
-  --bg-card: #1D1E20;
-  --bg-card-strong: #242629;
-  --bg-rail: #161719;
-  --bg-input: #141517;
-  --border-card: #34363A;
-  --border-subtle: #282A2E;
-  --text-primary: #F2F0EC;
-  --text-secondary: #A3A19C;
-  --text-muted: #76746F;
-  --accent: #6B93FF;
-  --accent-contrast: #121314;
-  --btn-primary-bg: #F2F0EC;
-  --btn-primary-fg: #121314;
-  --card-blur: none;
-  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --rings-opacity: 0;
-}
-
-/* ---------- THEME 3: CALM (LIGHT) ---------- */
-[data-theme="calm"] {
+/* ---------- THEME 2: OLYMPIC GLASS LIGHT (BLACK RINGS + LIGHT FROSTED GLASS) ---------- */
+[data-theme="olympic-light"] {
   --bg-page: #F5F3EF;
-  --bg-card: #FFFFFF;
-  --bg-card-strong: #FAF9F6;
-  --bg-rail: rgba(255, 255, 255, 0.92);
-  --bg-input: #F2EFE9;
-  --border-card: #E2DFD8;
-  --border-subtle: #ECE9E2;
+  --bg-card: rgba(255, 255, 255, 0.74);
+  --bg-card-strong: rgba(255, 255, 255, 0.90);
+  --bg-rail: rgba(255, 255, 255, 0.82);
+  --bg-input: rgba(242, 239, 233, 0.88);
+  --border-card: rgba(22, 22, 22, 0.12);
+  --border-subtle: rgba(22, 22, 22, 0.07);
   --text-primary: #161616;
   --text-secondary: #5C5B57;
-  --text-muted: #84827C;
+  --text-muted: #7A7872;
   --accent: #2E6BFF;
   --accent-contrast: #FFFFFF;
   --btn-primary-bg: #161616;
   --btn-primary-fg: #FFFFFF;
-  --card-blur: none;
-  --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --rings-opacity: 0;
+  --card-blur: blur(22px);
+  --card-shadow: 0 8px 26px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --rings-opacity: 0.11;
+  --rings-stroke: #111111;
+  --radius: 28px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -124,6 +107,9 @@ html, body {
   height: auto;
   filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.14));
   transform: translateY(-2vh);
+}
+.olympic-backdrop svg circle {
+  stroke: var(--rings-stroke, #FFFFFF);
 }
 [data-theme="olympic-glass"] .olympic-backdrop::before {
   content: "";

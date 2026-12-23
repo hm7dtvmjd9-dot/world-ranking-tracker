@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22",
-  "rank_date": "2026-12-08",
-  "prev_rank_date": "2026-12-01",
+  "generated_at": "2026-12-23",
+  "rank_date": "2026-12-15",
+  "prev_rank_date": "2026-12-08",
   "luka": {
     "rank": 69,
     "score": 1144,
@@ -9,22 +9,22 @@
     "delta_score": 0,
     "eu_rank": 27,
     "ger_rank": 4,
-    "rank_date": "2026-12-08"
+    "rank_date": "2026-12-15"
   },
-  "summary_note": "WA Ranking-Stand (2026-12-08): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 8 Top-100 Änderungen seit 2026-12-01. Kalender: 740 Meetings (+22 neu / -25 entfernt / 1 Kat.-Updates).",
-  "ranking_diff_summary": "8 Top-100 Änderungen seit 2026-12-01",
+  "summary_note": "WA Ranking-Stand (2026-12-15): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 0 Top-100 Änderungen seit 2026-12-08 (Off-Season). Kalender: 739 Meetings (+8 neu / -9 entfernt / 0 Kat.-Updates).",
+  "ranking_diff_summary": "0 Top-100 Änderungen seit 2026-12-08 (Off-Season)",
   "calendar_diff": {
-    "total_kept": 740,
+    "total_kept": 739,
     "removed_unrelevant": 0,
-    "added_count": 22,
-    "removed_count": 25,
-    "category_changed_count": 1,
+    "added_count": 8,
+    "removed_count": 9,
+    "category_changed_count": 0,
     "category_counts": {
       "D": 53,
       "B": 34,
-      "C": 41,
+      "C": 42,
       "A": 13,
-      "F": 581,
+      "F": 579,
       "E": 11,
       "GL": 1,
       "GW": 4,
@@ -33,303 +33,90 @@
     },
     "notable_added": [
       {
-        "id": "wa-7251404",
+        "id": "wa-7250300",
         "date": "2027-01-30",
         "displayDate": "30. JAN 2027",
-        "name": "Halové Majstrovstvá VsAZ dospelí, juniori, dorast, staršie žiactvo",
-        "city": "Nyíregyháza",
-        "country": "HUN",
+        "name": "Opent KM for Møre og Romsdal",
+        "city": "Ulsteinvik",
+        "country": "NOR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251389",
+        "id": "wa-7250121",
         "date": "2027-01-30",
         "displayDate": "30. JAN 2027",
-        "name": "Campeonato Regional de Absolutos",
-        "city": "Seixal",
-        "country": "POR",
+        "name": "Upper Austrian Indoor Championships",
+        "city": "Linz",
+        "country": "AUT",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251385",
+        "id": "wa-7251284",
         "date": "2027-01-30",
         "displayDate": "30. JAN 2027",
-        "name": "Pohjois-savon avoimet hallit",
-        "city": "Kuopio",
-        "country": "FIN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251211",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Munich Indoor",
-        "city": "München",
-        "country": "GER",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251219",
-        "date": "2027-01-30",
-        "displayDate": "30. JAN 2027",
-        "name": "Spanish Indoor Clubs Championships - Joma Trophy and Iberdrola Trophy",
-        "city": "Ourense",
+        "name": "Navarra Short Track Championships",
+        "city": "San Sebastián",
         "country": "ESP",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251341",
-        "date": "2027-01-31",
-        "displayDate": "31. JAN 2027",
-        "name": "Meeting Assoluti Indoor 10° Manifestazione",
-        "city": "Ancona",
-        "country": "ITA",
+        "id": "wa-7251133",
+        "date": "2027-01-30",
+        "displayDate": "30. JAN 2027",
+        "name": "Open Meeting",
+        "city": "Thessaloniki",
+        "country": "GRE",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251241",
-        "date": "2027-02-03",
-        "displayDate": "03. FEB 2027",
-        "name": "5. halová středa",
-        "city": "Jablonec nad Nisou",
-        "country": "CZE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251384",
-        "date": "2027-02-07",
-        "displayDate": "07. FEB 2027",
-        "name": "Wintergames VIS 120",
-        "city": "Mustasaari",
-        "country": "FIN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251266",
-        "date": "2027-02-10",
-        "displayDate": "10. FEB 2027",
-        "name": "6. halová středa",
-        "city": "Jablonec nad Nisou",
-        "country": "CZE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251209",
-        "date": "2027-02-13",
-        "displayDate": "13. FEB 2027",
-        "name": "11 e 12 Indoor Open Meeting",
+        "id": "wa-7251207",
+        "date": "2027-01-30",
+        "displayDate": "30. JAN 2027",
+        "name": "7 e 8 Indoor Open Meeting",
         "city": "Padova",
         "country": "ITA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251273",
-        "date": "2027-02-13",
-        "displayDate": "13. FEB 2027",
-        "name": "Regionmästerskap Norrland",
-        "city": "Ås",
-        "country": "SWE",
+        "id": "wa-7249774",
+        "date": "2027-01-30",
+        "displayDate": "30. JAN 2027",
+        "name": "Greek U20 Indoor Championships",
+        "city": "Athina",
+        "country": "GRE",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251251",
-        "date": "2027-02-13",
-        "displayDate": "13. FEB 2027",
-        "name": "Campeonatos Nacionais de Clubes 1ª e 2ª Divisão - Final",
-        "city": "Braga",
+        "id": "wa-7249572",
+        "date": "2027-01-30",
+        "displayDate": "30. JAN 2027",
+        "name": "Provas Preparação - Campeonato Regional S14",
+        "city": "Lisboa",
         "country": "POR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7251271",
-        "date": "2027-02-13",
-        "displayDate": "13. FEB 2027",
-        "name": "Festival de Atletismo Escolar Professor Sebastião Cunha",
-        "city": "Natal",
-        "country": "BRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251267",
-        "date": "2027-02-17",
-        "displayDate": "17. FEB 2027",
-        "name": "7. halová středa",
-        "city": "Jablonec nad Nisou",
-        "country": "CZE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251244",
-        "date": "2027-02-20",
-        "displayDate": "20. FEB 2027",
-        "name": "Majstrovstvá AZB 2. časť",
-        "city": "Wien",
-        "country": "AUT",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251262",
-        "date": "2027-02-21",
-        "displayDate": "21. FEB 2027",
-        "name": "Tel Aviv #3 Winter",
-        "city": "Tel Aviv",
-        "country": "ISR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251268",
-        "date": "2027-02-27",
-        "displayDate": "27. FEB 2027",
-        "name": "Campeonatos Nacionais de Clubes 3ª divisão - Pista Curta - Final",
-        "city": "Braga",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251279",
-        "date": "2027-03-20",
-        "displayDate": "20. MRZ 2027",
-        "name": "Festival de Atletismo Escolar Roberto Bezerra de Lima",
-        "city": "Natal",
-        "country": "BRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251275",
-        "date": "2027-03-20",
-        "displayDate": "20. MRZ 2027",
-        "name": "Campeonato Potiguar Interclubes Loterias Caixa Sub 23",
-        "city": "Natal",
-        "country": "BRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251373",
-        "date": "2027-05-02",
-        "displayDate": "02. MAI 2027",
-        "name": "manufaktur matauschek Eröffnungsmeeting",
-        "city": "Kapfenberg",
-        "country": "AUT",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251287",
-        "date": "2027-05-29",
-        "displayDate": "29. MAI 2027",
-        "name": "2º Meeting 42k",
-        "city": "Valencia",
-        "country": "ESP",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7251255",
-        "date": "2027-07-10",
-        "displayDate": "10. JUL 2027",
-        "name": "Portuguese U23 Outdoor Championships",
-        "city": "Caldas da Rainha",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
+        "id": "wa-7251437",
+        "date": "2027-06-30",
+        "displayDate": "30. JUN 2027",
+        "name": "Kifisia Jump",
+        "city": "Kifisia",
+        "country": "GRE",
+        "category": "C",
+        "tier": "Bronze"
       }
     ],
-    "category_changes": [
-      {
-        "id": "wa-7249700",
-        "name": "CALTAF Classic",
-        "date": "2027-06-18",
-        "from": "F",
-        "to": "E"
-      }
-    ],
-    "summary_text": "Kalender: 740 Meetings (+22 neu / -25 entfernt / 1 Kat.-Updates)"
+    "category_changes": [],
+    "summary_text": "Kalender: 739 Meetings (+8 neu / -9 entfernt / 0 Kat.-Updates)"
   },
-  "ranking_movers": [
-    {
-      "name": "Eubrig MAZA",
-      "country": "VEN",
-      "rank": 79,
-      "score": 1136,
-      "delta_rank": -7,
-      "delta_score": -8
-    },
-    {
-      "name": "Yuriy OZHGIBESOV",
-      "country": "RUS",
-      "rank": 72,
-      "score": 1143,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Niklas WALL",
-      "country": "SWE",
-      "rank": 73,
-      "score": 1141,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Breno BARBOSA",
-      "country": "BRA",
-      "rank": 74,
-      "score": 1140,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Riku ITO",
-      "country": "JPN",
-      "rank": 75,
-      "score": 1139,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Charles GODFRED",
-      "country": "NGR",
-      "rank": 76,
-      "score": 1139,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Nikolaos STAMATONIKOLOS",
-      "country": "GRE",
-      "rank": 77,
-      "score": 1138,
-      "delta_rank": 1,
-      "delta_score": 0
-    },
-    {
-      "name": "Zhao LI",
-      "country": "CHN",
-      "rank": 78,
-      "score": 1137,
-      "delta_rank": 1,
-      "delta_score": 0
-    }
-  ],
+  "ranking_movers": [],
   "recent_relevant_results": [
     {
       "date": "2026-12-13",

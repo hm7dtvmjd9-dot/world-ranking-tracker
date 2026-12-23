@@ -29,7 +29,8 @@ html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, s
   font-family: var(--font-unified) !important;
 }
 
-/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT — TARIN GLASS SPEC) ---------- */
+/* ---------- THEME 1: OLYMPIC GLASS DARK (DEFAULT) ---------- */
+html[data-theme="olympic-dark"],
 html[data-theme="olympic-glass"] {
   --u-bg: #080D14;
   --u-card: rgba(20, 23, 26, 0.56);
@@ -46,44 +47,29 @@ html[data-theme="olympic-glass"] {
   --u-radius: 28px;
   --u-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
   --u-rings-opacity: 0.17;
+  --u-rings-stroke: #FFFFFF;
+  --u-wash: linear-gradient(180deg, rgba(8, 13, 20, 0.45), rgba(8, 13, 20, 0.30) 35%, rgba(8, 13, 20, 0.45));
 }
 
-/* ---------- THEME 2: NIGHT (TARIN NIGHT SPEC) ---------- */
-html[data-theme="night"] {
-  --u-bg: #121314;
-  --u-card: #1D1E20;
-  --u-card-deep: #17181A;
-  --u-rail: #161719;
-  --u-border: #34363A;
-  --u-border-soft: #282A2E;
-  --u-text: #F2F0EC;
-  --u-text-sub: #A3A19C;
-  --u-accent: #6B93FF;
-  --u-pill-bg: #F2F0EC;
-  --u-pill-fg: #121314;
-  --u-blur: none;
-  --u-radius: 22px;
-  --u-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-  --u-rings-opacity: 0;
-}
-
-/* ---------- THEME 3: CALM (TARIN CALM SPEC — LIGHT) ---------- */
-html[data-theme="calm"] {
+/* ---------- THEME 2: OLYMPIC GLASS LIGHT (BLACK RINGS + LIGHT FROSTED GLASS) ---------- */
+html[data-theme="olympic-light"] {
   --u-bg: #F5F3EF;
-  --u-card: #FFFFFF;
-  --u-card-deep: #F2EFE9;
-  --u-rail: rgba(255, 255, 255, 0.94);
-  --u-border: #E2DFD8;
-  --u-border-soft: #ECE9E2;
+  --u-card: rgba(255, 255, 255, 0.72);
+  --u-card-deep: rgba(242, 239, 233, 0.82);
+  --u-rail: rgba(255, 255, 255, 0.78);
+  --u-border: rgba(22, 22, 22, 0.12);
+  --u-border-soft: rgba(22, 22, 22, 0.07);
   --u-text: #161616;
-  --u-text-sub: #6B6A66;
+  --u-text-sub: #5C5B57;
   --u-accent: #2E6BFF;
   --u-pill-bg: #161616;
   --u-pill-fg: #FFFFFF;
-  --u-blur: none;
-  --u-radius: 20px;
-  --u-shadow: 0 6px 18px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --u-rings-opacity: 0;
+  --u-blur: blur(22px);
+  --u-radius: 28px;
+  --u-shadow: 0 8px 26px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --u-rings-opacity: 0.11;
+  --u-rings-stroke: #111111;
+  --u-wash: linear-gradient(180deg, rgba(245, 243, 239, 0.35), rgba(245, 243, 239, 0.12) 40%, rgba(245, 243, 239, 0.38));
 }
 
 html[data-theme] body {
@@ -117,11 +103,15 @@ html[data-theme] body {
   height: auto;
   animation: olympicSlowZoom 50s ease-in-out infinite;
 }
-html[data-theme="olympic-glass"] .u-olympic-backdrop::after {
+.u-olympic-backdrop svg circle {
+  stroke: var(--u-rings-stroke, #FFFFFF);
+  transition: stroke 0.3s ease;
+}
+html[data-theme] .u-olympic-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 13, 20, 0.45), rgba(8, 13, 20, 0.30) 35%, rgba(8, 13, 20, 0.45));
+  background: var(--u-wash);
 }
 
 /* ---------- SLIM 68px LEFT ICON RAIL ---------- */
@@ -377,12 +367,12 @@ html[data-theme] main table thead th {
 html[data-theme] main table tbody tr {
   border-color: var(--u-border-soft) !important;
 }
-html[data-theme="olympic-glass"] main table tbody tr:hover,
-html[data-theme="night"] main table tbody tr:hover {
+html[data-theme="olympic-dark"] main table tbody tr:hover,
+html[data-theme="olympic-glass"] main table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.05) !important;
 }
-html[data-theme="calm"] main table tbody tr:hover {
-  background-color: rgba(46, 107, 255, 0.04) !important;
+html[data-theme="olympic-light"] main table tbody tr:hover {
+  background-color: rgba(46, 107, 255, 0.05) !important;
 }
 
 /* Data Freshness Pill in Topbar */

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="olympic-glass">
+<html lang="de" data-theme="olympic-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./nutrition/styles.css?v=1.1.0" />
+  <link rel="stylesheet" href="./nutrition/styles.css?v=1.2.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -87,10 +87,9 @@
           <span id="connectionPill" class="pill-tag warn">Lokal + Historie (Supabase bereit)</span>
         </div>
 
-        <div class="theme-switcher" role="group" aria-label="Design-Preset">
-          <button class="theme-pill active" data-set-theme="olympic-glass">Olympic Glass</button>
-          <button class="theme-pill" data-set-theme="night">Night</button>
-          <button class="theme-pill" data-set-theme="calm">Calm</button>
+        <div class="theme-switcher" role="group" aria-label="Design Modus">
+          <button class="theme-pill active" data-set-theme="olympic-dark">Dunkel</button>
+          <button class="theme-pill" data-set-theme="olympic-light">Hell</button>
         </div>
       </div>
 
@@ -597,6 +596,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.0.0"></script>
+  <script type="module" src="./nutrition/app.js?v=1.2.0"></script>
 </body>
 </html>
