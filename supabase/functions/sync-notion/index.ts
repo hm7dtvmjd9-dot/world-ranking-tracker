@@ -32,6 +32,27 @@ function getPropNum(prop: any): number | null {
   return null;
 }
 
+function mapSupplementToNotionTag(name: string): string | null {
+  const s = (name || "").toLowerCase();
+  if (s.includes("kreatin")) return "Kreatin";
+  if (s.includes("magnesium")) return "Magnesium";
+  if (s.includes("omega")) return "Omega-3";
+  if (s.includes("zink")) return "Zink";
+  if (s.includes("d3") || s.includes("vit d")) return "Vit D";
+  if (s.includes("kollagen") || s.includes("collagen")) return "Kollagen";
+  if (s.includes("elektrolyt")) return "Elektrolyte";
+  if (s.includes("koffein") || s.includes("caffeine")) return "Koffein";
+  if (s.includes("orthomol sport") && !s.includes("protein")) return "Multivitamin";
+  if (s.includes("b12")) return "B12";
+  if (s.includes("probiot")) return "Probiotika";
+  if (s.includes("greens") || s.includes("ag1")) return "Greens";
+  if (s.includes("kurkuma")) return "Kurkuma";
+  if (s.includes("spirulina")) return "Spirulina";
+  if (s.includes("ashwag")) return "Ashwaghanda";
+  if (s.includes("ecdyst")) return "Ecdysteron";
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
@@ -87,15 +108,16 @@ Deno.serve(async (req) => {
         if (!dt) continue;
         pageIdByDate[dt] = page.id;
 
-        const sessionTypes = getPropText(props.Trainingseinheit || props.Einheit);
+        const sessionTypes = getPropText(props.Trainingseinheit);
         const protocol = getPropText(props.Protokoll);
-        const venue = getPropText(props.Ort);
+        const venue = getPropText(props.Trainingsort || props.Ort);
         const painRaw = getPropText(props.Schmerzen);
         const painMatch = painRaw.match(/^(\d)/);
         const strain = getPropNum(props.Strain);
         const rec = getPropNum(props.Recovery);
         const sleep = getPropNum(props.Sleep);
         const bw = getPropNum(props["Körpergewicht"]);
+        const bf = getPropNum(props["Körperfett"]);
 
         await supabase.from("training_load_daily").upsert({
           user_id: user.id,
@@ -110,13 +132,14 @@ Deno.serve(async (req) => {
           synced_at: new Date().toISOString(),
         }, { onConflict: "user_id,log_date" });
 
-        if (bw !== null || rec !== null || sleep !== null || strain !== null) {
+        if (bw !== null || bf !== null || rec !== null || sleep !== null || strain !== null) {
           const bioUpsert: Record<string, unknown> = {
             user_id: user.id,
             log_date: dt,
             updated_at: new Date().toISOString(),
           };
           if (bw !== null) bioUpsert.scale_weight_kg = bw;
+          if (bf !== null) bioUpsert.body_fat_pct = bf;
           if (rec !== null) bioUpsert.whoop_recovery_pct = rec;
           if (sleep !== null) bioUpsert.sleep_perf_pct = sleep;
           if (strain !== null) bioUpsert.whoop_strain = strain;
@@ -145,7 +168,7 @@ Deno.serve(async (req) => {
 
         const [{ data: macros }, { data: bio }, { data: supps }] = await Promise.all([
           supabase.from("v_daily_macro_totals").select("*").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
-          supabase.from("biometrics_daily").select("scale_weight_kg").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
+          supabase.from("biometrics_daily").select("scale_weight_kg, body_fat_pct").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
           supabase
             .from("supplement_logs")
             .select("supplement_definitions(name)")
@@ -164,10 +187,15 @@ Deno.serve(async (req) => {
         if (bio?.scale_weight_kg) {
           patchProps["Körpergewicht"] = { number: Number(bio.scale_weight_kg) };
         }
+        if (bio?.body_fat_pct) {
+          patchProps["Körperfett"] = { number: Number(bio.body_fat_pct) };
+        }
         if (supps && supps.length > 0) {
-          const names = supps.map((s: any) => s.supplement_definitions?.name).filter(Boolean);
-          if (names.length > 0) {
-            patchProps["Supplements"] = { multi_select: names.slice(0, 12).map((name: string) => ({ name })) };
+          const mappedTags = Array.from(
+            new Set(supps.map((s: any) => mapSupplementToNotionTag(s.supplement_definitions?.name)).filter(Boolean))
+          );
+          if (mappedTags.length > 0) {
+            patchProps["Supplements"] = { multi_select: mappedTags.map((name) => ({ name })) };
           }
         }
         if (Object.keys(patchProps).length === 0) continue;
