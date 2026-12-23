@@ -53,13 +53,27 @@ function mapSupplementToNotionTag(name: string): string | null {
   return null;
 }
 
+function mapExerciseToMuscleGroup(ex: string): string {
+  const s = (ex || "").toLowerCase();
+  if (s.includes("hip-thrust") || s.includes("glute") || s.includes("donkey") || s.includes("kettlebell")) return "glutes";
+  if (s.includes("rdl") || s.includes("beuger") || s.includes("nordic") || s.includes("straight-legs")) return "hamstrings";
+  if (s.includes("wade") || s.includes("pogo") || s.includes("tapping")) return "calves";
+  if (s.includes("fußheber")) return "tibialis";
+  if (s.includes("plank") || s.includes("aufroller") || s.includes("pallof") || s.includes("twist") || s.includes("side bend") || s.includes("schocken")) return "core";
+  if (s.includes("adduktor") || s.includes("abduktor") || s.includes("hüftbeuger")) return "adductors";
+  if (s.includes("rudern") || s.includes("klimmz") || s.includes("lat-pull") || s.includes("butterfly") || s.includes("armarbeit")) return "upper_back";
+  if (s.includes("bankdr") || s.includes("liegest") || s.includes("overhead") || s.includes("frontpress")) return "chest_shoulders";
+  return "quads"; // Trapbar, Squat, Splitsquat, Aufsteiger, Umsetzen, Drop-Jumps, etc.
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const notionToken = Deno.env.get("NOTION_TOKEN");
-    const notionDbId = Deno.env.get("NOTION_TRAINING_DB_ID");
-    if (!notionToken || !notionDbId) {
-      return jsonResponse({ error: "NOTION_TOKEN or NOTION_TRAINING_DB_ID missing in Supabase secrets" }, 400);
+    const notionDbId = Deno.env.get("NOTION_TRAINING_DB_ID") || "29a55485caa780a5b2e7c08dcb971164";
+    const notionStrengthDbId = Deno.env.get("NOTION_STRENGTH_DB_ID") || "29d55485caa7805f972bef4bc3f4f667";
+    if (!notionToken) {
+      return jsonResponse({ error: "NOTION_TOKEN missing in Supabase secrets" }, 400);
     }
 
     const supabase = createClient(
@@ -83,6 +97,7 @@ Deno.serve(async (req) => {
 
     const pageIdByDate: Record<string, string> = {};
     let pulledCount = 0;
+    let pulledStrengthCount = 0;
     let pushedCount = 0;
 
     // 1. PULL FROM NOTION -> SUPABASE
@@ -146,6 +161,50 @@ Deno.serve(async (req) => {
           await supabase.from("biometrics_daily").upsert(bioUpsert, { onConflict: "user_id,log_date" });
         }
         pulledCount++;
+      }
+
+      // 1B. PULL 2nd NOTION DB: KRAFTTRAINING -> strength_sets (Body-Map & e1RM)
+      if (notionStrengthDbId) {
+        const sRes = await fetch(`https://api.notion.com/v1/databases/${notionStrengthDbId}/query`, {
+          method: "POST",
+          headers: notionHeaders,
+          body: JSON.stringify({
+            filter: { property: "Date", date: { on_or_after: sinceDate } },
+            sorts: [{ property: "Date", direction: "descending" }],
+            page_size: 100,
+          }),
+        });
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          for (const sp of sData.results || []) {
+            const p = sp.properties || {};
+            const dt = p?.Date?.date?.start?.slice(0, 10);
+            const ex = getPropText(p["Übung"]);
+            if (!dt || !ex) continue;
+            const weight = getPropNum(p["Gewicht"]);
+            const sets = getPropNum(p["Sätze"]);
+            const reps = getPropNum(p["Wiederholung"]);
+            const notes = getPropText(p["Text"]);
+            const e1rm = weight && reps && reps > 0
+              ? Number((reps === 1 ? weight : weight * (1 + reps / 30)).toFixed(1))
+              : null;
+
+            await supabase.from("strength_sets").upsert({
+              user_id: user.id,
+              notion_page_id: sp.id,
+              log_date: dt,
+              exercise: ex,
+              weight_kg: weight,
+              sets_count: sets,
+              reps_count: reps,
+              e1rm_kg: e1rm,
+              muscle_group: mapExerciseToMuscleGroup(ex),
+              notes: notes || null,
+              synced_at: new Date().toISOString(),
+            }, { onConflict: "user_id,notion_page_id" });
+            pulledStrengthCount++;
+          }
+        }
       }
     }
 
@@ -217,7 +276,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return jsonResponse({ ok: true, mode, pulled: pulledCount, pushed: pushedCount });
+    return jsonResponse({ ok: true, mode, pulled: pulledCount, pulled_strength_sets: pulledStrengthCount, pushed: pushedCount });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
   }
