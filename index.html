@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de" class="dark" data-theme="olympic-glass">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#020617" />
+  <meta name="theme-color" content="#070B11" />
   <title>Athletics Intelligence • Luka Herden</title>
+
+  <!-- Manrope Typography & Unified Single-App Shell (Olympic Glass | Night | Calm) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=9.6.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -200,78 +206,79 @@
     </div>
   </div>
 
-  <!-- ================= TOP HEADER / DESKTOP NAVIGATION ================= -->
-  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-      <div class="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 bg-cyan-600 rounded-lg flex items-center justify-center font-black text-white text-xs shadow-md shadow-cyan-600/30 font-mono tracking-tighter">
-            LH
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm font-black tracking-tight text-white flex items-center">
-                <span class="text-white">Dashboard</span>
-                <span class="ml-2 text-[9px] font-bold text-cyan-300 font-mono bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">v7.0</span>
-              </h1>
-            </div>
-            <p class="text-[11px] text-slate-400 font-medium">
-              Luka Herden
-            </p>
-          </div>
-        </div>
+  <!-- Subtle White Olympic Rings Motivational Backdrop (active in Olympic Glass preset) -->
+  <div class="u-olympic-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 600 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="135" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="300" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="465" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="217.5" cy="186" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="382.5" cy="186" r="76" stroke="#FFFFFF" stroke-width="11" />
+    </svg>
+  </div>
 
-        <div class="flex items-center gap-2 justify-between sm:justify-end">
-          <!-- 1-Click Switch to Daily Training Hub & Nutrition Coach -->
-          <a href="./daily.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 border border-cyan-500/50 text-cyan-300 hover:text-white text-[11px] font-black transition-all shadow-sm whitespace-nowrap">
-            ⚡ Täglicher Modus ➔
-          </a>
-          <a href="./nutrition.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500/20 to-amber-500/20 border border-indigo-400/50 text-indigo-200 hover:text-white text-[11px] font-black transition-all shadow-sm whitespace-nowrap">
-            🥗 Nutrition &amp; Coach ➔
-          </a>
+  <!-- ================= UNIFIED SLIM LEFT ICON RAIL (ALL 8 MODULES) ================= -->
+  <aside class="u-sidebar" aria-label="Hauptnavigation">
+    <button class="u-brand-badge" onclick="App.switchTab('daily')" title="Daily Briefing (Start)">LH</button>
+    <div class="u-rail-list">
+      <button data-tab="daily" class="u-rail-btn active" data-tooltip="Daily Briefing" aria-label="Daily Briefing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </button>
+      <button data-tab="nutrition" class="u-rail-btn" data-tooltip="Nutrition, Mikros & Coach" aria-label="Nutrition & Coach">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
+      </button>
+      <button data-tab="analytics" class="u-rail-btn" data-tooltip="Trends, 1080 & DLV" aria-label="Trends, 1080 & DLV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
+      </button>
+      <button data-tab="rankings" class="u-rail-btn" data-tooltip="World Rankings" aria-label="World Rankings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>
+      </button>
+      <button data-tab="qualification" class="u-rail-btn" data-tooltip="Quali-Hub (EM / WM)" aria-label="Quali-Hub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+      </button>
+      <button data-tab="venues" class="u-rail-btn" data-tooltip="Meetings & Kalender" aria-label="Meetings & Kalender">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </button>
+      <button data-tab="trainingplan" class="u-rail-btn" data-tooltip="Trainingsplan" aria-label="Trainingsplan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </button>
+      <button data-tab="videobio" class="u-rail-btn" data-tooltip="Video-Bio (GPU)" aria-label="Video-Bio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+      </button>
+    </div>
+  </aside>
 
-          <!-- Single Master Data Freshness Box (Opens Refresh Hub) -->
-          <div id="masterDataFreshnessBox" onclick="App.openRefreshModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono cursor-pointer hover:border-cyan-500 transition-all shadow-sm" title="Klicke für Scraper & Refresh Hub">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-slate-400">WA: <strong id="masterWaDate" class="text-emerald-300">03.11.</strong></span>
-            <span class="text-slate-600">|</span>
-            <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">06.11.</strong></span>
-            <span class="text-slate-600">|</span>
-            <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">06.11.</strong></span>
-            <span class="text-slate-500 ml-1 text-xs">🔄</span>
-          </div>
-
-          <!-- Light / Dark Theme Toggle Button -->
-          <button id="themeToggleBtn" onclick="App.toggleTheme()" class="w-8 h-8 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-sm transition-all shadow-sm" title="Light / Dark Theme wechseln">
-            ☀️
-          </button>
-        </div>
+  <!-- ================= UNIFIED TOP UTILITY HEADER ================= -->
+  <header class="u-topbar">
+    <div class="u-topbar-inner">
+      <div class="u-title-wrap">
+        <span class="u-app-title">Athletics Intelligence</span>
+        <span id="uActiveTabPill" class="u-active-tab-pill">Daily Briefing</span>
       </div>
 
-      <!-- Desktop Tab Bar (Hidden on Mobile) -->
-      <div class="hidden md:flex space-x-1 border-t border-slate-800 pt-1.5 pb-1 overflow-x-auto no-scrollbar">
-        <button data-tab="analytics" class="tab-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-cyan-400 border-b-2 border-cyan-500 shadow-sm">
-          📊 Trends, 1080 &amp; DLV
-        </button>
-        <button data-tab="rankings" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          🌍 World Rankings
-        </button>
-        <button data-tab="qualification" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          ⏱️ Quali-Hub
-        </button>
-        <button data-tab="venues" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          📅 Meetings
-        </button>
-        <button data-tab="trainingplan" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          📋 Trainingsplan
-        </button>
-        <button data-tab="videobio" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          🎥 Video-Bio (GPU)
-        </button>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <!-- Single Master Data Freshness Box (Opens Refresh Hub) -->
+        <div id="masterDataFreshnessBox" onclick="App.openRefreshModal()" class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/70 border border-slate-800 text-[11px] font-mono cursor-pointer hover:border-cyan-500 transition-all shadow-sm" title="Klicke für Scraper & Refresh Hub">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400">WA: <strong id="masterWaDate" class="text-emerald-300">08.12.</strong></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">22.12.</strong></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">22.12.</strong></span>
+          <span class="text-slate-500 ml-0.5 text-xs">🔄</span>
+        </div>
+
+        <!-- 3 Unified Theme Presets (Olympic Glass | Night | Calm) -->
+        <div class="u-theme-switcher" role="group" aria-label="Design Preset">
+          <button class="u-theme-pill active" data-set-theme="olympic-glass">Olympic Glass</button>
+          <button class="u-theme-pill" data-set-theme="night">Night</button>
+          <button class="u-theme-pill" data-set-theme="calm">Calm</button>
+        </div>
       </div>
     </div>
   </header>
 
+  <div class="u-main-wrap">
   <!-- iOS PWA Install Guide Banner -->
   <div id="iosInstallBanner" class="hidden max-w-7xl mx-auto px-3 sm:px-4 mt-2">
     <div class="bg-cyan-950/70 border border-cyan-500/40 rounded-xl p-2.5 flex items-center justify-between text-xs text-slate-200 backdrop-blur-sm">
@@ -284,13 +291,23 @@
   </div>
 
   <!-- ================= MAIN CONTENT VIEWPORT ================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-3 space-y-4">
+  <main id="uMainViewport" class="flex-1 w-full mx-auto p-0">
+
+    <!-- ================= TAB 0 (DEFAULT START): DAILY BRIEFING ================= -->
+    <div id="tabContentDaily" class="w-full">
+      <iframe id="dailyEmbedFrame" src="./daily.html?embed=1" class="u-embed-frame" title="Daily Briefing & Training Hub" allow="clipboard-write"></iframe>
+    </div>
+
+    <!-- ================= TAB: NUTRITION, MIKRONÄHRSTOFFE, SUPPLEMENTS & COACH ================= -->
+    <div id="tabContentNutrition" class="hidden w-full">
+      <iframe id="nutritionEmbedFrame" src="./nutrition.html?embed=1" class="u-embed-frame" title="Nutrition, Mikros & Adaptive TDEE Coach" allow="camera; clipboard-write"></iframe>
+    </div>
 
     <!-- ================= TAB 1 (LEGACY CONTAINER HIDDEN IN SEASON MODE) ================= -->
     <div id="tabContentNext" class="hidden space-y-4"></div>
 
     <!-- ================= TAB: SAISON-TRENDS, 1080 & DLV DIAGNOSTIK ================= -->
-    <div id="tabContentAnalytics" class="space-y-4">
+    <div id="tabContentAnalytics" class="hidden space-y-4">
       <!-- 1. Daily Readiness Cockpit (Moved to Daily Hub daily.html, kept hidden in DOM for JS bindings) -->
       <div class="hidden">
         <!-- Title & Date Switcher (Strictly Centered Whoop Style with Direct Native Picker) -->
@@ -2448,44 +2465,45 @@
     </div>
 
   </main>
+  </div> <!-- /.u-main-wrap -->
 
-  <!-- ================= MOBILE BOTTOM DOCK (iPhone / iPad / Mobile) ================= -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 border-t border-slate-800 backdrop-blur-lg flex items-center justify-around px-1 py-1 shadow-2xl" style="padding-bottom: calc(var(--sab) + 4px);">
-    <a href="./daily.html" class="flex flex-col items-center justify-center flex-1 py-1 text-emerald-400 font-bold transition-all">
-      <span class="text-base">⚡</span>
-      <span class="text-[9px] font-mono tracking-tight">Daily Hub</span>
-    </a>
-    <a href="./nutrition.html" class="flex flex-col items-center justify-center flex-1 py-1 text-indigo-300 font-bold transition-all">
-      <span class="text-base">🥗</span>
-      <span class="text-[9px] font-mono tracking-tight">Nutrition</span>
-    </a>
-    <button data-tab="analytics" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-cyan-400 font-bold transition-all">
-      <span class="text-base">📊</span>
-      <span class="text-[9px] font-mono tracking-tight">Trends/DLV</span>
+  <!-- ================= UNIFIED MOBILE BOTTOM DOCK (ALL 8 MODULES) ================= -->
+  <nav class="u-mobile-dock" aria-label="Mobile Navigation">
+    <button data-tab="daily" class="u-mob-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Daily</span>
     </button>
-    <button data-tab="rankings" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
-      <span class="text-base">🌍</span>
-      <span class="text-[9px] font-mono tracking-tight">Rankings</span>
+    <button data-tab="nutrition" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
+      <span>Nutrition</span>
     </button>
-    <button data-tab="qualification" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
-      <span class="text-base">⏱️</span>
-      <span class="text-[9px] font-mono tracking-tight">Quali</span>
+    <button data-tab="analytics" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
+      <span>Trends</span>
     </button>
-    <button data-tab="venues" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
-      <span class="text-base">🏟️</span>
-      <span class="text-[9px] font-mono tracking-tight">Meetings</span>
+    <button data-tab="rankings" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>
+      <span>Ranking</span>
     </button>
-    <button data-tab="trainingplan" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
-      <span class="text-base">📋</span>
-      <span class="text-[9px] font-mono tracking-tight">Plan</span>
+    <button data-tab="qualification" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
+      <span>Quali</span>
     </button>
-    <button data-tab="videobio" class="mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
-      <span class="text-base">🎥</span>
-      <span class="text-[9px] font-mono tracking-tight">Video</span>
+    <button data-tab="venues" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+      <span>Meetings</span>
+    </button>
+    <button data-tab="trainingplan" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg>
+      <span>Plan</span>
+    </button>
+    <button data-tab="videobio" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+      <span>Video</span>
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v9.1) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v9.6) -->
   <script src="js/next_session.js?v=9.1.0"></script>
   <script src="js/rankings.js?v=9.1.0"></script>
   <script src="js/analytics.js?v=9.1.0"></script>
@@ -2493,7 +2511,7 @@
   <script src="js/venues.js?v=9.1.0"></script>
   <script src="js/training_plan.js?v=9.1.0"></script>
   <script src="js/video_biomechanics.js?v=9.4.0"></script>
-  <script src="js/app.js?v=9.1.0"></script>
+  <script src="js/app.js?v=9.6.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">

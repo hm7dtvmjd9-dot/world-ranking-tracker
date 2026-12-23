@@ -3,7 +3,7 @@
  */
 const App = (() => {
   const state = {
-    activeTab: 'analytics',
+    activeTab: 'daily',
     athletes: [],
     previousAthletesMap: {},
     lukaHistory: null,
@@ -42,20 +42,57 @@ const App = (() => {
     registerServiceWorker();
     checkIosPwa();
 
-    // Support direct deep links like index.html?tab=videobio
+    // Support direct deep links like index.html?tab=nutrition or index.html?tab=videobio
     const reqTab = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace('#', '');
-    if (['analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'].includes(reqTab)) {
-      state.activeTab = reqTab;
-      switchTab(reqTab);
-    }
+    const validTabs = ['daily', 'nutrition', 'analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'];
+    state.activeTab = validTabs.includes(reqTab) ? reqTab : 'daily';
+    switchTab(state.activeTab);
 
     // Auto-bootstrap data
     await loadInitialData();
   }
 
   function initTheme() {
-    const saved = localStorage.getItem('theme_preference') || 'dark';
-    applyTheme(saved);
+    const savedPreset = localStorage.getItem('luka_nutrition_theme_v1') || localStorage.getItem('theme_preset_v2');
+    if (savedPreset && ['olympic-glass', 'night', 'calm'].includes(savedPreset)) {
+      applyThemePreset(savedPreset);
+      return;
+    }
+    const legacy = localStorage.getItem('theme_preference');
+    applyThemePreset(legacy === 'light' ? 'calm' : 'olympic-glass');
+  }
+
+  function broadcastThemeToFrames(preset) {
+    ['dailyEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
+      const f = document.getElementById(id);
+      if (f && f.contentWindow) {
+        try { f.contentWindow.postMessage({ type: 'SET_THEME', theme: preset }, '*'); } catch (_) {}
+      }
+    });
+  }
+
+  function applyThemePreset(preset) {
+    const valid = ['olympic-glass', 'night', 'calm'].includes(preset) ? preset : 'olympic-glass';
+    document.documentElement.setAttribute('data-theme', valid);
+    localStorage.setItem('luka_nutrition_theme_v1', valid);
+    localStorage.setItem('theme_preset_v2', valid);
+
+    document.querySelectorAll('.u-theme-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-set-theme') === valid);
+    });
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', valid === 'calm' ? '#F5F3EF' : valid === 'night' ? '#121314' : '#070B11');
+    }
+
+    applyTheme(valid === 'calm' ? 'light' : 'dark');
+    broadcastThemeToFrames(valid);
+  }
+
+  function setThemePreset(preset) {
+    applyThemePreset(preset);
+    renderCurrentTab();
   }
 
   function applyTheme(theme) {
@@ -86,9 +123,9 @@ const App = (() => {
   }
 
   function toggleTheme() {
-    const isLight = document.documentElement.classList.contains('light-theme');
-    applyTheme(isLight ? 'dark' : 'light');
-    renderCurrentTab();
+    const cur = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
+    const next = cur === 'olympic-glass' ? 'night' : cur === 'night' ? 'calm' : 'olympic-glass';
+    setThemePreset(next);
   }
 
   async function loadInitialData() {
@@ -377,22 +414,27 @@ const App = (() => {
     state.activeTab = tabId;
 
     // Desktop tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      const isTarget = btn.getAttribute('data-tab') === tabId;
-      btn.className = isTarget
-        ? 'tab-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-cyan-400 border-b-2 border-cyan-500 shadow-sm'
-        : 'tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all';
+    // Unified Left Icon Rail + Mobile Bottom Dock + Legacy buttons
+    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
     });
 
-    // Mobile bottom dock buttons
-    document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
-      const isTarget = btn.getAttribute('data-tab') === tabId;
-      btn.className = isTarget
-        ? 'mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1.5 text-cyan-400 font-bold transition-all'
-        : 'mobile-dock-btn flex flex-col items-center justify-center flex-1 py-1.5 text-slate-500 hover:text-slate-300 font-medium transition-all';
-    });
+    const TAB_LABELS = {
+      daily: 'Daily Briefing',
+      nutrition: 'Nutrition & Coach',
+      analytics: 'Trends, 1080 & DLV',
+      rankings: 'World Rankings',
+      qualification: 'Quali-Hub',
+      venues: 'Meetings & Kalender',
+      trainingplan: 'Trainingsplan',
+      videobio: 'Video-Bio (GPU)'
+    };
+    const activePill = document.getElementById('uActiveTabPill');
+    if (activePill) activePill.textContent = TAB_LABELS[tabId] || tabId;
 
     // Toggle content views
+    const tabDaily = document.getElementById('tabContentDaily');
+    const tabNutr = document.getElementById('tabContentNutrition');
     const tabNext = document.getElementById('tabContentNext');
     const tabRank = document.getElementById('tabContentRankings');
     const tabAna = document.getElementById('tabContentAnalytics');
@@ -401,6 +443,8 @@ const App = (() => {
     const tabPlan = document.getElementById('tabContentPlan');
     const tabVideo = document.getElementById('tabContentVideoBio');
 
+    if (tabDaily) tabDaily.classList.toggle('hidden', tabId !== 'daily');
+    if (tabNutr) tabNutr.classList.toggle('hidden', tabId !== 'nutrition');
     if (tabNext) tabNext.classList.toggle('hidden', tabId !== 'next');
     if (tabRank) tabRank.classList.toggle('hidden', tabId !== 'rankings');
     if (tabAna) tabAna.classList.toggle('hidden', tabId !== 'analytics');
@@ -409,13 +453,29 @@ const App = (() => {
     if (tabPlan) tabPlan.classList.toggle('hidden', tabId !== 'trainingplan');
     if (tabVideo) tabVideo.classList.toggle('hidden', tabId !== 'videobio');
 
+    // Full-bleed padding tweak for embedded views vs padded Tailwind views
+    const mainEl = document.getElementById('uMainViewport');
+    if (mainEl) {
+      const isEmbed = tabId === 'daily' || tabId === 'nutrition';
+      mainEl.className = isEmbed
+        ? 'flex-1 w-full mx-auto p-0'
+        : 'flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-5 py-4 space-y-4';
+    }
+
+    // Re-sync current theme into embedded iframes
+    const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
+    broadcastThemeToFrames(curPreset);
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderCurrentTab();
   }
 
   function renderCurrentTab() {
     try {
-      if (state.activeTab === 'next') {
+      if (state.activeTab === 'daily' || state.activeTab === 'nutrition') {
+        const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
+        broadcastThemeToFrames(curPreset);
+      } else if (state.activeTab === 'next') {
         if (window.NextSessionModule) NextSessionModule.renderTab1(state);
       } else if (state.activeTab === 'rankings') {
         if (window.RankingsModule) RankingsModule.render(state);
@@ -436,11 +496,22 @@ const App = (() => {
   }
 
   function setupNavigation() {
-    document.querySelectorAll('.tab-btn, .mobile-dock-btn').forEach(btn => {
+    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab], .tab-btn, .mobile-dock-btn').forEach(btn => {
       btn.onclick = () => {
         const tab = btn.getAttribute('data-tab');
         if (tab) switchTab(tab);
       };
+    });
+    document.querySelectorAll('.u-theme-pill[data-set-theme]').forEach(btn => {
+      btn.onclick = () => setThemePreset(btn.getAttribute('data-set-theme'));
+    });
+    ['dailyEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
+      const f = document.getElementById(id);
+      if (f) {
+        f.addEventListener('load', () => {
+          broadcastThemeToFrames(document.documentElement.getAttribute('data-theme') || 'olympic-glass');
+        });
+      }
     });
 
     // Config Drawer Toggle
@@ -816,6 +887,7 @@ const App = (() => {
     renderCurrentTab, 
     loadInitialData, 
     toggleTheme,
+    setThemePreset,
     openRefreshModal,
     closeRefreshModal,
     hardReloadApp,

@@ -315,6 +315,92 @@ body.watch-mode .chk-item {
   padding: 9px 8px !important;
   border-radius: 10px !important;
 }
+
+/* UNIFIED DASHBOARD EMBED & 3-THEME SYNC (Olympic Glass | Night | Calm) */
+html[data-embed="1"] header,
+html[data-embed="1"] .bottom-tabs {
+  display: none !important;
+}
+html[data-embed="1"] body {
+  max-width: 1200px !important;
+  padding: 14px 18px 28px 18px !important;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+html[data-embed="1"][data-theme="olympic-glass"],
+html[data-embed="1"][data-theme="olympic-glass"] body {
+  background: transparent !important;
+  --card: rgba(14, 19, 30, 0.76);
+  --border: rgba(255, 255, 255, 0.14);
+  --text: #F8FAFC;
+  --muted: #A6B4C8;
+  --accent: #6B93FF;
+}
+html[data-embed="1"][data-theme="olympic-glass"] .day-banner,
+html[data-embed="1"][data-theme="olympic-glass"] .chk-item,
+html[data-embed="1"][data-theme="olympic-glass"] .notes-card,
+html[data-embed="1"][data-theme="olympic-glass"] .whoop-card,
+html[data-embed="1"][data-theme="olympic-glass"] details.tile,
+html[data-embed="1"][data-theme="olympic-glass"] details.sec-card,
+html[data-embed="1"][data-theme="olympic-glass"] .top-tabs {
+  background: rgba(14, 19, 30, 0.76) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 18px !important;
+}
+html[data-embed="1"][data-theme="night"],
+html[data-embed="1"][data-theme="night"] body {
+  background: #121314 !important;
+  --card: #1D1E20;
+  --border: #34363A;
+  --text: #F2F0EC;
+  --muted: #A3A19C;
+  --accent: #6B93FF;
+}
+html[data-embed="1"][data-theme="night"] .whoop-card,
+html[data-embed="1"][data-theme="night"] .top-tabs {
+  background: #1D1E20 !important;
+}
+html[data-embed="1"][data-theme="calm"],
+html[data-embed="1"][data-theme="calm"] body {
+  background: #F5F3EF !important;
+  color: #161616 !important;
+  --bg: #F5F3EF;
+  --card: #FFFFFF;
+  --border: #E2DFD8;
+  --text: #161616;
+  --muted: #5C5B57;
+  --accent: #2E6BFF;
+}
+html[data-embed="1"][data-theme="calm"] .day-banner,
+html[data-embed="1"][data-theme="calm"] .chk-item,
+html[data-embed="1"][data-theme="calm"] .notes-card,
+html[data-embed="1"][data-theme="calm"] .whoop-card,
+html[data-embed="1"][data-theme="calm"] details.tile,
+html[data-embed="1"][data-theme="calm"] details.sec-card,
+html[data-embed="1"][data-theme="calm"] .top-tabs,
+html[data-embed="1"][data-theme="calm"] .ring-box {
+  background: #FFFFFF !important;
+  color: #161616 !important;
+  border-color: #E2DFD8 !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+html[data-embed="1"][data-theme="calm"] .chk-details,
+html[data-embed="1"][data-theme="calm"] .tile-body,
+html[data-embed="1"][data-theme="calm"] .sci-box,
+html[data-embed="1"][data-theme="calm"] td {
+  color: #33322E !important;
+}
+html[data-embed="1"][data-theme="calm"] th,
+html[data-embed="1"][data-theme="calm"] .notes-textarea,
+html[data-embed="1"][data-theme="calm"] .chip-btn,
+html[data-embed="1"][data-theme="calm"] .nav-btn,
+html[data-embed="1"][data-theme="calm"] .date-select,
+html[data-embed="1"][data-theme="calm"] .sub-pill {
+  background: #F2EFE9 !important;
+  color: #161616 !important;
+  border-color: #E2DFD8 !important;
+}
 body.watch-mode .chk-row {
   gap: 9px !important;
   align-items: center !important;
@@ -1422,6 +1508,20 @@ function filterSuppRows(q) {
 
 loadChecklist();
 renderDaySelector();
+</script>
+<script>
+(function() {
+  if (new URLSearchParams(window.location.search).get('embed') === '1') {
+    document.documentElement.setAttribute('data-embed', '1');
+    const saved = localStorage.getItem('luka_nutrition_theme_v1') || localStorage.getItem('theme_preset_v2') || 'olympic-glass';
+    document.documentElement.setAttribute('data-theme', saved);
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'SET_THEME' && e.data.theme) {
+        document.documentElement.setAttribute('data-theme', e.data.theme);
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>

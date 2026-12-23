@@ -86,7 +86,9 @@ function applyTheme(theme) {
 // ---------- SCREEN NAVIGATION ----------
 function switchScreen(screenId) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${screenId}`));
-  document.querySelectorAll(".rail-btn[data-screen]").forEach((b) => b.classList.toggle("active", b.dataset.screen === screenId));
+  document.querySelectorAll(".rail-btn[data-screen], .embed-sub-btn[data-screen]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.screen === screenId)
+  );
   if (screenId === "tdee") setTimeout(renderCharts, 30);
 }
 
@@ -804,10 +806,17 @@ function renderAll() {
 // ---------- EVENT WIRING ----------
 function wireEvents() {
   // Navigation
-  document.querySelectorAll(".rail-btn[data-screen]").forEach((b) => {
+  document.querySelectorAll(".rail-btn[data-screen], .embed-sub-btn[data-screen]").forEach((b) => {
     b.addEventListener("click", () => switchScreen(b.dataset.screen));
   });
   document.getElementById("quickGoLogBtn").addEventListener("click", () => switchScreen("log"));
+
+  // Sync theme when embedded inside unified index.html
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "SET_THEME" && e.data.theme) {
+      applyTheme(e.data.theme);
+    }
+  });
 
   // Themes
   document.querySelectorAll(".theme-pill").forEach((b) => {
@@ -1117,6 +1126,9 @@ function wireEvents() {
 
 // ---------- BOOTSTRAP ----------
 async function init() {
+  if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    document.documentElement.setAttribute("data-embed", "1");
+  }
   applyTheme(localStorage.getItem(THEME_KEY) || "olympic-glass");
   try {
     const res = await fetch(`./data/nutrition_bootstrap.json?t=${Date.now()}`);

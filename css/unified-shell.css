@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Athletics Intelligence • Unified Single-App Shell & 3 Theme Presets
+   Applies consistently across ALL 8 modules:
+   Daily Briefing | Nutrition & Coach | Trends/1080/DLV | World Rankings |
+   Quali-Hub | Meetings | Trainingsplan | Video-Bio (GPU)
+   ========================================================================== */
+
+:root {
+  --font-unified: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --rail-w: 72px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  font-family: var(--font-unified) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT) ---------- */
+html[data-theme="olympic-glass"] {
+  --u-bg: #070B11;
+  --u-card: rgba(14, 19, 30, 0.76);
+  --u-card-deep: rgba(9, 13, 22, 0.80);
+  --u-rail: rgba(10, 14, 22, 0.86);
+  --u-border: rgba(255, 255, 255, 0.14);
+  --u-border-soft: rgba(255, 255, 255, 0.08);
+  --u-text: #F8FAFC;
+  --u-text-sub: #A6B4C8;
+  --u-accent: #6B93FF;
+  --u-pill-bg: #FFFFFF;
+  --u-pill-fg: #0D111A;
+  --u-blur: blur(20px);
+  --u-rings-opacity: 0.14;
+}
+
+/* ---------- THEME 2: NIGHT ---------- */
+html[data-theme="night"] {
+  --u-bg: #121314;
+  --u-card: #1D1E20;
+  --u-card-deep: #161719;
+  --u-rail: #161719;
+  --u-border: #34363A;
+  --u-border-soft: #282A2E;
+  --u-text: #F2F0EC;
+  --u-text-sub: #A3A19C;
+  --u-accent: #6B93FF;
+  --u-pill-bg: #F2F0EC;
+  --u-pill-fg: #121314;
+  --u-blur: none;
+  --u-rings-opacity: 0;
+}
+
+/* ---------- THEME 3: CALM (LIGHT) ---------- */
+html[data-theme="calm"] {
+  --u-bg: #F5F3EF;
+  --u-card: #FFFFFF;
+  --u-card-deep: #F2EFE9;
+  --u-rail: rgba(255, 255, 255, 0.94);
+  --u-border: #E2DFD8;
+  --u-border-soft: #ECE9E2;
+  --u-text: #161616;
+  --u-text-sub: #5C5B57;
+  --u-accent: #2E6BFF;
+  --u-pill-bg: #161616;
+  --u-pill-fg: #FFFFFF;
+  --u-blur: none;
+  --u-rings-opacity: 0;
+}
+
+html[data-theme] body {
+  background-color: var(--u-bg) !important;
+  color: var(--u-text) !important;
+  padding-bottom: calc(var(--sab) + 0px) !important;
+}
+
+/* White Olympic Rings Motivational Backdrop */
+.u-olympic-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: var(--u-rings-opacity);
+  transition: opacity 0.35s ease;
+}
+.u-olympic-backdrop svg {
+  width: min(82vw, 940px);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.14));
+}
+html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 52% 40%, rgba(107, 147, 255, 0.12), transparent 56%),
+    linear-gradient(180deg, rgba(7, 11, 17, 0.42), rgba(7, 11, 17, 0.24) 40%, rgba(7, 11, 17, 0.56));
+}
+
+/* ---------- SLIM LEFT ICON RAIL (DESKTOP) ---------- */
+.u-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  background: var(--u-rail);
+  backdrop-filter: var(--u-blur);
+  -webkit-backdrop-filter: var(--u-blur);
+  border-right: 1px solid var(--u-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(14px + var(--sat)) 8px 14px 8px;
+  gap: 8px;
+  z-index: 50;
+}
+
+.u-brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--u-pill-bg);
+  color: var(--u-pill-fg);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  margin-bottom: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+.u-brand-badge:hover { transform: scale(1.04); }
+
+.u-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  width: 100%;
+  align-items: center;
+  overflow-y: auto;
+}
+
+.u-rail-btn {
+  position: relative;
+  width: 48px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--u-text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+.u-rail-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+}
+.u-rail-btn:hover {
+  color: var(--u-text);
+  background: var(--u-border-soft);
+}
+.u-rail-btn.active {
+  background: var(--u-pill-bg) !important;
+  color: var(--u-pill-fg) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+.u-rail-btn::after {
+  content: attr(data-tooltip);
+  position: fixed;
+  left: calc(var(--rail-w) + 8px);
+  background: var(--u-card-deep);
+  color: var(--u-text);
+  border: 1px solid var(--u-border);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 90;
+}
+.u-rail-btn:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ---------- TOP UTILITY HEADER (SHIFTED RIGHT OF RAIL) ---------- */
+.u-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin-left: var(--rail-w);
+  background: var(--u-rail);
+  backdrop-filter: var(--u-blur);
+  -webkit-backdrop-filter: var(--u-blur);
+  border-bottom: 1px solid var(--u-border);
+}
+
+.u-topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.u-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.u-app-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--u-text);
+}
+.u-active-tab-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(107, 147, 255, 0.16);
+  border: 1px solid rgba(107, 147, 255, 0.35);
+  color: var(--u-accent);
+}
+
+.u-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--u-card-deep);
+  border: 1px solid var(--u-border);
+}
+.u-theme-pill {
+  border: none;
+  background: transparent;
+  color: var(--u-text-sub);
+  font-family: var(--font-unified);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.u-theme-pill.active {
+  background: var(--u-pill-bg);
+  color: var(--u-pill-fg);
+}
+
+/* ---------- MAIN CONTENT SHELL ---------- */
+.u-main-wrap {
+  position: relative;
+  z-index: 1;
+  margin-left: var(--rail-w);
+  flex: 1;
+}
+
+/* Seamless full-height embedded frames for Daily Briefing & Nutrition Coach */
+.u-embed-frame {
+  width: 100%;
+  height: calc(100vh - 64px);
+  min-height: 760px;
+  border: none;
+  background: transparent;
+  display: block;
+}
+
+/* ---------- UNIFIED CARD STYLING OVER EXISTING TAILWIND TABS ---------- */
+html[data-theme="olympic-glass"] main .bg-slate-900,
+html[data-theme="olympic-glass"] main .bg-slate-900\/90,
+html[data-theme="olympic-glass"] main .bg-slate-900\/80,
+html[data-theme="olympic-glass"] main .bg-slate-900\/70 {
+  background-color: var(--u-card) !important;
+  backdrop-filter: var(--u-blur);
+  -webkit-backdrop-filter: var(--u-blur);
+  border-color: var(--u-border) !important;
+  border-radius: 20px !important;
+}
+html[data-theme="olympic-glass"] main .bg-slate-950,
+html[data-theme="olympic-glass"] main .bg-slate-950\/80 {
+  background-color: var(--u-card-deep) !important;
+  border-color: var(--u-border-soft) !important;
+}
+
+html[data-theme="night"] main .bg-slate-900,
+html[data-theme="night"] main .bg-slate-900\/90,
+html[data-theme="night"] main .bg-slate-900\/80 {
+  background-color: #1D1E20 !important;
+  border-color: #34363A !important;
+  border-radius: 18px !important;
+}
+html[data-theme="night"] main .bg-slate-950 {
+  background-color: #151618 !important;
+  border-color: #282A2E !important;
+}
+
+html[data-theme="calm"] main .bg-slate-900,
+html[data-theme="calm"] main .bg-slate-900\/90,
+html[data-theme="calm"] main .bg-slate-900\/80 {
+  background-color: #FFFFFF !important;
+  border-color: #E2DFD8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="calm"] main .bg-slate-950 {
+  background-color: #F2EFE9 !important;
+  border-color: #E2DFD8 !important;
+}
+
+/* ---------- MOBILE BOTTOM TAB BAR ---------- */
+.u-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .u-sidebar { display: none !important; }
+  .u-topbar, .u-main-wrap { margin-left: 0 !important; }
+  .u-topbar-inner { padding: 8px 12px; }
+  .u-main-wrap { padding-bottom: calc(70px + var(--sab)); }
+  .u-embed-frame { height: calc(100vh - 122px); min-height: 620px; }
+
+  .u-mobile-dock {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: var(--u-rail);
+    backdrop-filter: var(--u-blur);
+    -webkit-backdrop-filter: var(--u-blur);
+    border-top: 1px solid var(--u-border);
+    padding: 6px 4px calc(6px + var(--sab)) 4px;
+    overflow-x: auto;
+    justify-content: space-around;
+    gap: 2px;
+  }
+  .u-mob-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 44px;
+    flex: 1;
+    padding: 4px 2px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--u-text-sub);
+    font-family: var(--font-unified);
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .u-mob-btn svg { width: 18px; height: 18px; stroke-width: 1.9; }
+  .u-mob-btn.active {
+    color: var(--u-accent);
+    background: rgba(107, 147, 255, 0.14);
+  }
+}

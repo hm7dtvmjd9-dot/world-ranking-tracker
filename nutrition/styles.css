@@ -652,3 +652,53 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- SEAMLESS EMBED MODE INSIDE UNIFIED DASHBOARD (?embed=1) ---------- */
+.embed-subnav { display: none; }
+html[data-embed="1"], html[data-embed="1"] body {
+  background: transparent !important;
+}
+html[data-embed="1"] .olympic-backdrop,
+html[data-embed="1"] .icon-rail,
+html[data-embed="1"] .top-utility {
+  display: none !important;
+}
+html[data-embed="1"] .main-stage {
+  margin-left: 0 !important;
+  padding: 16px 22px 34px 22px !important;
+  max-width: 1440px;
+  margin-right: auto;
+}
+html[data-embed="1"] .embed-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  border: 1px solid var(--border-card);
+}
+.embed-sub-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.embed-sub-btn:hover { color: var(--text-primary); background: var(--border-subtle); }
+.embed-sub-btn.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+@media (max-width: 760px) {
+  html[data-embed="1"] .main-stage { padding: 12px 12px 28px 12px !important; }
+  .embed-sub-btn { padding: 7px 11px; font-size: 11.5px; }
+}
