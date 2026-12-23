@@ -1,6 +1,6 @@
 {
   "event": "Men's Long Jump",
-  "date": "2026-12-08",
+  "date": "2026-12-15",
   "athletes_count": 100,
   "athletes": [
     {
@@ -10,12 +10,12 @@
       "dob": "18 MAR 1998",
       "ranking_score": 1402,
       "profile_url": "https://worldathletics.org/athletes/greece/miltiadis-tentoglou-14669734",
-      "data_id": "147412638",
+      "data_id": "147814265",
       "counted_competitions": [
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "GRE",
           "category": "OW",
           "mark": "8.35",
           "wind": "0.0",
@@ -28,7 +28,7 @@
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "GRE",
           "category": "GW",
           "mark": "8.61",
           "wind": "0.0",
@@ -41,7 +41,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "Wanda Diamond League Xiamen, Egret Stadium, Xiamen",
-          "venue": "",
+          "venue": "GRE",
           "category": "GW",
           "mark": "8.46",
           "wind": "0.0",
@@ -54,7 +54,7 @@
         {
           "date": "27 AUG 2026",
           "competition": "Weltklasse Zürich, Letzigrund, Zürich",
-          "venue": "",
+          "venue": "GRE",
           "category": "GW",
           "mark": "8.45",
           "wind": "+4.0",
@@ -67,7 +67,7 @@
         {
           "date": "04 SEP 2026",
           "competition": "Allianz Memorial van Damme, Boudewijnstadion, Bruxelles",
-          "venue": "",
+          "venue": "GRE",
           "category": "DF",
           "mark": "8.40",
           "wind": "+5.0",
@@ -86,12 +86,12 @@
       "dob": "02 AUG 1996",
       "ranking_score": 1364,
       "profile_url": "https://worldathletics.org/athletes/jamaica/tajay-gayle-14631861",
-      "data_id": "147412639",
+      "data_id": "147814266",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JAM",
           "category": "OW",
           "mark": "8.34",
           "wind": "-1.0",
@@ -104,7 +104,7 @@
         {
           "date": "04 SEP 2026",
           "competition": "Allianz Memorial van Damme, Boudewijnstadion, Bruxelles",
-          "venue": "",
+          "venue": "JAM",
           "category": "DF",
           "mark": "8.46",
           "wind": "+14.0",
@@ -117,7 +117,7 @@
         {
           "date": "27 AUG 2026",
           "competition": "Weltklasse Zürich, Letzigrund, Zürich",
-          "venue": "",
+          "venue": "JAM",
           "category": "GW",
           "mark": "8.43",
           "wind": "-3.0",
@@ -130,7 +130,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "Wanda Diamond League Xiamen, Egret Stadium, Xiamen",
-          "venue": "",
+          "venue": "JAM",
           "category": "GW",
           "mark": "8.32",
           "wind": "+2.0",
@@ -143,7 +143,7 @@
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "JAM",
           "category": "OW",
           "mark": "7.90",
           "wind": "-1.0",
@@ -157,17 +157,17 @@
     },
     {
       "rank": 3,
-      "name": "Bozhidar SAR&#194;BOYUKOV",
+      "name": "Bozhidar SARÂBOYUKOV",
       "country": "BUL",
       "dob": "06 AUG 2004",
       "ranking_score": 1357,
       "profile_url": "https://worldathletics.org/athletes/bulgaria/bozhidar-saraboyukov-14927349",
-      "data_id": "147412640",
+      "data_id": "147814267",
       "counted_competitions": [
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "BUL",
           "category": "OW",
           "mark": "8.34",
           "wind": "+8.0",
@@ -180,7 +180,7 @@
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "BUL",
           "category": "OW",
           "mark": "8.19",
           "wind": "-2.0",
@@ -193,7 +193,7 @@
         {
           "date": "11 FEB 2026",
           "competition": "Belgrade Indoor Meeting, Atletska dvorana, Beograd (i)",
-          "venue": "",
+          "venue": "BUL",
           "category": "A",
           "mark": "8.45",
           "wind": null,
@@ -206,7 +206,7 @@
         {
           "date": "04 JUN 2026",
           "competition": "Golden Gala Pietro Mennea, Stadio Olimpico, Roma",
-          "venue": "",
+          "venue": "BUL",
           "category": "GW",
           "mark": "8.26",
           "wind": "-1.0",
@@ -219,7 +219,7 @@
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "BUL",
           "category": "GW",
           "mark": "8.36",
           "wind": "-7.0",
@@ -238,12 +238,12 @@
       "dob": "07 FEB 2005",
       "ranking_score": 1352,
       "profile_url": "https://worldathletics.org/athletes/italy/mattia-furlani-14905216",
-      "data_id": "147412641",
+      "data_id": "147814268",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "ITA",
           "category": "OW",
           "mark": "8.39",
           "wind": "+2.0",
@@ -256,7 +256,7 @@
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "ITA",
           "category": "GW",
           "mark": "8.39",
           "wind": null,
@@ -269,7 +269,7 @@
         {
           "date": "16 MAY 2026",
           "competition": "Wanda Diamond League, China Textile City Sports Centre, Shaoxing/Keqiao",
-          "venue": "",
+          "venue": "ITA",
           "category": "A",
           "mark": "8.43",
           "wind": "+4.0",
@@ -282,7 +282,7 @@
         {
           "date": "03 FEB 2026",
           "competition": "Czech Indoor Gala, Atletická hala, Ostrava (i)",
-          "venue": "",
+          "venue": "ITA",
           "category": "A",
           "mark": "8.30",
           "wind": null,
@@ -295,7 +295,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "Wanda Diamond League Xiamen, Egret Stadium, Xiamen",
-          "venue": "",
+          "venue": "ITA",
           "category": "GW",
           "mark": "8.28",
           "wind": "+1.0",
@@ -314,12 +314,12 @@
       "dob": "07 FEB 2000",
       "ranking_score": 1339,
       "profile_url": "https://worldathletics.org/athletes/switzerland/simon-ehammer-14730721",
-      "data_id": "147412642",
+      "data_id": "147814269",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "SUI",
           "category": "OW",
           "mark": "8.30",
           "wind": "-2.0",
@@ -332,7 +332,7 @@
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "SUI",
           "category": "OW",
           "mark": "8.07",
           "wind": "+7.0",
@@ -345,7 +345,7 @@
         {
           "date": "11 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "SUI",
           "category": "GL",
           "mark": "8.29",
           "wind": "-27.0",
@@ -358,7 +358,7 @@
         {
           "date": "04 SEP 2026",
           "competition": "Allianz Memorial van Damme, Boudewijnstadion, Bruxelles",
-          "venue": "",
+          "venue": "SUI",
           "category": "DF",
           "mark": "8.23",
           "wind": "-2.0",
@@ -371,7 +371,7 @@
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "SUI",
           "category": "GW",
           "mark": "8.32",
           "wind": "+9.0",
@@ -385,17 +385,17 @@
     },
     {
       "rank": 6,
-      "name": "Jorge A. HODEL&#205;N",
+      "name": "Jorge A. HODELÍN",
       "country": "CUB",
       "dob": "16 MAY 2007",
       "ranking_score": 1297,
       "profile_url": "https://worldathletics.org/athletes/cuba/jorge-a-hodelin-15111238",
-      "data_id": "147412643",
+      "data_id": "147814270",
       "counted_competitions": [
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "CUB",
           "category": "GW",
           "mark": "8.38",
           "wind": "+5.0",
@@ -408,7 +408,7 @@
         {
           "date": "27 AUG 2026",
           "competition": "Weltklasse Zürich, Letzigrund, Zürich",
-          "venue": "",
+          "venue": "CUB",
           "category": "GW",
           "mark": "8.32",
           "wind": "+3.0",
@@ -421,7 +421,7 @@
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "CUB",
           "category": "GW",
           "mark": "8.26",
           "wind": null,
@@ -434,7 +434,7 @@
         {
           "date": "04 JUN 2026",
           "competition": "Golden Gala Pietro Mennea, Stadio Olimpico, Roma",
-          "venue": "",
+          "venue": "CUB",
           "category": "GW",
           "mark": "8.18",
           "wind": "-1.0",
@@ -447,7 +447,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "Envol Trophée, Stade Christian Plaziat, Pierre-Bénite",
-          "venue": "",
+          "venue": "CUB",
           "category": "D",
           "mark": "8.46",
           "wind": "+19.0",
@@ -461,17 +461,17 @@
     },
     {
       "rank": 7,
-      "name": "Gerson BALD&#201;",
+      "name": "Gerson BALDÉ",
       "country": "POR",
       "dob": "28 JAN 2000",
       "ranking_score": 1289,
       "profile_url": "https://worldathletics.org/athletes/portugal/gerson-balde-14849980",
-      "data_id": "147412644",
+      "data_id": "147814271",
       "counted_competitions": [
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "POR",
           "category": "GW",
           "mark": "8.46",
           "wind": null,
@@ -484,7 +484,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Portuguese Championships, Estadio Universitario, Lisboa",
-          "venue": "",
+          "venue": "POR",
           "category": "B",
           "mark": "8.42",
           "wind": "+38.0",
@@ -497,7 +497,7 @@
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "POR",
           "category": "OW",
           "mark": "7.85",
           "wind": "+4.0",
@@ -510,7 +510,7 @@
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "POR",
           "category": "GW",
           "mark": "8.20",
           "wind": "-6.0",
@@ -523,7 +523,7 @@
         {
           "date": "11 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "POR",
           "category": "GL",
           "mark": "8.18",
           "wind": "-3.0",
@@ -542,12 +542,12 @@
       "dob": "24 OCT 2000",
       "ranking_score": 1269,
       "profile_url": "https://worldathletics.org/athletes/jamaica/wayne-pinnock-14693852",
-      "data_id": "147412645",
+      "data_id": "147814272",
       "counted_competitions": [
         {
           "date": "10 JUL 2026",
           "competition": "Meeting International d’Athlétisme Herculis EBS, Stade Louis II, Monaco",
-          "venue": "",
+          "venue": "JAM",
           "category": "GW",
           "mark": "8.39",
           "wind": "+3.0",
@@ -560,7 +560,7 @@
         {
           "date": "27 AUG 2026",
           "competition": "Weltklasse Zürich, Letzigrund, Zürich",
-          "venue": "",
+          "venue": "JAM",
           "category": "GW",
           "mark": "8.33",
           "wind": "+4.0",
@@ -573,7 +573,7 @@
         {
           "date": "04 SEP 2026",
           "competition": "Allianz Memorial van Damme, Boudewijnstadion, Bruxelles",
-          "venue": "",
+          "venue": "JAM",
           "category": "DF",
           "mark": "7.94",
           "wind": "+10.0",
@@ -586,7 +586,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "Gyulai István Memorial - Hungarian Athletics Grand Prix, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "JAM",
           "category": "A",
           "mark": "8.08",
           "wind": "-5.0",
@@ -599,7 +599,7 @@
         {
           "date": "21 AUG 2026",
           "competition": "Athletissima Lausanne, Stade Olympique de la Pontaise, Lausanne",
-          "venue": "",
+          "venue": "JAM",
           "category": "GW",
           "mark": "8.01",
           "wind": "+16.0",
@@ -618,12 +618,12 @@
       "dob": "22 OCT 2000",
       "ranking_score": 1264,
       "profile_url": "https://worldathletics.org/athletes/uzbekistan/anvar-anvarov-14934300",
-      "data_id": "147412646",
+      "data_id": "147814273",
       "counted_competitions": [
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "UZB",
           "category": "OW",
           "mark": "7.94",
           "wind": "+14.0",
@@ -636,7 +636,7 @@
         {
           "date": "26 JUN 2026",
           "competition": "76. Boris Hanžeković Memorial, Sports Park Mladost, Zagreb",
-          "venue": "",
+          "venue": "UZB",
           "category": "A",
           "mark": "8.29",
           "wind": "+7.0",
@@ -649,7 +649,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "Gyulai István Memorial - Hungarian Athletics Grand Prix, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "UZB",
           "category": "A",
           "mark": "8.12",
           "wind": "+2.0",
@@ -662,7 +662,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "Wanda Diamond League Xiamen, Egret Stadium, Xiamen",
-          "venue": "",
+          "venue": "UZB",
           "category": "GW",
           "mark": "8.01",
           "wind": "-4.0",
@@ -675,7 +675,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "UZB",
           "category": "A",
           "mark": "8.06",
           "wind": "+2.0",
@@ -694,12 +694,12 @@
       "dob": "20 OCT 2000",
       "ranking_score": 1257,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/mingkun-zhang-14884079",
-      "data_id": "147412647",
+      "data_id": "147814274",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "CHN",
           "category": "OW",
           "mark": "8.18",
           "wind": "-2.0",
@@ -712,7 +712,7 @@
         {
           "date": "15 AUG 2026",
           "competition": "Chinese Championships, Sports Center, Quzhou",
-          "venue": "",
+          "venue": "CHN",
           "category": "B",
           "mark": "8.24",
           "wind": "+2.0",
@@ -725,7 +725,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "12th Asian Indoor Athletics Championships, Tuanbo Sports Center, Tianjin (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "A",
           "mark": "8.01",
           "wind": null,
@@ -738,7 +738,7 @@
         {
           "date": "30 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "CHN",
           "category": "GL",
           "mark": "8.05",
           "wind": "0.0",
@@ -751,7 +751,7 @@
         {
           "date": "12 SEP 2026",
           "competition": "World Athletics Ultimate Championship, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "CHN",
           "category": "OW",
           "mark": "7.67",
           "wind": "+4.0",
@@ -770,12 +770,12 @@
       "dob": "26 SEP 1998",
       "ranking_score": 1255,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/yuhao-shi-14714402",
-      "data_id": "147412648",
+      "data_id": "147814275",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "CHN",
           "category": "OW",
           "mark": "8.33",
           "wind": "0.0",
@@ -788,7 +788,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "CHN",
           "category": "A",
           "mark": "8.17",
           "wind": "+2.0",
@@ -801,7 +801,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "CHN",
           "category": "OW",
           "mark": "8.08",
           "wind": "+2.0",
@@ -814,7 +814,7 @@
         {
           "date": "08 MAR 2026",
           "competition": "National Indoor Athletics Grand Prix 1, Shanxi Athletics Administrative Center, Xi'an (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "8.06",
           "wind": null,
@@ -827,7 +827,7 @@
         {
           "date": "09 MAY 2026",
           "competition": "Chinese Athletics Street Tour 1, Nanjing",
-          "venue": "",
+          "venue": "CHN",
           "category": "F",
           "mark": "8.14",
           "wind": "-13.0",
@@ -846,12 +846,12 @@
       "dob": "17 FEB 2001",
       "ranking_score": 1250,
       "profile_url": "https://worldathletics.org/athletes/zimbabwe/tafadzwa-chikomba-14890453",
-      "data_id": "147412649",
+      "data_id": "147814276",
       "counted_competitions": [
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "ZIM",
           "category": "B",
           "mark": "8.37",
           "wind": "-7.0",
@@ -864,7 +864,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "NCAA Division I West First Rounds, John McDonnell Field, Fayetteville, AR",
-          "venue": "",
+          "venue": "ZIM",
           "category": "F",
           "mark": "8.75",
           "wind": "+32.0",
@@ -877,7 +877,7 @@
         {
           "date": "05 JUL 2026",
           "competition": "MVA HP #1, CVEATC, Chula Vista, CA",
-          "venue": "",
+          "venue": "ZIM",
           "category": "F",
           "mark": "8.52",
           "wind": "+32.0",
@@ -890,7 +890,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Oregon Team Invitational, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "ZIM",
           "category": "E",
           "mark": "8.25",
           "wind": "-22.0",
@@ -903,7 +903,7 @@
         {
           "date": "15 MAY 2026",
           "competition": "Big 12 Outdoor Track & Field Championship, Univ. of Arizona Roy P. Drachman Stadium, Tucson, AZ",
-          "venue": "",
+          "venue": "ZIM",
           "category": "F",
           "mark": "8.27",
           "wind": "+19.0",
@@ -922,12 +922,12 @@
       "dob": "06 JUL 2006",
       "ranking_score": 1248,
       "profile_url": "https://worldathletics.org/athletes/serbia/luka-boskovic-15037455",
-      "data_id": "147412650",
+      "data_id": "147814277",
       "counted_competitions": [
         {
           "date": "26 JUN 2026",
           "competition": "76. Boris Hanžeković Memorial, Sports Park Mladost, Zagreb",
-          "venue": "",
+          "venue": "SRB",
           "category": "A",
           "mark": "8.23",
           "wind": "+8.0",
@@ -940,7 +940,7 @@
         {
           "date": "21 AUG 2026",
           "competition": "Athletissima Lausanne, Stade Olympique de la Pontaise, Lausanne",
-          "venue": "",
+          "venue": "SRB",
           "category": "GW",
           "mark": "8.07",
           "wind": "+5.0",
@@ -953,7 +953,7 @@
         {
           "date": "11 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "SRB",
           "category": "GL",
           "mark": "8.08",
           "wind": "-14.0",
@@ -966,7 +966,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Balkan Championships, Panthessaliko Stadium, Volos",
-          "venue": "",
+          "venue": "SRB",
           "category": "B",
           "mark": "8.19",
           "wind": "-4.0",
@@ -979,7 +979,7 @@
         {
           "date": "27 AUG 2026",
           "competition": "Weltklasse Zürich, Letzigrund, Zürich",
-          "venue": "",
+          "venue": "SRB",
           "category": "GW",
           "mark": "8.09",
           "wind": "-4.0",
@@ -993,17 +993,17 @@
     },
     {
       "rank": 14,
-      "name": "SREESHANKAR",
+      "name": " SREESHANKAR",
       "country": "IND",
       "dob": "27 MAR 1999",
       "ranking_score": 1247,
       "profile_url": "https://worldathletics.org/athletes/india/sreeshankar-14734673",
-      "data_id": "147412651",
+      "data_id": "147814278",
       "counted_competitions": [
         {
           "date": "28 JUN 2026",
           "competition": "65th Indian Championships, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.38",
           "wind": "-8.0",
@@ -1016,7 +1016,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "IND",
           "category": "A",
           "mark": "8.09",
           "wind": "+13.0",
@@ -1029,7 +1029,7 @@
         {
           "date": "28 APR 2026",
           "competition": "Simbine Classic, Pilditch Stadium, Pretoria",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.12",
           "wind": "-10.0",
@@ -1042,7 +1042,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "IND",
           "category": "A",
           "mark": "8.07",
           "wind": "-1.0",
@@ -1055,7 +1055,7 @@
         {
           "date": "22 AUG 2026",
           "competition": "World Athletics Silver Level Continental Tour, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.07",
           "wind": "+6.0",
@@ -1074,12 +1074,12 @@
       "dob": "15 FEB 1996",
       "ranking_score": 1235,
       "profile_url": "https://worldathletics.org/athletes/sweden/thobias-montler-14487329",
-      "data_id": "147412652",
+      "data_id": "147814279",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "SWE",
           "category": "OW",
           "mark": "8.17",
           "wind": "+4.0",
@@ -1092,7 +1092,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "SWE",
           "category": "OW",
           "mark": "8.11",
           "wind": "+11.0",
@@ -1105,7 +1105,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "Swedish Championships, Uppsala Friidrottsarena, Uppsala",
-          "venue": "",
+          "venue": "SWE",
           "category": "B",
           "mark": "8.08",
           "wind": "+18.0",
@@ -1118,7 +1118,7 @@
         {
           "date": "03 FEB 2026",
           "competition": "Czech Indoor Gala, Atletická hala, Ostrava (i)",
-          "venue": "",
+          "venue": "SWE",
           "category": "A",
           "mark": "8.01",
           "wind": null,
@@ -1131,7 +1131,7 @@
         {
           "date": "11 FEB 2026",
           "competition": "Belgrade Indoor Meeting, Atletska dvorana, Beograd (i)",
-          "venue": "",
+          "venue": "SWE",
           "category": "A",
           "mark": "7.93",
           "wind": null,
@@ -1150,12 +1150,12 @@
       "dob": "08 JAN 1991",
       "ranking_score": 1233,
       "profile_url": "https://worldathletics.org/athletes/south-africa/luvo-manyonga-14365377",
-      "data_id": "147412653",
+      "data_id": "147814280",
       "counted_competitions": [
         {
           "date": "13 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "RSA",
           "category": "GL",
           "mark": "8.15",
           "wind": "+25.0",
@@ -1168,7 +1168,7 @@
         {
           "date": "25 JUN 2026",
           "competition": "Grand Slam Jerusalem, Givat Ram Stadium, Jerusalem",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.35",
           "wind": "+26.0",
@@ -1181,7 +1181,7 @@
         {
           "date": "17 APR 2026",
           "competition": "South African Championships, Coetzenburg Stadium, Stellenbosch",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.04",
           "wind": "+16.0",
@@ -1194,7 +1194,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.08",
           "wind": "-4.0",
@@ -1207,7 +1207,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Tag der Überflieger, Kennedyplatz, Essen",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.04",
           "wind": "+5.0",
@@ -1226,12 +1226,12 @@
       "dob": "31 AUG 2001",
       "ranking_score": 1233,
       "profile_url": "https://worldathletics.org/athletes/united-states/jeremiah-davis-14926128",
-      "data_id": "147412654",
+      "data_id": "147814281",
       "counted_competitions": [
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "GW",
           "mark": "8.21",
           "wind": null,
@@ -1244,7 +1244,7 @@
         {
           "date": "03 JUL 2026",
           "competition": "Meeting Stanislas Nancy, Stade Raymond Petit, Tomblaine",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.17",
           "wind": "+3.0",
@@ -1257,7 +1257,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.21",
           "wind": "-4.0",
@@ -1270,7 +1270,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "USATF Throws Festival, Univ. of Arizona Roy P. Drachman Stadium, Tucson, AZ",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.09",
           "wind": "0.0",
@@ -1283,7 +1283,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "USA Indoor Championships, Ocean Breeze Athl. Complex, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "8.08",
           "wind": null,
@@ -1302,12 +1302,12 @@
       "dob": "15 OCT 2001",
       "ranking_score": 1226,
       "profile_url": "https://worldathletics.org/athletes/spain/lester-lescay-14742125",
-      "data_id": "147412655",
+      "data_id": "147814282",
       "counted_competitions": [
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "ESP",
           "category": "OW",
           "mark": "7.97",
           "wind": "+1.0",
@@ -1320,7 +1320,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "ESP",
           "category": "OW",
           "mark": "8.21",
           "wind": "+8.0",
@@ -1333,7 +1333,7 @@
         {
           "date": "01 JUL 2026",
           "competition": "GP Diputacion Castellon - Memorial Jose Antonio Cansino, Pistes d'atletisme Gaetà Huguet, Castellón",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "8.22",
           "wind": "+4.0",
@@ -1346,7 +1346,7 @@
         {
           "date": "31 JAN 2026",
           "competition": "Gorzów Jump Festival, Arena Gorzów, Gorzów Wielkopolski (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.03",
           "wind": null,
@@ -1359,7 +1359,7 @@
         {
           "date": "26 JUL 2026",
           "competition": "Spanish Championships, Estadio Ciudad de Málaga, Málaga",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.05",
           "wind": "+7.0",
@@ -1378,12 +1378,12 @@
       "dob": "26 FEB 2005",
       "ranking_score": 1224,
       "profile_url": "https://worldathletics.org/athletes/italy/francesco-ettore-inzoli-14918764",
-      "data_id": "147412656",
+      "data_id": "147814283",
       "counted_competitions": [
         {
           "date": "26 JUL 2026",
           "competition": "Italian Championships, Stadio Luigi Ridolfi, Firenze",
-          "venue": "",
+          "venue": "ITA",
           "category": "B",
           "mark": "8.27",
           "wind": "+15.0",
@@ -1396,7 +1396,7 @@
         {
           "date": "11 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "ITA",
           "category": "GL",
           "mark": "8.04",
           "wind": "-15.0",
@@ -1409,7 +1409,7 @@
         {
           "date": "10 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "ITA",
           "category": "GL",
           "mark": "8.34",
           "wind": "+31.0",
@@ -1422,7 +1422,7 @@
         {
           "date": "30 AUG 2026",
           "competition": "XX Mediterranean Games, Stadio Giuseppe Valente, Taranto",
-          "venue": "",
+          "venue": "ITA",
           "category": "C",
           "mark": "8.19",
           "wind": "+24.0",
@@ -1435,7 +1435,7 @@
         {
           "date": "12 JUL 2026",
           "competition": "Italian U23 Championships, Stadio M.S. Cozzoli, Molfetta",
-          "venue": "",
+          "venue": "ITA",
           "category": "F",
           "mark": "8.25",
           "wind": "+20.0",
@@ -1454,12 +1454,12 @@
       "dob": "07 OCT 2000",
       "ranking_score": 1219,
       "profile_url": "https://worldathletics.org/athletes/jamaica/nikaoli-williams-14828429",
-      "data_id": "147412657",
+      "data_id": "147814284",
       "counted_competitions": [
         {
           "date": "16 AUG 2025",
           "competition": "NACAC Championships, Grand Bahama Sports Complex, Freeport",
-          "venue": "",
+          "venue": "JAM",
           "category": "GL",
           "mark": "8.16",
           "wind": "-1.0",
@@ -1472,7 +1472,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JAM",
           "category": "OW",
           "mark": "8.15",
           "wind": "+10.0",
@@ -1485,7 +1485,7 @@
         {
           "date": "02 MAY 2026",
           "competition": "Sooner Invitational, John Jacobs Track Complex, Norman, OK",
-          "venue": "",
+          "venue": "JAM",
           "category": "F",
           "mark": "8.22",
           "wind": "+19.0",
@@ -1498,7 +1498,7 @@
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JAM",
           "category": "OW",
           "mark": "7.85",
           "wind": "+2.0",
@@ -1511,7 +1511,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "Gyulai István Memorial - Hungarian Athletics Grand Prix, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "JAM",
           "category": "A",
           "mark": "7.88",
           "wind": "-9.0",
@@ -1530,12 +1530,12 @@
       "dob": "21 JUN 1996",
       "ranking_score": 1213,
       "profile_url": "https://worldathletics.org/athletes/australia/liam-adcock-14572123",
-      "data_id": "147412658",
+      "data_id": "147814285",
       "counted_competitions": [
         {
           "date": "12 APR 2026",
           "competition": "Australian Championships, Olympic Park, Sydney",
-          "venue": "",
+          "venue": "AUS",
           "category": "B",
           "mark": "8.26",
           "wind": "+1.0",
@@ -1548,7 +1548,7 @@
         {
           "date": "28 MAR 2026",
           "competition": "Maurie Plant Meet, Lakeside Stadium, Melbourne",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "7.94",
           "wind": "-13.0",
@@ -1561,7 +1561,7 @@
         {
           "date": "16 MAY 2026",
           "competition": "Wanda Diamond League, China Textile City Sports Centre, Shaoxing/Keqiao",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "8.00",
           "wind": "-1.0",
@@ -1574,7 +1574,7 @@
         {
           "date": "07 MAR 2026",
           "competition": "Cathy Freeman Shield, QSAC State Athletics Facility, Nathan, Brisbane",
-          "venue": "",
+          "venue": "AUS",
           "category": "F",
           "mark": "8.23",
           "wind": "+5.0",
@@ -1587,7 +1587,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "AUS",
           "category": "OW",
           "mark": "7.94",
           "wind": "+11.0",
@@ -1606,12 +1606,12 @@
       "dob": "23 JAN 1999",
       "ranking_score": 1211,
       "profile_url": "https://worldathletics.org/athletes/japan/yuki-hashioka-14719623",
-      "data_id": "147412659",
+      "data_id": "147814286",
       "counted_competitions": [
         {
           "date": "17 MAY 2026",
           "competition": "SEIKO Golden Grand Prix, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "8.22",
           "wind": "+19.0",
@@ -1624,7 +1624,7 @@
         {
           "date": "18 APR 2026",
           "competition": "Mt. SAC Relays, Hilmer Lodge Stadium, Walnut, CA",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "8.11",
           "wind": "+17.0",
@@ -1637,7 +1637,7 @@
         {
           "date": "08 MAY 2026",
           "competition": "Franson Last Chance, Cougar Athletic Stadium, Azusa, CA",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "8.27",
           "wind": "+22.0",
@@ -1650,7 +1650,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "OW",
           "mark": "7.95",
           "wind": "+4.0",
@@ -1663,7 +1663,7 @@
         {
           "date": "12 JUN 2026",
           "competition": "Japanese Championships, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "JPN",
           "category": "B",
           "mark": "7.89",
           "wind": "+4.0",
@@ -1682,12 +1682,12 @@
       "dob": "30 OCT 1999",
       "ranking_score": 1209,
       "profile_url": "https://worldathletics.org/athletes/spain/jaime-guerra-14734117",
-      "data_id": "147412660",
+      "data_id": "147814287",
       "counted_competitions": [
         {
           "date": "26 JUL 2026",
           "competition": "Spanish Championships, Estadio Ciudad de Málaga, Málaga",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.14",
           "wind": "+2.0",
@@ -1700,7 +1700,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "ESP",
           "category": "OW",
           "mark": "8.13",
           "wind": "+5.0",
@@ -1713,7 +1713,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "Canarias Athletics Invitational, Centro de Atletismo de Tenerife, Santa Cruz de Tenerife",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.05",
           "wind": "+6.0",
@@ -1726,7 +1726,7 @@
         {
           "date": "04 JUL 2026",
           "competition": "X Ordizia Meeting - International Meeting Jose Antonio Peña, Altamira estadioa, Ordizia",
-          "venue": "",
+          "venue": "ESP",
           "category": "C",
           "mark": "7.99",
           "wind": "0.0",
@@ -1739,7 +1739,7 @@
         {
           "date": "09 JUN 2026",
           "competition": "Reunion Internacional Ciudad de Guadalajara, Pista atletismo Fuente de la Niña, Guadalajara",
-          "venue": "",
+          "venue": "ESP",
           "category": "F",
           "mark": "8.15",
           "wind": "+17.0",
@@ -1753,17 +1753,17 @@
     },
     {
       "rank": 24,
-      "name": "Eusebio C&#193;CERES",
+      "name": "Eusebio CÁCERES",
       "country": "ESP",
       "dob": "10 SEP 1991",
       "ranking_score": 1209,
       "profile_url": "https://worldathletics.org/athletes/spain/eusebio-caceres-14166878",
-      "data_id": "147412661",
+      "data_id": "147814288",
       "counted_competitions": [
         {
           "date": "26 JUL 2026",
           "competition": "Spanish Championships, Estadio Ciudad de Málaga, Málaga",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.11",
           "wind": "+7.0",
@@ -1776,7 +1776,7 @@
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "GW",
           "mark": "8.04",
           "wind": null,
@@ -1789,7 +1789,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Spanish Indoor Championships, Velódromo Luis Puig, Valencia (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "8.19",
           "wind": null,
@@ -1802,7 +1802,7 @@
         {
           "date": "03 JUL 2026",
           "competition": "Meeting Stanislas Nancy, Stade Raymond Petit, Tomblaine",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.06",
           "wind": "+12.0",
@@ -1815,7 +1815,7 @@
         {
           "date": "10 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "ESP",
           "category": "GL",
           "mark": "8.24",
           "wind": "+31.0",
@@ -1834,12 +1834,12 @@
       "dob": "01 DEC 2002",
       "ranking_score": 1208,
       "profile_url": "https://worldathletics.org/athletes/germany/simon-batz-14845074",
-      "data_id": "147412662",
+      "data_id": "147814289",
       "counted_competitions": [
         {
           "date": "25 JUL 2026",
           "competition": "German Championships, Lohrheidestadion, Wattenscheid, Bochum",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "8.29",
           "wind": "+13.0",
@@ -1852,7 +1852,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "Gyulai István Memorial - Hungarian Athletics Grand Prix, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "GER",
           "category": "A",
           "mark": "8.12",
           "wind": "+2.0",
@@ -1865,7 +1865,7 @@
         {
           "date": "03 JUL 2026",
           "competition": "Meeting Stanislas Nancy, Stade Raymond Petit, Tomblaine",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "8.00",
           "wind": "+13.0",
@@ -1878,7 +1878,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "German Indoor Championships, Helmut-Körnig-Halle, Dortmund (i)",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "8.09",
           "wind": null,
@@ -1891,7 +1891,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.94",
           "wind": "-3.0",
@@ -1910,12 +1910,12 @@
       "dob": "12 JUL 1996",
       "ranking_score": 1207,
       "profile_url": "https://worldathletics.org/athletes/australia/christopher-mitrevski-14552175",
-      "data_id": "147412663",
+      "data_id": "147814290",
       "counted_competitions": [
         {
           "date": "17 MAY 2026",
           "competition": "SEIKO Golden Grand Prix, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "8.09",
           "wind": "-5.0",
@@ -1928,7 +1928,7 @@
         {
           "date": "12 APR 2026",
           "competition": "Australian Championships, Olympic Park, Sydney",
-          "venue": "",
+          "venue": "AUS",
           "category": "B",
           "mark": "8.12",
           "wind": "+3.0",
@@ -1941,7 +1941,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "8.02",
           "wind": "+8.0",
@@ -1954,7 +1954,7 @@
         {
           "date": "28 MAR 2026",
           "competition": "Maurie Plant Meet, Lakeside Stadium, Melbourne",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "7.86",
           "wind": "-11.0",
@@ -1967,7 +1967,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Moore-Guldensporenmeeting, Sportcentrum Wembley, Kortrijk",
-          "venue": "",
+          "venue": "AUS",
           "category": "C",
           "mark": "8.00",
           "wind": "+18.0",
@@ -1986,12 +1986,12 @@
       "dob": "23 SEP 2000",
       "ranking_score": 1207,
       "profile_url": "https://worldathletics.org/athletes/colombia/arnovis-dalmero-14768739",
-      "data_id": "147412664",
+      "data_id": "147814291",
       "counted_competitions": [
         {
           "date": "24 SEP 2026",
           "competition": "South American Games, CARD Pedro Candioti, Santa Fé",
-          "venue": "",
+          "venue": "COL",
           "category": "A",
           "mark": "7.96",
           "wind": "-2.0",
@@ -2004,7 +2004,7 @@
         {
           "date": "27 JUN 2026",
           "competition": "Pan American Athletics Championships, Alfonso Galvis Duque Stadium, Medellín",
-          "venue": "",
+          "venue": "COL",
           "category": "A",
           "mark": "7.97",
           "wind": "+2.0",
@@ -2017,7 +2017,7 @@
         {
           "date": "17 MAY 2026",
           "competition": "Coqui International Cup, Paseo de los Artistas, Caguas",
-          "venue": "",
+          "venue": "COL",
           "category": "B",
           "mark": "8.01",
           "wind": "+12.0",
@@ -2030,7 +2030,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "South American Indoor Championships, Gobierno Autónomo Municipal de Cochabamba, Cochabamba (i)",
-          "venue": "",
+          "venue": "COL",
           "category": "A",
           "mark": "7.88",
           "wind": null,
@@ -2043,7 +2043,7 @@
         {
           "date": "30 MAY 2026",
           "competition": "Ibero American Athletics Championships, Estadio Atlético de la VIDENA, Lima",
-          "venue": "",
+          "venue": "COL",
           "category": "B",
           "mark": "7.97",
           "wind": "+24.0",
@@ -2062,12 +2062,12 @@
       "dob": "11 MAY 2000",
       "ranking_score": 1201,
       "profile_url": "https://worldathletics.org/athletes/chinese-taipei/yu-tang-lin-14831893",
-      "data_id": "147412665",
+      "data_id": "147814292",
       "counted_competitions": [
         {
           "date": "30 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "TPE",
           "category": "GL",
           "mark": "8.20",
           "wind": "+4.0",
@@ -2080,7 +2080,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "TPE",
           "category": "A",
           "mark": "8.05",
           "wind": "+3.0",
@@ -2093,7 +2093,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "12th Asian Indoor Athletics Championships, Tuanbo Sports Center, Tianjin (i)",
-          "venue": "",
+          "venue": "TPE",
           "category": "A",
           "mark": "7.87",
           "wind": null,
@@ -2106,7 +2106,7 @@
         {
           "date": "07 JUN 2026",
           "competition": "New Taipei City Athletics Open, Banqiao Stadium, New Taipei City",
-          "venue": "",
+          "venue": "TPE",
           "category": "B",
           "mark": "7.89",
           "wind": "+7.0",
@@ -2119,7 +2119,7 @@
         {
           "date": "29 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "TPE",
           "category": "GL",
           "mark": "7.82",
           "wind": "0.0",
@@ -2138,12 +2138,12 @@
       "dob": "07 FEB 1998",
       "ranking_score": 1197,
       "profile_url": "https://worldathletics.org/athletes/united-states/isaac-grimes-14820319",
-      "data_id": "147412666",
+      "data_id": "147814293",
       "counted_competitions": [
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.18",
           "wind": "+7.0",
@@ -2156,7 +2156,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "USA",
           "category": "OW",
           "mark": "8.04",
           "wind": "+7.0",
@@ -2169,7 +2169,7 @@
         {
           "date": "17 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "USA",
           "category": "OW",
           "mark": "7.85",
           "wind": "-1.0",
@@ -2182,7 +2182,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "USATF Throws Festival, Univ. of Arizona Roy P. Drachman Stadium, Tucson, AZ",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.92",
           "wind": "0.0",
@@ -2195,7 +2195,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "USA Indoor Championships, Ocean Breeze Athl. Complex, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "8.00",
           "wind": null,
@@ -2214,12 +2214,12 @@
       "dob": "07 NOV 2004",
       "ranking_score": 1196,
       "profile_url": "https://worldathletics.org/athletes/united-states/gregory-foster-15013363",
-      "data_id": "147412667",
+      "data_id": "147814294",
       "counted_competitions": [
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.19",
           "wind": null,
@@ -2232,7 +2232,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Ivy League Heptagonal Track and Field Championships, Armory Track&Field Center, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.24",
           "wind": null,
@@ -2245,7 +2245,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "8.13",
           "wind": null,
@@ -2258,7 +2258,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.03",
           "wind": "-1.0",
@@ -2271,7 +2271,7 @@
         {
           "date": "17 JAN 2026",
           "competition": "Quaker Invitational, Ott Center for Track & Field, Philadelphia, PA (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.07",
           "wind": null,
@@ -2290,12 +2290,12 @@
       "dob": "25 JAN 1990",
       "ranking_score": 1193,
       "profile_url": "https://worldathletics.org/athletes/uruguay/emiliano-lasa-14374159",
-      "data_id": "147412668",
+      "data_id": "147814295",
       "counted_competitions": [
         {
           "date": "27 APR 2025",
           "competition": "South American Athletics Championships, Pista de Atletismo Justo Román, Mar del Plata",
-          "venue": "",
+          "venue": "URU",
           "category": "GL",
           "mark": "7.97",
           "wind": "+19.0",
@@ -2308,7 +2308,7 @@
         {
           "date": "27 JUN 2026",
           "competition": "Pan American Athletics Championships, Alfonso Galvis Duque Stadium, Medellín",
-          "venue": "",
+          "venue": "URU",
           "category": "A",
           "mark": "7.99",
           "wind": "+5.0",
@@ -2321,7 +2321,7 @@
         {
           "date": "24 SEP 2026",
           "competition": "South American Games, CARD Pedro Candioti, Santa Fé",
-          "venue": "",
+          "venue": "URU",
           "category": "A",
           "mark": "7.83",
           "wind": "+4.0",
@@ -2334,7 +2334,7 @@
         {
           "date": "30 MAY 2026",
           "competition": "Ibero American Athletics Championships, Estadio Atlético de la VIDENA, Lima",
-          "venue": "",
+          "venue": "URU",
           "category": "B",
           "mark": "7.88",
           "wind": "+5.0",
@@ -2347,7 +2347,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "South American Indoor Championships, Gobierno Autónomo Municipal de Cochabamba, Cochabamba (i)",
-          "venue": "",
+          "venue": "URU",
           "category": "A",
           "mark": "7.66",
           "wind": null,
@@ -2366,12 +2366,12 @@
       "dob": "19 JAN 1997",
       "ranking_score": 1188,
       "profile_url": "https://worldathletics.org/athletes/united-states/steffin-mccarter-14659719",
-      "data_id": "147412669",
+      "data_id": "147814296",
       "counted_competitions": [
         {
           "date": "20 JUN 2026",
           "competition": "ATX Classic, Southwestern University Track Stadium, Georgetown, TX",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "8.28",
           "wind": "+21.0",
@@ -2384,7 +2384,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.11",
           "wind": null,
@@ -2397,7 +2397,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "USA Indoor Championships, Ocean Breeze Athl. Complex, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "8.10",
           "wind": null,
@@ -2410,7 +2410,7 @@
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.97",
           "wind": "+11.0",
@@ -2423,7 +2423,7 @@
         {
           "date": "22 MAR 2026",
           "competition": "World Athletics Indoor Championships Kujawy Pomorze 2026, Kujawsko-Pomorska Arena, Toruń (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "GW",
           "mark": "7.89",
           "wind": null,
@@ -2442,12 +2442,12 @@
       "dob": "22 MAY 2004",
       "ranking_score": 1185,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/heng-shu-15072915",
-      "data_id": "147412670",
+      "data_id": "147814297",
       "counted_competitions": [
         {
           "date": "30 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "CHN",
           "category": "GL",
           "mark": "8.22",
           "wind": "-5.0",
@@ -2460,7 +2460,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "Wanda Diamond League Xiamen, Egret Stadium, Xiamen",
-          "venue": "",
+          "venue": "CHN",
           "category": "GW",
           "mark": "7.84",
           "wind": "+4.0",
@@ -2473,7 +2473,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "12th Asian Indoor Athletics Championships, Tuanbo Sports Center, Tianjin (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "A",
           "mark": "7.82",
           "wind": null,
@@ -2486,7 +2486,7 @@
         {
           "date": "15 AUG 2026",
           "competition": "Chinese Championships, Sports Center, Quzhou",
-          "venue": "",
+          "venue": "CHN",
           "category": "B",
           "mark": "7.80",
           "wind": "-8.0",
@@ -2499,7 +2499,7 @@
         {
           "date": "29 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "CHN",
           "category": "GL",
           "mark": "7.81",
           "wind": "+7.0",
@@ -2518,12 +2518,12 @@
       "dob": "02 FEB 2008",
       "ranking_score": 1183,
       "profile_url": "https://worldathletics.org/athletes/india/shahnavaz-khan-15139285",
-      "data_id": "147412671",
+      "data_id": "147814298",
       "counted_competitions": [
         {
           "date": "28 JUN 2026",
           "competition": "65th Indian Championships, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.30",
           "wind": "+14.0",
@@ -2536,7 +2536,7 @@
         {
           "date": "25 APR 2026",
           "competition": "24th National Junior Athletics Federation Competition, Sree Kanteerava Outdoor Stadium, Bengaluru",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "8.23",
           "wind": "+14.0",
@@ -2549,7 +2549,7 @@
         {
           "date": "14 JUN 2026",
           "competition": "Indian Athletics Series-10, LNCPE, Trivandrum",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "8.17",
           "wind": "+13.0",
@@ -2562,7 +2562,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "12th Asian Indoor Athletics Championships, Tuanbo Sports Center, Tianjin (i)",
-          "venue": "",
+          "venue": "IND",
           "category": "A",
           "mark": "7.70",
           "wind": null,
@@ -2575,7 +2575,7 @@
         {
           "date": "08 AUG 2026",
           "competition": "World Athletics U20 Championships Oregon 2026, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "IND",
           "category": "C",
           "mark": "7.84",
           "wind": "+14.0",
@@ -2594,12 +2594,12 @@
       "dob": "15 SEP 1996",
       "ranking_score": 1183,
       "profile_url": "https://worldathletics.org/athletes/south-africa/divan-manuel-14690793",
-      "data_id": "147412672",
+      "data_id": "147814299",
       "counted_competitions": [
         {
           "date": "28 APR 2026",
           "competition": "Simbine Classic, Pilditch Stadium, Pretoria",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.07",
           "wind": "+4.0",
@@ -2612,7 +2612,7 @@
         {
           "date": "22 AUG 2026",
           "competition": "World Athletics Silver Level Continental Tour, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "8.03",
           "wind": "-2.0",
@@ -2625,7 +2625,7 @@
         {
           "date": "17 APR 2026",
           "competition": "South African Championships, Coetzenburg Stadium, Stellenbosch",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "7.95",
           "wind": "+11.0",
@@ -2638,7 +2638,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Moore-Guldensporenmeeting, Sportcentrum Wembley, Kortrijk",
-          "venue": "",
+          "venue": "RSA",
           "category": "C",
           "mark": "7.99",
           "wind": "+14.0",
@@ -2651,7 +2651,7 @@
         {
           "date": "21 JUL 2026",
           "competition": "TIPOS P-T-S Meeting, Štadión SNP, Banská Bystrica",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "7.87",
           "wind": "+13.0",
@@ -2670,12 +2670,12 @@
       "dob": "21 DEC 1999",
       "ranking_score": 1182,
       "profile_url": "https://worldathletics.org/athletes/india/lokesh-sathyanathan-14734782",
-      "data_id": "147412673",
+      "data_id": "147814300",
       "counted_competitions": [
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "IND",
           "category": "C",
           "mark": "8.21",
           "wind": null,
@@ -2688,7 +2688,7 @@
         {
           "date": "24 APR 2026",
           "competition": "Michael Johnson Invitational, Clyde Hart Track & Field Stadium, Waco, TX",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "8.21",
           "wind": "+15.0",
@@ -2701,7 +2701,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "IND",
           "category": "A",
           "mark": "7.97",
           "wind": "+9.0",
@@ -2714,7 +2714,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.01",
           "wind": null,
@@ -2727,7 +2727,7 @@
         {
           "date": "24 MAY 2026",
           "competition": "29th National Senior Athletics Federation Competition, Birsa Munda Foot Ball Stadium, Morabadi, Ranchi",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "7.94",
           "wind": "0.0",
@@ -2746,12 +2746,12 @@
       "dob": "18 APR 2003",
       "ranking_score": 1180,
       "profile_url": "https://worldathletics.org/athletes/france/erwan-konate-14898142",
-      "data_id": "147412674",
+      "data_id": "147814301",
       "counted_competitions": [
         {
           "date": "25 JUL 2026",
           "competition": "French Championships, Stadium Municipal, Albi",
-          "venue": "",
+          "venue": "FRA",
           "category": "B",
           "mark": "8.09",
           "wind": "+11.0",
@@ -2764,7 +2764,7 @@
         {
           "date": "06 JUN 2026",
           "competition": "XXVIII Trofeo de Atletismo Ciudad de Salamanca - Memorial Carlos Gil Perez, Helmántico, Salamanca",
-          "venue": "",
+          "venue": "FRA",
           "category": "F",
           "mark": "8.24",
           "wind": "+21.0",
@@ -2777,7 +2777,7 @@
         {
           "date": "03 JUL 2026",
           "competition": "Meeting Stanislas Nancy, Stade Raymond Petit, Tomblaine",
-          "venue": "",
+          "venue": "FRA",
           "category": "B",
           "mark": "8.00",
           "wind": "+12.0",
@@ -2790,7 +2790,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "Canarias Athletics Invitational, Centro de Atletismo de Tenerife, Santa Cruz de Tenerife",
-          "venue": "",
+          "venue": "FRA",
           "category": "B",
           "mark": "7.90",
           "wind": "+8.0",
@@ -2803,7 +2803,7 @@
         {
           "date": "25 JAN 2026",
           "competition": "Meeting de Paris Indoor, AccorHotels Arena de Bercy, Paris (i)",
-          "venue": "",
+          "venue": "FRA",
           "category": "B",
           "mark": "7.84",
           "wind": null,
@@ -2822,12 +2822,12 @@
       "dob": "28 AUG 2001",
       "ranking_score": 1179,
       "profile_url": "https://worldathletics.org/athletes/great-britain-ni/stephen-mackenzie-14810203",
-      "data_id": "147412675",
+      "data_id": "147814302",
       "counted_competitions": [
         {
           "date": "20 JUN 2026",
           "competition": "Novuna UK Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "GBR",
           "category": "B",
           "mark": "8.15",
           "wind": "+16.0",
@@ -2840,7 +2840,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "GBR",
           "category": "A",
           "mark": "8.08",
           "wind": "+9.0",
@@ -2853,7 +2853,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "Salix Sub Astra, City square, Vrbovec",
-          "venue": "",
+          "venue": "GBR",
           "category": "D",
           "mark": "7.97",
           "wind": "-5.0",
@@ -2866,7 +2866,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "JBL Jump Fest, Alzbetina street, Košice",
-          "venue": "",
+          "venue": "GBR",
           "category": "F",
           "mark": "7.97",
           "wind": "+1.0",
@@ -2879,7 +2879,7 @@
         {
           "date": "19 APR 2026",
           "competition": "Scottish National Athletics League, Grangemouth Sports Stadium, Grangemouth",
-          "venue": "",
+          "venue": "GBR",
           "category": "F",
           "mark": "7.87",
           "wind": "+13.0",
@@ -2898,12 +2898,12 @@
       "dob": "08 MAR 1993",
       "ranking_score": 1178,
       "profile_url": "https://worldathletics.org/athletes/czechia/radek-juska-14403432",
-      "data_id": "147412676",
+      "data_id": "147814303",
       "counted_competitions": [
         {
           "date": "21 JUL 2026",
           "competition": "TIPOS P-T-S Meeting, Štadión SNP, Banská Bystrica",
-          "venue": "",
+          "venue": "CZE",
           "category": "B",
           "mark": "8.18",
           "wind": "+19.0",
@@ -2916,7 +2916,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Czech Indoor Championships, Atletická hala, Ostrava (i)",
-          "venue": "",
+          "venue": "CZE",
           "category": "D",
           "mark": "8.04",
           "wind": null,
@@ -2929,7 +2929,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "CZE",
           "category": "OW",
           "mark": "7.93",
           "wind": "0.0",
@@ -2942,7 +2942,7 @@
         {
           "date": "01 JUN 2026",
           "competition": "Josef Odlozil Memorial, Stadion Juliska, Praha",
-          "venue": "",
+          "venue": "CZE",
           "category": "C",
           "mark": "7.87",
           "wind": "+8.0",
@@ -2955,7 +2955,7 @@
         {
           "date": "03 FEB 2026",
           "competition": "Czech Indoor Gala, Atletická hala, Ostrava (i)",
-          "venue": "",
+          "venue": "CZE",
           "category": "A",
           "mark": "7.76",
           "wind": null,
@@ -2974,12 +2974,12 @@
       "dob": "30 DEC 2005",
       "ranking_score": 1178,
       "profile_url": "https://worldathletics.org/athletes/australia/alex-epitropakis-15127738",
-      "data_id": "147412677",
+      "data_id": "147814304",
       "counted_competitions": [
         {
           "date": "18 MAY 2026",
           "competition": "Oceania Athletics Championships, Arafura Stadium, Darwin",
-          "venue": "",
+          "venue": "AUS",
           "category": "GL",
           "mark": "7.91",
           "wind": "+5.0",
@@ -2992,7 +2992,7 @@
         {
           "date": "28 MAR 2026",
           "competition": "Maurie Plant Meet, Lakeside Stadium, Melbourne",
-          "venue": "",
+          "venue": "AUS",
           "category": "A",
           "mark": "7.96",
           "wind": "+18.0",
@@ -3005,7 +3005,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "Perth Track Classic, WA Athletics Stadium, Perth",
-          "venue": "",
+          "venue": "AUS",
           "category": "C",
           "mark": "7.95",
           "wind": "+2.0",
@@ -3018,7 +3018,7 @@
         {
           "date": "12 APR 2026",
           "competition": "Australian Championships, Olympic Park, Sydney",
-          "venue": "",
+          "venue": "AUS",
           "category": "B",
           "mark": "7.80",
           "wind": "+13.0",
@@ -3031,7 +3031,7 @@
         {
           "date": "24 APR 2026",
           "competition": "Australian Athletics UniSport Nationals, Performance Centre, Gold Coast",
-          "venue": "",
+          "venue": "AUS",
           "category": "E",
           "mark": "7.92",
           "wind": "+30.0",
@@ -3050,12 +3050,12 @@
       "dob": "12 SEP 2002",
       "ranking_score": 1178,
       "profile_url": "https://worldathletics.org/athletes/jamaica/jordan-turner-14828412",
-      "data_id": "147412678",
+      "data_id": "147814305",
       "counted_competitions": [
         {
           "date": "20 JUN 2026",
           "competition": "Jamaican Championships, National Stadium, Kingston",
-          "venue": "",
+          "venue": "JAM",
           "category": "B",
           "mark": "8.22",
           "wind": "+32.0",
@@ -3068,7 +3068,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "JAM",
           "category": "B",
           "mark": "8.11",
           "wind": null,
@@ -3081,7 +3081,7 @@
         {
           "date": "26 FEB 2026",
           "competition": "Southeastern Conference Indoor Track & Field Championship, R.A. \"Murray\" Fasken Indoor Track Stadium, College Station, TX (i)",
-          "venue": "",
+          "venue": "JAM",
           "category": "F",
           "mark": "8.10",
           "wind": null,
@@ -3094,7 +3094,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Tom Jones Memorial, Percy Beard Track, Gainesville, FL",
-          "venue": "",
+          "venue": "JAM",
           "category": "F",
           "mark": "8.08",
           "wind": "+13.0",
@@ -3107,7 +3107,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "JAM",
           "category": "C",
           "mark": "7.97",
           "wind": null,
@@ -3126,12 +3126,12 @@
       "dob": "28 JUL 1995",
       "ranking_score": 1178,
       "profile_url": "https://worldathletics.org/athletes/croatia/filip-pravdica-14436507",
-      "data_id": "147412679",
+      "data_id": "147814306",
       "counted_competitions": [
         {
           "date": "26 JUN 2026",
           "competition": "76. Boris Hanžeković Memorial, Sports Park Mladost, Zagreb",
-          "venue": "",
+          "venue": "CRO",
           "category": "A",
           "mark": "8.06",
           "wind": "+6.0",
@@ -3144,7 +3144,7 @@
         {
           "date": "04 JUN 2026",
           "competition": "21. memorial Matica Šušteršiča in Patrika Cvetana, Atletski stadion Poljane, Maribor",
-          "venue": "",
+          "venue": "CRO",
           "category": "D",
           "mark": "8.09",
           "wind": "+9.0",
@@ -3157,7 +3157,7 @@
         {
           "date": "30 AUG 2026",
           "competition": "XX Mediterranean Games, Stadio Giuseppe Valente, Taranto",
-          "venue": "",
+          "venue": "CRO",
           "category": "C",
           "mark": "8.14",
           "wind": "+47.0",
@@ -3170,7 +3170,7 @@
         {
           "date": "24 MAY 2026",
           "competition": "Track Meeting Poljane, Atletski stadion Poljane, Maribor",
-          "venue": "",
+          "venue": "CRO",
           "category": "E",
           "mark": "8.06",
           "wind": "+10.0",
@@ -3183,7 +3183,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "Croatian Championships, Sports Park Mladost, Zagreb",
-          "venue": "",
+          "venue": "CRO",
           "category": "B",
           "mark": "7.75",
           "wind": "+1.0",
@@ -3202,12 +3202,12 @@
       "dob": "17 APR 2001",
       "ranking_score": 1177,
       "profile_url": "https://worldathletics.org/athletes/trinidad-and-tobago/kelsey-daniel-14801143",
-      "data_id": "147412680",
+      "data_id": "147814307",
       "counted_competitions": [
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "TTO",
           "category": "B",
           "mark": "8.14",
           "wind": null,
@@ -3220,7 +3220,7 @@
         {
           "date": "26 FEB 2026",
           "competition": "Southeastern Conference Indoor Track & Field Championship, R.A. \"Murray\" Fasken Indoor Track Stadium, College Station, TX (i)",
-          "venue": "",
+          "venue": "TTO",
           "category": "F",
           "mark": "8.21",
           "wind": null,
@@ -3233,7 +3233,7 @@
         {
           "date": "16 AUG 2025",
           "competition": "NACAC Championships, Grand Bahama Sports Complex, Freeport",
-          "venue": "",
+          "venue": "TTO",
           "category": "GL",
           "mark": "7.79",
           "wind": "-7.0",
@@ -3246,7 +3246,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "TTO",
           "category": "A",
           "mark": "7.90",
           "wind": "+10.0",
@@ -3259,7 +3259,7 @@
         {
           "date": "17 JAN 2026",
           "competition": "Texas Tech Corky Classic, Sports Performance Center, Lubbock, TX (i)",
-          "venue": "",
+          "venue": "TTO",
           "category": "F",
           "mark": "7.95",
           "wind": null,
@@ -3278,12 +3278,12 @@
       "dob": "22 MAR 2004",
       "ranking_score": 1177,
       "profile_url": "https://worldathletics.org/athletes/saint-vincent/uroy-ryan-14893615",
-      "data_id": "147412681",
+      "data_id": "147814308",
       "counted_competitions": [
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "VIN",
           "category": "B",
           "mark": "8.04",
           "wind": "+12.0",
@@ -3296,7 +3296,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "NACAC U23 Championships, Estadio Una Nueva Historia, Tlaxcala",
-          "venue": "",
+          "venue": "VIN",
           "category": "C",
           "mark": "8.07",
           "wind": "-1.0",
@@ -3309,7 +3309,7 @@
         {
           "date": "29 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "VIN",
           "category": "A",
           "mark": "7.93",
           "wind": "+17.0",
@@ -3322,7 +3322,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "VIN",
           "category": "C",
           "mark": "8.04",
           "wind": null,
@@ -3335,7 +3335,7 @@
         {
           "date": "27 JUL 2026",
           "competition": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
-          "venue": "",
+          "venue": "VIN",
           "category": "A",
           "mark": "8.04",
           "wind": "+1.0",
@@ -3349,17 +3349,17 @@
     },
     {
       "rank": 45,
-      "name": "Henrik FL&#197;TNES",
+      "name": "Henrik FLÅTNES",
       "country": "NOR",
       "dob": "26 DEC 2001",
       "ranking_score": 1173,
       "profile_url": "https://worldathletics.org/athletes/norway/henrik-flatnes-14762156",
-      "data_id": "147412682",
+      "data_id": "147814309",
       "counted_competitions": [
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "NOR",
           "category": "B",
           "mark": "8.10",
           "wind": "+9.0",
@@ -3372,7 +3372,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Norwegian Championships, Trondheim Stadion, Trondheim",
-          "venue": "",
+          "venue": "NOR",
           "category": "B",
           "mark": "7.91",
           "wind": "+8.0",
@@ -3385,7 +3385,7 @@
         {
           "date": "14 JUN 2026",
           "competition": "Folksam Grand Prix Sollentuna, Sollentunavallen, Sollentuna",
-          "venue": "",
+          "venue": "NOR",
           "category": "C",
           "mark": "8.03",
           "wind": "+18.0",
@@ -3398,7 +3398,7 @@
         {
           "date": "31 MAY 2026",
           "competition": "Nordic Senior Championships, Østerbro Stadium, Copenhagen",
-          "venue": "",
+          "venue": "NOR",
           "category": "C",
           "mark": "7.89",
           "wind": "+10.0",
@@ -3411,7 +3411,7 @@
         {
           "date": "19 AUG 2026",
           "competition": "Espoo Motonet GP, Leppävaaran Stadion, Espoo",
-          "venue": "",
+          "venue": "NOR",
           "category": "C",
           "mark": "7.88",
           "wind": "+11.0",
@@ -3425,17 +3425,17 @@
     },
     {
       "rank": 46,
-      "name": "H&#233;ctor SANTOS",
+      "name": "Héctor SANTOS",
       "country": "ESP",
       "dob": "06 JAN 1998",
       "ranking_score": 1173,
       "profile_url": "https://worldathletics.org/athletes/spain/hector-santos-14586694",
-      "data_id": "147412683",
+      "data_id": "147814310",
       "counted_competitions": [
         {
           "date": "09 JUN 2026",
           "competition": "Reunion Internacional Ciudad de Guadalajara, Pista atletismo Fuente de la Niña, Guadalajara",
-          "venue": "",
+          "venue": "ESP",
           "category": "F",
           "mark": "8.29",
           "wind": "+26.0",
@@ -3448,7 +3448,7 @@
         {
           "date": "01 JUL 2026",
           "competition": "GP Diputacion Castellon - Memorial Jose Antonio Cansino, Pistes d'atletisme Gaetà Huguet, Castellón",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "8.21",
           "wind": "+21.0",
@@ -3461,7 +3461,7 @@
         {
           "date": "26 JUL 2026",
           "competition": "Spanish Championships, Estadio Ciudad de Málaga, Málaga",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "8.00",
           "wind": "+4.0",
@@ -3474,7 +3474,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Spanish Indoor Championships, Velódromo Luis Puig, Valencia (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "8.03",
           "wind": null,
@@ -3487,7 +3487,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "Spanish Indoor Clubs Championships (Joma Trophy and Iberdrola Trophy), Velódromo Luis Puig, Valencia (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "F",
           "mark": "7.90",
           "wind": null,
@@ -3506,12 +3506,12 @@
       "dob": "02 SEP 1994",
       "ranking_score": 1166,
       "profile_url": "https://worldathletics.org/athletes/finland/kristian-pulli-14432960",
-      "data_id": "147412684",
+      "data_id": "147814311",
       "counted_competitions": [
         {
           "date": "11 FEB 2026",
           "competition": "Belgrade Indoor Meeting, Atletska dvorana, Beograd (i)",
-          "venue": "",
+          "venue": "FIN",
           "category": "A",
           "mark": "8.08",
           "wind": null,
@@ -3524,7 +3524,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Finnish Championships, Harjun stadion, Jyväskylä",
-          "venue": "",
+          "venue": "FIN",
           "category": "B",
           "mark": "7.84",
           "wind": "+3.0",
@@ -3537,7 +3537,7 @@
         {
           "date": "21 JAN 2026",
           "competition": "Tampere Indoor Meeting, TESC, Tampere (i)",
-          "venue": "",
+          "venue": "FIN",
           "category": "B",
           "mark": "7.82",
           "wind": null,
@@ -3550,7 +3550,7 @@
         {
           "date": "29 MAY 2026",
           "competition": "Cyprus International Athletics Meeting, Tsirio Stadium, Limassol",
-          "venue": "",
+          "venue": "FIN",
           "category": "C",
           "mark": "7.90",
           "wind": "-2.0",
@@ -3563,7 +3563,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Finnish Indoor Championships, Kameleonten Sports Hall, Espoo (i)",
-          "venue": "",
+          "venue": "FIN",
           "category": "D",
           "mark": "7.86",
           "wind": null,
@@ -3582,12 +3582,12 @@
       "dob": "10 AUG 1999",
       "ranking_score": 1165,
       "profile_url": "https://worldathletics.org/athletes/poland/piotr-tarkowski-14796711",
-      "data_id": "147412685",
+      "data_id": "147814312",
       "counted_competitions": [
         {
           "date": "25 JUL 2026",
           "competition": "Polish Championships, Stadion BOSiR, Białystok",
-          "venue": "",
+          "venue": "POL",
           "category": "B",
           "mark": "7.97",
           "wind": "+3.0",
@@ -3600,7 +3600,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "Canarias Athletics Invitational, Centro de Atletismo de Tenerife, Santa Cruz de Tenerife",
-          "venue": "",
+          "venue": "POL",
           "category": "B",
           "mark": "7.92",
           "wind": "+14.0",
@@ -3613,7 +3613,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "Dromia Sprint and Relays Meeting, Konstantinos Baglatzis Municipal Stadium, Vari",
-          "venue": "",
+          "venue": "POL",
           "category": "B",
           "mark": "7.90",
           "wind": "+12.0",
@@ -3626,7 +3626,7 @@
         {
           "date": "07 JUL 2026",
           "competition": "Míting Internacional Ciutat de Barcelona, Estadi Joan Serrahima, Barcelona",
-          "venue": "",
+          "venue": "POL",
           "category": "D",
           "mark": "7.89",
           "wind": "+1.0",
@@ -3639,7 +3639,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Meeting of Braga, Estádio 1o de Maio, Braga",
-          "venue": "",
+          "venue": "POL",
           "category": "C",
           "mark": "7.82",
           "wind": "-7.0",
@@ -3658,12 +3658,12 @@
       "dob": "08 MAR 2002",
       "ranking_score": 1161,
       "profile_url": "https://worldathletics.org/athletes/united-states/malcolm-clemons-14787637",
-      "data_id": "147412686",
+      "data_id": "147814313",
       "counted_competitions": [
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.07",
           "wind": "+7.0",
@@ -3676,7 +3676,7 @@
         {
           "date": "04 APR 2026",
           "competition": "Miramar Invitational, Ansin Sports Complex, Miramar, FL",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.98",
           "wind": "0.0",
@@ -3689,7 +3689,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "USA Indoor Championships, Ocean Breeze Athl. Complex, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.97",
           "wind": null,
@@ -3702,7 +3702,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "ATX Classic, Southwestern University Track Stadium, Georgetown, TX",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.97",
           "wind": "+26.0",
@@ -3715,7 +3715,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.84",
           "wind": null,
@@ -3734,12 +3734,12 @@
       "dob": "08 MAR 2002",
       "ranking_score": 1161,
       "profile_url": "https://worldathletics.org/athletes/germany/kevin-brucha-14777417",
-      "data_id": "147412687",
+      "data_id": "147814314",
       "counted_competitions": [
         {
           "date": "25 JUL 2026",
           "competition": "German Championships, Lohrheidestadion, Wattenscheid, Bochum",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "8.04",
           "wind": "-6.0",
@@ -3752,7 +3752,7 @@
         {
           "date": "29 MAY 2026",
           "competition": "Cyprus International Athletics Meeting, Tsirio Stadium, Limassol",
-          "venue": "",
+          "venue": "GER",
           "category": "C",
           "mark": "7.95",
           "wind": "+5.0",
@@ -3765,7 +3765,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Tag der Überflieger, Kennedyplatz, Essen",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.92",
           "wind": "+3.0",
@@ -3778,7 +3778,7 @@
         {
           "date": "22 MAY 2026",
           "competition": "Kifisia Jump, Kifisia",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "7.91",
           "wind": "+8.0",
@@ -3791,7 +3791,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "14th Martin Kutman Memorial, Ülikooli Spordihoone, Tartu (i)",
-          "venue": "",
+          "venue": "GER",
           "category": "F",
           "mark": "7.93",
           "wind": null,
@@ -3810,12 +3810,12 @@
       "dob": "03 SEP 1999",
       "ranking_score": 1160,
       "profile_url": "https://worldathletics.org/athletes/united-states/cameron-crump-14874269",
-      "data_id": "147412688",
+      "data_id": "147814315",
       "counted_competitions": [
         {
           "date": "04 APR 2026",
           "competition": "Miramar Invitational, Ansin Sports Complex, Miramar, FL",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.07",
           "wind": "0.0",
@@ -3828,7 +3828,7 @@
         {
           "date": "21 JAN 2026",
           "competition": "Tampere Indoor Meeting, TESC, Tampere (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.85",
           "wind": null,
@@ -3841,7 +3841,7 @@
         {
           "date": "30 MAY 2026",
           "competition": "Music City Track Carnival, Ray Conn Sports Complex, Cleveland, TN",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.94",
           "wind": "-11.0",
@@ -3854,7 +3854,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "USA Indoor Championships, Ocean Breeze Athl. Complex, New York, NY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.90",
           "wind": null,
@@ -3867,7 +3867,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Clemson Tiger Paw Invitational, Clemson Indoor Track & Field Complex, Clemson, SC (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.93",
           "wind": null,
@@ -3886,12 +3886,12 @@
       "dob": "14 JUL 1993",
       "ranking_score": 1160,
       "profile_url": "https://worldathletics.org/athletes/united-states/damarcus-simpson-14475042",
-      "data_id": "147412689",
+      "data_id": "147814316",
       "counted_competitions": [
         {
           "date": "11 JUL 2026",
           "competition": "Meeting of Braga, Estádio 1o de Maio, Braga",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "8.03",
           "wind": "-6.0",
@@ -3904,7 +3904,7 @@
         {
           "date": "04 APR 2026",
           "competition": "Miramar Invitational, Ansin Sports Complex, Miramar, FL",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.98",
           "wind": "+8.0",
@@ -3917,7 +3917,7 @@
         {
           "date": "04 JUL 2026",
           "competition": "Meeting Maia Cidade do Desporto, Estádio José Vieira de Carvalho, Maia",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.97",
           "wind": "+10.0",
@@ -3930,7 +3930,7 @@
         {
           "date": "16 JUL 2026",
           "competition": "37° Meeting Arcobaleno EAP AtleticaEuropa, Centro Sportivo G. Olmo-P. Ferro, Celle Ligure",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.87",
           "wind": "+5.0",
@@ -3943,7 +3943,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Meeting International Troyes Aube, Stade d'Athletisme Pierre Voillequin, Troyes",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.74",
           "wind": "+9.0",
@@ -3962,12 +3962,12 @@
       "dob": "07 OCT 2004",
       "ranking_score": 1158,
       "profile_url": "https://worldathletics.org/athletes/belgium/yanni-sampson-14949431",
-      "data_id": "147412690",
+      "data_id": "147814317",
       "counted_competitions": [
         {
           "date": "04 SEP 2026",
           "competition": "Allianz Memorial van Damme, Boudewijnstadion, Bruxelles",
-          "venue": "",
+          "venue": "BEL",
           "category": "GW",
           "mark": "7.82",
           "wind": "+17.0",
@@ -3980,7 +3980,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "Belgian Championships, Atletiekarena Gaston Roelants, Kessel-Lo",
-          "venue": "",
+          "venue": "BEL",
           "category": "B",
           "mark": "7.76",
           "wind": "+14.0",
@@ -3993,7 +3993,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "BEL",
           "category": "B",
           "mark": "7.93",
           "wind": "-3.0",
@@ -4006,7 +4006,7 @@
         {
           "date": "04 JUL 2026",
           "competition": "Meeting International Bouvet-Bionda, Stade de Vongy, Thonon-les-Bains",
-          "venue": "",
+          "venue": "BEL",
           "category": "F",
           "mark": "8.02",
           "wind": "+10.0",
@@ -4019,7 +4019,7 @@
         {
           "date": "29 MAY 2026",
           "competition": "Cyprus International Athletics Meeting, Tsirio Stadium, Limassol",
-          "venue": "",
+          "venue": "BEL",
           "category": "C",
           "mark": "7.91",
           "wind": "+2.0",
@@ -4038,12 +4038,12 @@
       "dob": "18 FEB 1997",
       "ranking_score": 1156,
       "profile_url": "https://worldathletics.org/athletes/australia/jalen-rucker-14812769",
-      "data_id": "147412691",
+      "data_id": "147814318",
       "counted_competitions": [
         {
           "date": "18 MAY 2026",
           "competition": "Oceania Athletics Championships, Arafura Stadium, Darwin",
-          "venue": "",
+          "venue": "AUS",
           "category": "GL",
           "mark": "7.83",
           "wind": "+7.0",
@@ -4056,7 +4056,7 @@
         {
           "date": "12 APR 2026",
           "competition": "Australian Championships, Olympic Park, Sydney",
-          "venue": "",
+          "venue": "AUS",
           "category": "B",
           "mark": "7.86",
           "wind": "+17.0",
@@ -4069,7 +4069,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "Perth Track Classic, WA Athletics Stadium, Perth",
-          "venue": "",
+          "venue": "AUS",
           "category": "C",
           "mark": "7.92",
           "wind": "+19.0",
@@ -4082,7 +4082,7 @@
         {
           "date": "25 JAN 2026",
           "competition": "Capital Athletics Open & U20 Championships, AIS Athletics Track, Canberra",
-          "venue": "",
+          "venue": "AUS",
           "category": "F",
           "mark": "7.94",
           "wind": "-1.0",
@@ -4095,7 +4095,7 @@
         {
           "date": "28 NOV 2026",
           "competition": "Benita Willis Shield, QSAC Warm Up Track, Brisbane",
-          "venue": "",
+          "venue": "AUS",
           "category": "F",
           "mark": "7.92",
           "wind": "+20.0",
@@ -4111,15 +4111,15 @@
       "rank": 55,
       "name": "Tyler NICHOLS",
       "country": "USA",
-      "dob": "",
+      "dob": null,
       "ranking_score": 1156,
       "profile_url": "https://worldathletics.org/athletes/united-states/tyler-nichols-15125722",
-      "data_id": "147412692",
+      "data_id": "147814319",
       "counted_competitions": [
         {
           "date": "15 MAY 2026",
           "competition": "Sun Belt Outdoor Track and Field Championships, Jaguar Track, Mobile, AL",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.19",
           "wind": "+15.0",
@@ -4132,7 +4132,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Georgia Tech Invitational, Geroge C. Griffin Track, Atlanta, GA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.10",
           "wind": "+1.0",
@@ -4145,7 +4145,7 @@
         {
           "date": "04 APR 2026",
           "competition": "Southern Miss Invitational, USM Bell Stadium, Hattiesburg, MS",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.06",
           "wind": "+22.0",
@@ -4158,7 +4158,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "NCAA Division I East First Rounds, Un. of Kentucky Outdoor Track Facility, Lexington, KY",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.04",
           "wind": "+2.0",
@@ -4171,7 +4171,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Indoor Music City Challenge, Vanderbilt Multipurpose Facility, Nashville, TN (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.90",
           "wind": null,
@@ -4190,12 +4190,12 @@
       "dob": "21 NOV 1996",
       "ranking_score": 1156,
       "profile_url": "https://worldathletics.org/athletes/ukraine/vladyslav-mazur-14570936",
-      "data_id": "147412693",
+      "data_id": "147814320",
       "counted_competitions": [
         {
           "date": "08 SEP 2026",
           "competition": "Maloyan Brothers Memorial, City stadium, Kapan",
-          "venue": "",
+          "venue": "UKR",
           "category": "F",
           "mark": "8.11",
           "wind": "+13.0",
@@ -4208,7 +4208,7 @@
         {
           "date": "16 JUN 2026",
           "competition": "JÕHVI 2026 Heino Lipp memorial, Heino Lipp Stadium, Jöhvi",
-          "venue": "",
+          "venue": "UKR",
           "category": "C",
           "mark": "7.91",
           "wind": "+16.0",
@@ -4221,7 +4221,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "Meeting Metz Moselle Athlélor Crédit Mutuel, L'Anneau-Halle d'athlétisme de Metz, Metz (i)",
-          "venue": "",
+          "venue": "UKR",
           "category": "B",
           "mark": "7.88",
           "wind": null,
@@ -4234,7 +4234,7 @@
         {
           "date": "06 JUN 2026",
           "competition": "Papaflessia 2026, Ethnikou Stadiou, Kalamata",
-          "venue": "",
+          "venue": "UKR",
           "category": "D",
           "mark": "7.96",
           "wind": "+1.0",
@@ -4247,7 +4247,7 @@
         {
           "date": "12 JUL 2026",
           "competition": "Open de France et Décathlon Féminin, Stade Jean Leroi, Blois",
-          "venue": "",
+          "venue": "UKR",
           "category": "F",
           "mark": "7.97",
           "wind": "+12.0",
@@ -4266,12 +4266,12 @@
       "dob": "21 JAN 1998",
       "ranking_score": 1153,
       "profile_url": "https://worldathletics.org/athletes/japan/hibiki-tsuha-14714426",
-      "data_id": "147412694",
+      "data_id": "147814321",
       "counted_competitions": [
         {
           "date": "30 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "JPN",
           "category": "GL",
           "mark": "7.94",
           "wind": "+2.0",
@@ -4284,7 +4284,7 @@
         {
           "date": "10 MAY 2026",
           "competition": "13th Kinami Michitaka Memorial Athletics Meet, Yanmar Stadium Nagai, Osaka",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "7.94",
           "wind": "+1.0",
@@ -4297,7 +4297,7 @@
         {
           "date": "12 JUN 2026",
           "competition": "Japanese Championships, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "JPN",
           "category": "B",
           "mark": "7.84",
           "wind": "0.0",
@@ -4310,7 +4310,7 @@
         {
           "date": "17 MAY 2026",
           "competition": "SEIKO Golden Grand Prix, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "7.73",
           "wind": "+5.0",
@@ -4323,7 +4323,7 @@
         {
           "date": "29 MAY 2025",
           "competition": "26th Asian Athletics Championships, Gumi Civic Stadium, Gumi",
-          "venue": "",
+          "venue": "JPN",
           "category": "GL",
           "mark": "7.82",
           "wind": "-1.0",
@@ -4342,12 +4342,12 @@
       "dob": "23 JUL 1998",
       "ranking_score": 1153,
       "profile_url": "https://worldathletics.org/athletes/romania/gabriel-bitan-14516155",
-      "data_id": "147412695",
+      "data_id": "147814322",
       "counted_competitions": [
         {
           "date": "26 JUL 2026",
           "competition": "Romanian Championships, Stadionul de atletism \"Nicolae Mărășescu\", Craiova",
-          "venue": "",
+          "venue": "ROU",
           "category": "B",
           "mark": "7.88",
           "wind": "+5.0",
@@ -4360,7 +4360,7 @@
         {
           "date": "25 JUN 2026",
           "competition": "Grand Slam Jerusalem, Givat Ram Stadium, Jerusalem",
-          "venue": "",
+          "venue": "ROU",
           "category": "B",
           "mark": "7.91",
           "wind": "+20.0",
@@ -4373,7 +4373,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "Romanian Senior Indoor Championships, Sala de Atletism Ioan Soter, Bucureşti (i)",
-          "venue": "",
+          "venue": "ROU",
           "category": "D",
           "mark": "7.96",
           "wind": null,
@@ -4386,7 +4386,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "48th Grand Prix Nove Mesto nad Metuji, General Klapálek ́s stadium, Nové Město nad Metují",
-          "venue": "",
+          "venue": "ROU",
           "category": "C",
           "mark": "7.83",
           "wind": "+6.0",
@@ -4399,7 +4399,7 @@
         {
           "date": "10 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "ROU",
           "category": "GL",
           "mark": "7.87",
           "wind": "-3.0",
@@ -4418,12 +4418,12 @@
       "dob": "17 MAR 2002",
       "ranking_score": 1152,
       "profile_url": "https://worldathletics.org/athletes/india/david-patturaj-solomon-14918515",
-      "data_id": "147412696",
+      "data_id": "147814323",
       "counted_competitions": [
         {
           "date": "28 JUN 2026",
           "competition": "65th Indian Championships, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "8.06",
           "wind": "-3.0",
@@ -4436,7 +4436,7 @@
         {
           "date": "14 JUN 2026",
           "competition": "Indian Athletics Series-10, LNCPE, Trivandrum",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "8.22",
           "wind": "+14.0",
@@ -4449,7 +4449,7 @@
         {
           "date": "22 AUG 2026",
           "competition": "World Athletics Silver Level Continental Tour, Kalinga Stadium, Bhubaneshwar",
-          "venue": "",
+          "venue": "IND",
           "category": "B",
           "mark": "7.78",
           "wind": "-11.0",
@@ -4462,7 +4462,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "IND",
           "category": "A",
           "mark": "7.70",
           "wind": "+1.0",
@@ -4475,7 +4475,7 @@
         {
           "date": "10 MAY 2026",
           "competition": "Indian Open Athletics Series - 6, Jawaharlal Nehru Stadium, Chennai",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "7.77",
           "wind": "+5.0",
@@ -4491,15 +4491,15 @@
       "rank": 60,
       "name": "DeAundre WARD",
       "country": "USA",
-      "dob": "",
+      "dob": null,
       "ranking_score": 1151,
       "profile_url": "https://worldathletics.org/athletes/united-states/deaundre-ward-15016970",
-      "data_id": "147412697",
+      "data_id": "147814324",
       "counted_competitions": [
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "8.20",
           "wind": null,
@@ -4512,7 +4512,7 @@
         {
           "date": "15 MAY 2026",
           "competition": "Sun Belt Outdoor Track and Field Championships, Jaguar Track, Mobile, AL",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.14",
           "wind": "+10.0",
@@ -4525,7 +4525,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Georgia Tech Invitational, Geroge C. Griffin Track, Atlanta, GA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.94",
           "wind": "+2.0",
@@ -4538,7 +4538,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "ATX Classic, Southwestern University Track Stadium, Georgetown, TX",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.89",
           "wind": "+24.0",
@@ -4551,7 +4551,7 @@
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.76",
           "wind": "+13.0",
@@ -4570,12 +4570,12 @@
       "dob": "31 JAN 1995",
       "ranking_score": 1150,
       "profile_url": "https://worldathletics.org/athletes/united-states/william-williams-14613733",
-      "data_id": "147412698",
+      "data_id": "147814325",
       "counted_competitions": [
         {
           "date": "16 AUG 2025",
           "competition": "NACAC Championships, Grand Bahama Sports Complex, Freeport",
-          "venue": "",
+          "venue": "USA",
           "category": "GL",
           "mark": "7.96",
           "wind": "+3.0",
@@ -4588,7 +4588,7 @@
         {
           "date": "27 JUN 2026",
           "competition": "Pan American Athletics Championships, Alfonso Galvis Duque Stadium, Medellín",
-          "venue": "",
+          "venue": "USA",
           "category": "A",
           "mark": "7.90",
           "wind": "+2.0",
@@ -4601,7 +4601,7 @@
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.86",
           "wind": "+13.0",
@@ -4614,7 +4614,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "The Jerome Classic, Swangard Stadium, Burnaby",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.59",
           "wind": "0.0",
@@ -4627,7 +4627,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Tom Jones Memorial, Percy Beard Track, Gainesville, FL",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.74",
           "wind": "-11.0",
@@ -4646,12 +4646,12 @@
       "dob": "25 SEP 2002",
       "ranking_score": 1149,
       "profile_url": "https://worldathletics.org/athletes/ethiopia/buli-melaku-15024092",
-      "data_id": "147412699",
+      "data_id": "147814326",
       "counted_competitions": [
         {
           "date": "28 MAR 2026",
           "competition": "Ethiopian Championships, Ethiopian Sport Academy, Addis Ababa",
-          "venue": "",
+          "venue": "ETH",
           "category": "B",
           "mark": "8.04",
           "wind": "+16.0",
@@ -4664,7 +4664,7 @@
         {
           "date": "13 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "ETH",
           "category": "GL",
           "mark": "7.86",
           "wind": "+18.0",
@@ -4677,7 +4677,7 @@
         {
           "date": "05 SEP 2026",
           "competition": "Oman Athletics Grand Prix, Sultan Qaboos Sports Complex, Muscat",
-          "venue": "",
+          "venue": "ETH",
           "category": "C",
           "mark": "7.95",
           "wind": "+6.0",
@@ -4690,7 +4690,7 @@
         {
           "date": "18 APR 2026",
           "competition": "Addis Ababa Grand Prix, Addis Ababa Stadium, Addis Ababa",
-          "venue": "",
+          "venue": "ETH",
           "category": "C",
           "mark": "7.75",
           "wind": "+17.0",
@@ -4703,7 +4703,7 @@
         {
           "date": "12 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "ETH",
           "category": "GL",
           "mark": "7.61",
           "wind": "+26.0",
@@ -4722,12 +4722,12 @@
       "dob": "28 MAR 2006",
       "ranking_score": 1149,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/zhuofan-xu-15096794",
-      "data_id": "147412700",
+      "data_id": "147814327",
       "counted_competitions": [
         {
           "date": "08 MAR 2026",
           "competition": "National Indoor Athletics Grand Prix 1, Shanxi Athletics Administrative Center, Xi'an (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "8.00",
           "wind": null,
@@ -4740,7 +4740,7 @@
         {
           "date": "15 AUG 2026",
           "competition": "Chinese Championships, Sports Center, Quzhou",
-          "venue": "",
+          "venue": "CHN",
           "category": "B",
           "mark": "7.86",
           "wind": "-3.0",
@@ -4753,7 +4753,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Asian U23 Athletics Championships, Sport Development Center Stadium, Ordos",
-          "venue": "",
+          "venue": "CHN",
           "category": "C",
           "mark": "7.87",
           "wind": "-5.0",
@@ -4766,7 +4766,7 @@
         {
           "date": "28 MAR 2026",
           "competition": "Chinese Indoor Championships, Shandong Sports Training Center, Jinan (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "7.91",
           "wind": null,
@@ -4779,7 +4779,7 @@
         {
           "date": "09 MAY 2026",
           "competition": "Chinese Athletics Street Tour 1, Nanjing",
-          "venue": "",
+          "venue": "CHN",
           "category": "F",
           "mark": "7.94",
           "wind": "-2.0",
@@ -4798,12 +4798,12 @@
       "dob": "17 JAN 2005",
       "ranking_score": 1148,
       "profile_url": "https://worldathletics.org/athletes/united-states/kennedy-stringfellow-15127683",
-      "data_id": "147412701",
+      "data_id": "147814328",
       "counted_competitions": [
         {
           "date": "16 JAN 2026",
           "competition": "Owen Hewett Invitational, Mosier Indoor Facility, Norman, OK (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.29",
           "wind": null,
@@ -4816,7 +4816,7 @@
         {
           "date": "10 APR 2026",
           "competition": "John Jacobs Invitational, John Jacobs Track Complex, Norman, OK",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.07",
           "wind": "+17.0",
@@ -4829,7 +4829,7 @@
         {
           "date": "30 JAN 2026",
           "competition": "DeLoss Dodds Invitational, Cliff Rovelto Indoor Track, Manhattan, KS (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.87",
           "wind": null,
@@ -4842,7 +4842,7 @@
         {
           "date": "20 FEB 2026",
           "competition": "Crimson and Cream Qualifier, Mosier Indoor Facility, Norman, OK (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.91",
           "wind": null,
@@ -4855,7 +4855,7 @@
         {
           "date": "26 FEB 2026",
           "competition": "Southeastern Conference Indoor Track & Field Championship, R.A. \"Murray\" Fasken Indoor Track Stadium, College Station, TX (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.82",
           "wind": null,
@@ -4874,12 +4874,12 @@
       "dob": "25 FEB 2005",
       "ranking_score": 1148,
       "profile_url": "https://worldathletics.org/athletes/germany/simon-plitzko-14910218",
-      "data_id": "147412702",
+      "data_id": "147814329",
       "counted_competitions": [
         {
           "date": "25 JUL 2026",
           "competition": "German Championships, Lohrheidestadion, Wattenscheid, Bochum",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "8.00",
           "wind": "+24.0",
@@ -4892,7 +4892,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Tag der Überflieger, Kennedyplatz, Essen",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.92",
           "wind": "+1.0",
@@ -4905,7 +4905,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "15th Filathlitkos Kallitheas International Jumping Meeting, Grigoris Lambrakis Stadium, Kallithea, Athina",
-          "venue": "",
+          "venue": "GER",
           "category": "C",
           "mark": "7.88",
           "wind": "+15.0",
@@ -4918,7 +4918,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Moore-Guldensporenmeeting, Sportcentrum Wembley, Kortrijk",
-          "venue": "",
+          "venue": "GER",
           "category": "C",
           "mark": "7.84",
           "wind": "+16.0",
@@ -4931,7 +4931,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "54. Internationales LAZ Meeting/Rhede, Besagroup-Sportpark, Rhede",
-          "venue": "",
+          "venue": "GER",
           "category": "F",
           "mark": "7.90",
           "wind": "+3.0",
@@ -4950,12 +4950,12 @@
       "dob": "26 APR 2006",
       "ranking_score": 1148,
       "profile_url": "https://worldathletics.org/athletes/south-africa/temoso-masikane-14974012",
-      "data_id": "147412703",
+      "data_id": "147814330",
       "counted_competitions": [
         {
           "date": "13 FEB 2026",
           "competition": "Tyson Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "RSA",
           "category": "F",
           "mark": "8.11",
           "wind": null,
@@ -4968,7 +4968,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "RSA",
           "category": "C",
           "mark": "8.04",
           "wind": null,
@@ -4981,7 +4981,7 @@
         {
           "date": "15 MAY 2026",
           "competition": "Southeastern Conference Outdoor Track & Field Championships, Hutsell-Rosen Track, Auburn, AL",
-          "venue": "",
+          "venue": "RSA",
           "category": "F",
           "mark": "8.01",
           "wind": "+3.0",
@@ -4994,7 +4994,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "NCAA Division I East First Rounds, Un. of Kentucky Outdoor Track Facility, Lexington, KY",
-          "venue": "",
+          "venue": "RSA",
           "category": "F",
           "mark": "8.05",
           "wind": "+5.0",
@@ -5007,7 +5007,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "RSA",
           "category": "B",
           "mark": "7.73",
           "wind": "+8.0",
@@ -5026,12 +5026,12 @@
       "dob": "28 MAY 2005",
       "ranking_score": 1147,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/maisong-wang-15138383",
-      "data_id": "147412704",
+      "data_id": "147814331",
       "counted_competitions": [
         {
           "date": "15 AUG 2026",
           "competition": "Chinese Championships, Sports Center, Quzhou",
-          "venue": "",
+          "venue": "CHN",
           "category": "B",
           "mark": "7.96",
           "wind": "-10.0",
@@ -5044,7 +5044,7 @@
         {
           "date": "11 MAR 2026",
           "competition": "National Indoor Athletics Grand Prix 2, Xipu Training Base Indoor Athletics Stadium, Chengdu (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "8.07",
           "wind": null,
@@ -5057,7 +5057,7 @@
         {
           "date": "14 AUG 2026",
           "competition": "Chinese Championships, Sports Center, Quzhou",
-          "venue": "",
+          "venue": "CHN",
           "category": "B",
           "mark": "8.02",
           "wind": "+2.0",
@@ -5070,7 +5070,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Asian U23 Athletics Championships, Sport Development Center Stadium, Ordos",
-          "venue": "",
+          "venue": "CHN",
           "category": "C",
           "mark": "7.85",
           "wind": "0.0",
@@ -5083,7 +5083,7 @@
         {
           "date": "09 MAY 2026",
           "competition": "Chinese Athletics Street Tour 1, Nanjing",
-          "venue": "",
+          "venue": "CHN",
           "category": "F",
           "mark": "7.76",
           "wind": "-4.0",
@@ -5097,17 +5097,17 @@
     },
     {
       "rank": 68,
-      "name": "Carlos BELTR&#193;N",
+      "name": "Carlos BELTRÁN",
       "country": "ESP",
       "dob": "01 MAY 2002",
       "ranking_score": 1146,
       "profile_url": "https://worldathletics.org/athletes/spain/carlos-beltran-14858623",
-      "data_id": "147412705",
+      "data_id": "147814332",
       "counted_competitions": [
         {
           "date": "30 MAY 2026",
           "competition": "Ibero American Athletics Championships, Estadio Atlético de la VIDENA, Lima",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "7.91",
           "wind": "+14.0",
@@ -5120,7 +5120,7 @@
         {
           "date": "16 MAY 2026",
           "competition": "Spanish Clubs Championships Division Honor Liga Joma-Leg 2-Match C, Helmántico, Salamanca",
-          "venue": "",
+          "venue": "ESP",
           "category": "F",
           "mark": "8.03",
           "wind": "+10.0",
@@ -5133,7 +5133,7 @@
         {
           "date": "26 JUL 2026",
           "competition": "Spanish Championships, Estadio Ciudad de Málaga, Málaga",
-          "venue": "",
+          "venue": "ESP",
           "category": "B",
           "mark": "7.89",
           "wind": "+5.0",
@@ -5146,7 +5146,7 @@
         {
           "date": "01 JUL 2026",
           "competition": "GP Diputacion Castellon - Memorial Jose Antonio Cansino, Pistes d'atletisme Gaetà Huguet, Castellón",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "7.93",
           "wind": "+8.0",
@@ -5159,7 +5159,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Spanish Indoor Championships, Velódromo Luis Puig, Valencia (i)",
-          "venue": "",
+          "venue": "ESP",
           "category": "D",
           "mark": "7.83",
           "wind": null,
@@ -5178,12 +5178,12 @@
       "dob": "09 FEB 2000",
       "ranking_score": 1144,
       "profile_url": "https://worldathletics.org/athletes/germany/luka-herden-14717467",
-      "data_id": "147412706",
+      "data_id": "147814333",
       "counted_competitions": [
         {
           "date": "31 JAN 2026",
           "competition": "Gorzów Jump Festival, Arena Gorzów, Gorzów Wielkopolski (i)",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "8.18",
           "wind": null,
@@ -5196,7 +5196,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "German Championships, Lohrheidestadion, Wattenscheid, Bochum",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.86",
           "wind": "+13.0",
@@ -5209,7 +5209,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "German Indoor Championships, Helmut-Körnig-Halle, Dortmund (i)",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "7.78",
           "wind": null,
@@ -5222,7 +5222,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "54. Internationales LAZ Meeting/Rhede, Besagroup-Sportpark, Rhede",
-          "venue": "",
+          "venue": "GER",
           "category": "F",
           "mark": "7.84",
           "wind": "+10.0",
@@ -5235,7 +5235,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Tag der Überflieger, Kennedyplatz, Essen",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.72",
           "wind": "+1.0",
@@ -5254,12 +5254,12 @@
       "dob": "20 JAN 1997",
       "ranking_score": 1144,
       "profile_url": "https://worldathletics.org/athletes/jamaica/shawn-d-thompson-14691402",
-      "data_id": "147412707",
+      "data_id": "147814334",
       "counted_competitions": [
         {
           "date": "16 AUG 2025",
           "competition": "NACAC Championships, Grand Bahama Sports Complex, Freeport",
-          "venue": "",
+          "venue": "JAM",
           "category": "GL",
           "mark": "7.87",
           "wind": "+2.0",
@@ -5272,7 +5272,7 @@
         {
           "date": "21 MAR 2026",
           "competition": "Velocity Fest #18, National Stadium, Kingston",
-          "venue": "",
+          "venue": "JAM",
           "category": "D",
           "mark": "7.83",
           "wind": "-14.0",
@@ -5285,7 +5285,7 @@
         {
           "date": "14 MAR 2026",
           "competition": "GC Foster Classic, GC Foster College, Spanish Town",
-          "venue": "",
+          "venue": "JAM",
           "category": "F",
           "mark": "7.91",
           "wind": "-4.0",
@@ -5298,7 +5298,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Gibson McCook Relays, National Stadium, Kingston",
-          "venue": "",
+          "venue": "JAM",
           "category": "F",
           "mark": "7.89",
           "wind": "-3.0",
@@ -5311,7 +5311,7 @@
         {
           "date": "19 APR 2026",
           "competition": "Velocity Fest #19, National Stadium, Kingston",
-          "venue": "",
+          "venue": "JAM",
           "category": "D",
           "mark": "7.78",
           "wind": "-9.0",
@@ -5330,12 +5330,12 @@
       "dob": "09 NOV 1996",
       "ranking_score": 1144,
       "profile_url": "https://worldathletics.org/athletes/algeria/tarek-hocine-14694306",
-      "data_id": "147412708",
+      "data_id": "147814335",
       "counted_competitions": [
         {
           "date": "13 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "ALG",
           "category": "GL",
           "mark": "7.98",
           "wind": "+31.0",
@@ -5348,7 +5348,7 @@
         {
           "date": "30 AUG 2026",
           "competition": "XX Mediterranean Games, Stadio Giuseppe Valente, Taranto",
-          "venue": "",
+          "venue": "ALG",
           "category": "C",
           "mark": "8.03",
           "wind": "+19.0",
@@ -5361,7 +5361,7 @@
         {
           "date": "28 JUL 2026",
           "competition": "Algeria Championships, Complexe Olympique Mohamed Boudiaf, Algiers",
-          "venue": "",
+          "venue": "ALG",
           "category": "B",
           "mark": "7.60",
           "wind": "+1.0",
@@ -5374,7 +5374,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "Meeting Internazionale Città di Pergine, Stadio Comunale, Pergine Valsugana",
-          "venue": "",
+          "venue": "ALG",
           "category": "F",
           "mark": "7.84",
           "wind": "+10.0",
@@ -5387,7 +5387,7 @@
         {
           "date": "12 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "ALG",
           "category": "GL",
           "mark": "7.75",
           "wind": "+13.0",
@@ -5406,12 +5406,12 @@
       "dob": "13 MAY 2001",
       "ranking_score": 1143,
       "profile_url": "https://worldathletics.org/athletes/russia/yuriy-ozhgibesov-14910619",
-      "data_id": "147412709",
+      "data_id": "147814336",
       "counted_competitions": [
         {
           "date": "04 JUL 2026",
           "competition": "Cup of the Strongest Athletes of Russia and Belarus, Meteor, Zhukovskiy",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "8.18",
           "wind": "+17.0",
@@ -5424,7 +5424,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Russian Championships, Kalininets Stadium, Yekaterinburg",
-          "venue": "",
+          "venue": "RUS",
           "category": "B",
           "mark": "7.86",
           "wind": "-2.0",
@@ -5437,7 +5437,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "Russian Indoor Championships, Spartak Stadium, Yuzhno-Sakhalinsk (i)",
-          "venue": "",
+          "venue": "RUS",
           "category": "D",
           "mark": "7.87",
           "wind": null,
@@ -5450,7 +5450,7 @@
         {
           "date": "21 AUG 2026",
           "competition": "Russian Spartakiad, Yelena Yelesina Stadium, Chelyabinsk",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "7.86",
           "wind": "+2.0",
@@ -5463,7 +5463,7 @@
         {
           "date": "07 FEB 2026",
           "competition": "Russian Winter, LFK CSKA, Moskva (i)",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "7.85",
           "wind": null,
@@ -5482,12 +5482,12 @@
       "dob": "03 JAN 2003",
       "ranking_score": 1141,
       "profile_url": "https://worldathletics.org/athletes/sweden/niklas-wall-14835485",
-      "data_id": "147412710",
+      "data_id": "147814337",
       "counted_competitions": [
         {
           "date": "08 JUL 2026",
           "competition": "Folksam Grand Prix Karlstad, Sola Arena, Karlstad",
-          "venue": "",
+          "venue": "SWE",
           "category": "C",
           "mark": "8.11",
           "wind": "+39.0",
@@ -5500,7 +5500,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "Swedish Championships, Uppsala Friidrottsarena, Uppsala",
-          "venue": "",
+          "venue": "SWE",
           "category": "B",
           "mark": "7.79",
           "wind": "+19.0",
@@ -5513,7 +5513,7 @@
         {
           "date": "24 JUN 2026",
           "competition": "Boysen Memorial, Bislett Stadion, Oslo",
-          "venue": "",
+          "venue": "SWE",
           "category": "C",
           "mark": "7.85",
           "wind": "+15.0",
@@ -5526,7 +5526,7 @@
         {
           "date": "17 JUN 2026",
           "competition": "COSMA Cup World Athletics Continental Tour, Palangos Stadionas, Palanga",
-          "venue": "",
+          "venue": "SWE",
           "category": "C",
           "mark": "7.74",
           "wind": "+2.0",
@@ -5539,7 +5539,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Swedish Indoor Championships, Sätrahallen, Stockholm (i)",
-          "venue": "",
+          "venue": "SWE",
           "category": "D",
           "mark": "7.75",
           "wind": null,
@@ -5558,12 +5558,12 @@
       "dob": "22 JUL 2002",
       "ranking_score": 1140,
       "profile_url": "https://worldathletics.org/athletes/brazil/breno-barbosa-14862465",
-      "data_id": "147412711",
+      "data_id": "147814338",
       "counted_competitions": [
         {
           "date": "31 JAN 2026",
           "competition": "Brazilian Short Track Championships, CNDA, Bragança Paulista",
-          "venue": "",
+          "venue": "BRA",
           "category": "D",
           "mark": "8.11",
           "wind": "+43.0",
@@ -5576,7 +5576,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Brazilian Championships - XLV Troféu Brasil Interclubes Loterias Caixa de Atletismo, Estádio Olímpico do Ibirapuera - Ícaro de Castro Melo, São Paulo",
-          "venue": "",
+          "venue": "BRA",
           "category": "B",
           "mark": "7.71",
           "wind": "+8.0",
@@ -5589,7 +5589,7 @@
         {
           "date": "17 MAY 2026",
           "competition": "Coqui International Cup, Paseo de los Artistas, Caguas",
-          "venue": "",
+          "venue": "BRA",
           "category": "B",
           "mark": "7.73",
           "wind": "-3.0",
@@ -5602,7 +5602,7 @@
         {
           "date": "12 APR 2026",
           "competition": "Troféu São Paulo, CNDA, Bragança Paulista",
-          "venue": "",
+          "venue": "BRA",
           "category": "F",
           "mark": "7.93",
           "wind": "+3.0",
@@ -5615,7 +5615,7 @@
         {
           "date": "25 APR 2026",
           "competition": "Troféu Adhemar Ferreira da Silva Loterias Caixa de Atletismo, CNDA, Bragança Paulista",
-          "venue": "",
+          "venue": "BRA",
           "category": "F",
           "mark": "7.87",
           "wind": "+20.0",
@@ -5634,12 +5634,12 @@
       "dob": "16 JAN 2001",
       "ranking_score": 1139,
       "profile_url": "https://worldathletics.org/athletes/japan/riku-ito-14855118",
-      "data_id": "147412712",
+      "data_id": "147814339",
       "counted_competitions": [
         {
           "date": "17 MAY 2026",
           "competition": "SEIKO Golden Grand Prix, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "7.96",
           "wind": "+4.0",
@@ -5652,7 +5652,7 @@
         {
           "date": "28 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "7.97",
           "wind": "+1.0",
@@ -5665,7 +5665,7 @@
         {
           "date": "10 MAY 2026",
           "competition": "13th Kinami Michitaka Memorial Athletics Meet, Yanmar Stadium Nagai, Osaka",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "7.94",
           "wind": "+10.0",
@@ -5678,7 +5678,7 @@
         {
           "date": "15 SEP 2025",
           "competition": "World Athletics Championships Tokyo 2025, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "OW",
           "mark": "7.68",
           "wind": "+7.0",
@@ -5691,7 +5691,7 @@
         {
           "date": "27 SEP 2026",
           "competition": "20th Asian Games, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "7.64",
           "wind": "-6.0",
@@ -5710,12 +5710,12 @@
       "dob": "17 APR 2004",
       "ranking_score": 1139,
       "profile_url": "https://worldathletics.org/athletes/nigeria/charles-godfred-15090505",
-      "data_id": "147412713",
+      "data_id": "147814340",
       "counted_competitions": [
         {
           "date": "17 APR 2026",
           "competition": "Tom Jones Memorial, Percy Beard Track, Gainesville, FL",
-          "venue": "",
+          "venue": "NGR",
           "category": "F",
           "mark": "8.08",
           "wind": "+4.0",
@@ -5728,7 +5728,7 @@
         {
           "date": "16 MAY 2026",
           "competition": "Big Ten Outdoor Track & Field Championships, Ed Weir Outdoor Track, Lincoln, NE",
-          "venue": "",
+          "venue": "NGR",
           "category": "F",
           "mark": "7.99",
           "wind": "+5.0",
@@ -5741,7 +5741,7 @@
         {
           "date": "07 FEB 2026",
           "competition": "Minnesota Frozen, Minnesota Fieldhouse, Minneapolis, MN (i)",
-          "venue": "",
+          "venue": "NGR",
           "category": "F",
           "mark": "7.93",
           "wind": null,
@@ -5754,7 +5754,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "NGR",
           "category": "B",
           "mark": "7.83",
           "wind": "+9.0",
@@ -5767,7 +5767,7 @@
         {
           "date": "03 APR 2026",
           "competition": "Battle on the Bayou, LSU Bernie Moore Stadium, Baton Rouge, LA",
-          "venue": "",
+          "venue": "NGR",
           "category": "F",
           "mark": "7.92",
           "wind": "0.0",
@@ -5786,12 +5786,12 @@
       "dob": "28 FEB 2003",
       "ranking_score": 1138,
       "profile_url": "https://worldathletics.org/athletes/greece/nikolaos-stamatonikolos-14911586",
-      "data_id": "147412714",
+      "data_id": "147814341",
       "counted_competitions": [
         {
           "date": "26 JUL 2026",
           "competition": "Greek Championships, Panthessaliko Stadium, Volos",
-          "venue": "",
+          "venue": "GRE",
           "category": "B",
           "mark": "7.84",
           "wind": "+11.0",
@@ -5804,7 +5804,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "Greek Indoor Championships, Olympic Sports Complex of Paiania, Athina (i)",
-          "venue": "",
+          "venue": "GRE",
           "category": "D",
           "mark": "7.93",
           "wind": null,
@@ -5817,7 +5817,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "15th Filathlitkos Kallitheas International Jumping Meeting, Grigoris Lambrakis Stadium, Kallithea, Athina",
-          "venue": "",
+          "venue": "GRE",
           "category": "C",
           "mark": "7.85",
           "wind": "+17.0",
@@ -5830,7 +5830,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "One day Indoor Match, Olympic Sports Complex of Paiania, Athina (i)",
-          "venue": "",
+          "venue": "GRE",
           "category": "F",
           "mark": "7.90",
           "wind": null,
@@ -5843,7 +5843,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "Dromia Sprint and Relays Meeting, Konstantinos Baglatzis Municipal Stadium, Vari",
-          "venue": "",
+          "venue": "GRE",
           "category": "B",
           "mark": "7.81",
           "wind": "+24.0",
@@ -5862,12 +5862,12 @@
       "dob": "11 DEC 2002",
       "ranking_score": 1137,
       "profile_url": "https://worldathletics.org/athletes/pr-of-china/zhao-li-15117354",
-      "data_id": "147412715",
+      "data_id": "147814342",
       "counted_competitions": [
         {
           "date": "08 MAR 2026",
           "competition": "National Indoor Athletics Grand Prix 1, Shanxi Athletics Administrative Center, Xi'an (i)",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "7.97",
           "wind": null,
@@ -5880,7 +5880,7 @@
         {
           "date": "25 APR 2026",
           "competition": "National Athletics Grand Prix 1, Zhaoqing Sports Center, Zhaoqing",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "7.93",
           "wind": "+15.0",
@@ -5893,7 +5893,7 @@
         {
           "date": "18 MAY 2026",
           "competition": "1st Asian Jumps Championships, Changshou Sports Center, Chongqing",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "7.89",
           "wind": "+1.0",
@@ -5906,7 +5906,7 @@
         {
           "date": "09 MAY 2026",
           "competition": "Chinese Athletics Street Tour 1, Nanjing",
-          "venue": "",
+          "venue": "CHN",
           "category": "F",
           "mark": "7.96",
           "wind": "+4.0",
@@ -5919,7 +5919,7 @@
         {
           "date": "30 MAY 2026",
           "competition": "National Athletics Grand Prix 4, Sports Center, Bengbu",
-          "venue": "",
+          "venue": "CHN",
           "category": "D",
           "mark": "7.84",
           "wind": "+1.0",
@@ -5938,12 +5938,12 @@
       "dob": "06 DEC 1999",
       "ranking_score": 1136,
       "profile_url": "https://worldathletics.org/athletes/venezuela/eubrig-maza-14843418",
-      "data_id": "147412716",
+      "data_id": "147814343",
       "counted_competitions": [
         {
           "date": "16 MAY 2026",
           "competition": "Grand Prix Memorial Maximo Viloria, Estadio Brigido Iriarte, Caracas",
-          "venue": "",
+          "venue": "VEN",
           "category": "D",
           "mark": "8.03",
           "wind": "+20.0",
@@ -5956,7 +5956,7 @@
         {
           "date": "27 JUN 2026",
           "competition": "Pan American Athletics Championships, Alfonso Galvis Duque Stadium, Medellín",
-          "venue": "",
+          "venue": "VEN",
           "category": "A",
           "mark": "7.82",
           "wind": "+6.0",
@@ -5969,7 +5969,7 @@
         {
           "date": "04 AUG 2026",
           "competition": "CAC Games, Estadio Olimpico Juan Pablo Duarte, Santo Domingo",
-          "venue": "",
+          "venue": "VEN",
           "category": "B",
           "mark": "7.85",
           "wind": "+17.0",
@@ -5982,7 +5982,7 @@
         {
           "date": "01 MAR 2026",
           "competition": "South American Indoor Championships, Gobierno Autónomo Municipal de Cochabamba, Cochabamba (i)",
-          "venue": "",
+          "venue": "VEN",
           "category": "A",
           "mark": "7.66",
           "wind": null,
@@ -5995,7 +5995,7 @@
         {
           "date": "17 APR 2026",
           "competition": "Camp. Nacional de Especialidades /2da Parada de la Liga Nacional de Atletismo, Estadio Brigido Iriarte, Caracas",
-          "venue": "",
+          "venue": "VEN",
           "category": "F",
           "mark": "7.58",
           "wind": "-3.0",
@@ -6009,17 +6009,17 @@
     },
     {
       "rank": 80,
-      "name": "Krist&#243;f PAP",
+      "name": "Kristóf PAP",
       "country": "HUN",
       "dob": "16 SEP 1998",
       "ranking_score": 1135,
       "profile_url": "https://worldathletics.org/athletes/hungary/kristof-pap-14626252",
-      "data_id": "147412717",
+      "data_id": "147814344",
       "counted_competitions": [
         {
           "date": "04 JUN 2026",
           "competition": "21. memorial Matica Šušteršiča in Patrika Cvetana, Atletski stadion Poljane, Maribor",
-          "venue": "",
+          "venue": "HUN",
           "category": "D",
           "mark": "8.11",
           "wind": "+9.0",
@@ -6032,7 +6032,7 @@
         {
           "date": "14 JUL 2026",
           "competition": "Gyulai István Memorial - Hungarian Athletics Grand Prix, Nemzeti Atlétikai Központ, Budapest",
-          "venue": "",
+          "venue": "HUN",
           "category": "A",
           "mark": "7.76",
           "wind": "+3.0",
@@ -6045,7 +6045,7 @@
         {
           "date": "14 JUN 2026",
           "competition": "Folksam Grand Prix Sollentuna, Sollentunavallen, Sollentuna",
-          "venue": "",
+          "venue": "HUN",
           "category": "C",
           "mark": "7.79",
           "wind": "+3.0",
@@ -6058,7 +6058,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "Salix Sub Astra, City square, Vrbovec",
-          "venue": "",
+          "venue": "HUN",
           "category": "D",
           "mark": "7.78",
           "wind": "-10.0",
@@ -6071,7 +6071,7 @@
         {
           "date": "24 MAY 2026",
           "competition": "Budapest Open - Schulek Ágoston Emlékverseny és Budapest Bajnokság, Ikarus BSE Sporttelep, Budapest",
-          "venue": "",
+          "venue": "HUN",
           "category": "F",
           "mark": "7.88",
           "wind": "+22.0",
@@ -6085,17 +6085,17 @@
     },
     {
       "rank": 81,
-      "name": "Gabriele CHILA&#39;",
+      "name": "Gabriele CHILA'",
       "country": "ITA",
       "dob": "17 SEP 1997",
       "ranking_score": 1135,
       "profile_url": "https://worldathletics.org/athletes/italy/gabriele-chila-14573610",
-      "data_id": "147412718",
+      "data_id": "147814345",
       "counted_competitions": [
         {
           "date": "22 MAY 2026",
           "competition": "Fiamme Gialle invitational, Centro Sportivo della Guardia di Finanza, Castelporziano",
-          "venue": "",
+          "venue": "ITA",
           "category": "F",
           "mark": "8.24",
           "wind": "+21.0",
@@ -6108,7 +6108,7 @@
         {
           "date": "28 FEB 2026",
           "competition": "Italian Indoor Championships, Palaindoor Ancona, Ancona (i)",
-          "venue": "",
+          "venue": "ITA",
           "category": "D",
           "mark": "8.00",
           "wind": null,
@@ -6121,7 +6121,7 @@
         {
           "date": "08 FEB 2026",
           "competition": "9 e 10 Manifestazione Indoor Open, Palaindoor, Padova (i)",
-          "venue": "",
+          "venue": "ITA",
           "category": "F",
           "mark": "7.94",
           "wind": null,
@@ -6134,7 +6134,7 @@
         {
           "date": "25 JAN 2026",
           "competition": "Meeting Assoluti Indoor n.12, Palaindoor Ancona, Ancona (i)",
-          "venue": "",
+          "venue": "ITA",
           "category": "F",
           "mark": "7.79",
           "wind": null,
@@ -6147,7 +6147,7 @@
         {
           "date": "04 JUN 2026",
           "competition": "Golden Gala Pietro Mennea, Stadio Olimpico, Roma",
-          "venue": "",
+          "venue": "ITA",
           "category": "GW",
           "mark": "7.51",
           "wind": "-1.0",
@@ -6166,12 +6166,12 @@
       "dob": "11 NOV 2004",
       "ranking_score": 1135,
       "profile_url": "https://worldathletics.org/athletes/japan/takuma-sekine-14959780",
-      "data_id": "147412719",
+      "data_id": "147814346",
       "counted_competitions": [
         {
           "date": "17 MAY 2026",
           "competition": "SEIKO Golden Grand Prix, National Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "A",
           "mark": "7.81",
           "wind": "+1.0",
@@ -6184,7 +6184,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Asian U23 Athletics Championships, Sport Development Center Stadium, Ordos",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "7.85",
           "wind": "-4.0",
@@ -6197,7 +6197,7 @@
         {
           "date": "24 APR 2026",
           "competition": "All Japan University Track & Field Challenge, Lemon Gas Stadium, Hiratsuka",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "7.92",
           "wind": "+20.0",
@@ -6210,7 +6210,7 @@
         {
           "date": "10 MAY 2026",
           "competition": "13th Kinami Michitaka Memorial Athletics Meet, Yanmar Stadium Nagai, Osaka",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "7.79",
           "wind": "+3.0",
@@ -6223,7 +6223,7 @@
         {
           "date": "29 MAR 2026",
           "competition": "The 10th Nihon University Competition, Nihon University Stadium, Tokyo",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "7.87",
           "wind": "+18.0",
@@ -6242,12 +6242,12 @@
       "dob": "06 DEC 2005",
       "ranking_score": 1134,
       "profile_url": "https://worldathletics.org/athletes/russia/rodion-sevastyanov-14994507",
-      "data_id": "147412720",
+      "data_id": "147814347",
       "counted_competitions": [
         {
           "date": "24 JUL 2026",
           "competition": "Russian Championships, Kalininets Stadium, Yekaterinburg",
-          "venue": "",
+          "venue": "RUS",
           "category": "B",
           "mark": "7.98",
           "wind": "-7.0",
@@ -6260,7 +6260,7 @@
         {
           "date": "18 JUN 2026",
           "competition": "Russian Cup, Olympic Stadium, Cheboksary",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "7.94",
           "wind": "+8.0",
@@ -6273,7 +6273,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Russian U23 Championships, SGAFKST Arena, Smolensk",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "7.98",
           "wind": "+21.0",
@@ -6286,7 +6286,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "Russian U23 Indoor Championships, VGAFK Arena, Volgograd (i)",
-          "venue": "",
+          "venue": "RUS",
           "category": "F",
           "mark": "7.79",
           "wind": null,
@@ -6299,7 +6299,7 @@
         {
           "date": "23 JUL 2026",
           "competition": "Russian Championships, Kalininets Stadium, Yekaterinburg",
-          "venue": "",
+          "venue": "RUS",
           "category": "B",
           "mark": "7.80",
           "wind": "-2.0",
@@ -6318,12 +6318,12 @@
       "dob": "06 MAY 1997",
       "ranking_score": 1134,
       "profile_url": "https://worldathletics.org/athletes/namibia/chenoult-lionel-coetzee-14842092",
-      "data_id": "147412721",
+      "data_id": "147814348",
       "counted_competitions": [
         {
           "date": "13 MAY 2026",
           "competition": "African Athletics Championships, University of Ghana Sports Stadium, Accra",
-          "venue": "",
+          "venue": "NAM",
           "category": "GL",
           "mark": "7.95",
           "wind": "+37.0",
@@ -6336,7 +6336,7 @@
         {
           "date": "26 APR 2026",
           "competition": "Botswana Golden Grand Prix, National Stadium, Gaborone",
-          "venue": "",
+          "venue": "NAM",
           "category": "B",
           "mark": "7.84",
           "wind": "+8.0",
@@ -6349,7 +6349,7 @@
         {
           "date": "18 APR 2026",
           "competition": "Addis Ababa Grand Prix, Addis Ababa Stadium, Addis Ababa",
-          "venue": "",
+          "venue": "NAM",
           "category": "C",
           "mark": "7.89",
           "wind": "+7.0",
@@ -6362,7 +6362,7 @@
         {
           "date": "05 JUL 2026",
           "competition": "SPAR Competitie 1e Divisie Poule 2 R3, Atletiekbaan Brakkenstein, Nijmegen",
-          "venue": "",
+          "venue": "NAM",
           "category": "F",
           "mark": "7.73",
           "wind": "+10.0",
@@ -6375,7 +6375,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "22. Int. Golden Roof Challenge, Maria-Theresien-Straße, Innsbruck",
-          "venue": "",
+          "venue": "NAM",
           "category": "D",
           "mark": "7.67",
           "wind": "0.0",
@@ -6394,12 +6394,12 @@
       "dob": "01 APR 2004",
       "ranking_score": 1134,
       "profile_url": "https://worldathletics.org/athletes/cuba/aniel-molina-15021400",
-      "data_id": "147412722",
+      "data_id": "147814349",
       "counted_competitions": [
         {
           "date": "01 JUL 2026",
           "competition": "GP Diputacion Castellon - Memorial Jose Antonio Cansino, Pistes d'atletisme Gaetà Huguet, Castellón",
-          "venue": "",
+          "venue": "CUB",
           "category": "D",
           "mark": "8.19",
           "wind": "+31.0",
@@ -6412,7 +6412,7 @@
         {
           "date": "21 FEB 2026",
           "competition": "II Meeting Internacional Ourense, Pista de atletismo Cuberta de Ourense, Ourense (i)",
-          "venue": "",
+          "venue": "CUB",
           "category": "D",
           "mark": "8.07",
           "wind": null,
@@ -6425,7 +6425,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Meeting of Braga, Estádio 1o de Maio, Braga",
-          "venue": "",
+          "venue": "CUB",
           "category": "C",
           "mark": "7.81",
           "wind": "+1.0",
@@ -6438,7 +6438,7 @@
         {
           "date": "22 MAY 2026",
           "competition": "Cuban Championships, Estadio Panamericano, La Habana",
-          "venue": "",
+          "venue": "CUB",
           "category": "B",
           "mark": "7.60",
           "wind": "+2.0",
@@ -6451,7 +6451,7 @@
         {
           "date": "19 JUN 2026",
           "competition": "28. Anhalt Meeting Dessau, Paul-Greifzu-Stadion, Dessau",
-          "venue": "",
+          "venue": "CUB",
           "category": "C",
           "mark": "7.68",
           "wind": "0.0",
@@ -6470,12 +6470,12 @@
       "dob": "24 JUL 1995",
       "ranking_score": 1134,
       "profile_url": "https://worldathletics.org/athletes/japan/natsuki-yamakawa-14635039",
-      "data_id": "147412723",
+      "data_id": "147814350",
       "counted_competitions": [
         {
           "date": "12 JUN 2026",
           "competition": "Japanese Championships, Municipal Mizuho Stadium, Nagoya",
-          "venue": "",
+          "venue": "JPN",
           "category": "B",
           "mark": "7.88",
           "wind": "-5.0",
@@ -6488,7 +6488,7 @@
         {
           "date": "14 AUG 2026",
           "competition": "Athlete Night Games Fukui, Prefectural Stadium, Fukui",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "8.02",
           "wind": "+16.0",
@@ -6501,7 +6501,7 @@
         {
           "date": "21 MAR 2026",
           "competition": "The ICALK Athletics Games, Fukuoka University Stadium, Fukuoka",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "7.89",
           "wind": "+13.0",
@@ -6514,7 +6514,7 @@
         {
           "date": "01 AUG 2026",
           "competition": "6th Kyushu Kyoritsu University Challenge Meet, Kyushu Kyoritsu University Stadium, Kitakyushu",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "7.84",
           "wind": "+15.0",
@@ -6527,7 +6527,7 @@
         {
           "date": "16 OCT 2026",
           "competition": "Japan Games Aomori, New Aomori Sports Park, Aomori",
-          "venue": "",
+          "venue": "JPN",
           "category": "E",
           "mark": "7.79",
           "wind": "+4.0",
@@ -6546,12 +6546,12 @@
       "dob": "26 SEP 1995",
       "ranking_score": 1133,
       "profile_url": "https://worldathletics.org/athletes/brazil/alexsandro-melo-14543320",
-      "data_id": "147412724",
+      "data_id": "147814351",
       "counted_competitions": [
         {
           "date": "01 MAR 2026",
           "competition": "South American Indoor Championships, Gobierno Autónomo Municipal de Cochabamba, Cochabamba (i)",
-          "venue": "",
+          "venue": "BRA",
           "category": "A",
           "mark": "7.89",
           "wind": null,
@@ -6564,7 +6564,7 @@
         {
           "date": "31 JAN 2026",
           "competition": "Brazilian Short Track Championships, CNDA, Bragança Paulista",
-          "venue": "",
+          "venue": "BRA",
           "category": "D",
           "mark": "7.98",
           "wind": "+13.0",
@@ -6577,7 +6577,7 @@
         {
           "date": "25 APR 2026",
           "competition": "Troféu Adhemar Ferreira da Silva Loterias Caixa de Atletismo, CNDA, Bragança Paulista",
-          "venue": "",
+          "venue": "BRA",
           "category": "F",
           "mark": "7.92",
           "wind": "+18.0",
@@ -6590,7 +6590,7 @@
         {
           "date": "07 MAR 2026",
           "competition": "Torneio FAP 4 - Adulto/U20/U18, Pista da Universidade Estadual de Londrina, Londrina",
-          "venue": "",
+          "venue": "BRA",
           "category": "F",
           "mark": "7.74",
           "wind": "-11.0",
@@ -6603,7 +6603,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Brazilian Championships - XLV Troféu Brasil Interclubes Loterias Caixa de Atletismo, Estádio Olímpico do Ibirapuera - Ícaro de Castro Melo, São Paulo",
-          "venue": "",
+          "venue": "BRA",
           "category": "B",
           "mark": "7.52",
           "wind": "+2.0",
@@ -6622,12 +6622,12 @@
       "dob": "15 JUL 1997",
       "ranking_score": 1130,
       "profile_url": "https://worldathletics.org/athletes/great-britain-ni/samuel-khogali-14660262",
-      "data_id": "147412725",
+      "data_id": "147814352",
       "counted_competitions": [
         {
           "date": "27 MAY 2026",
           "competition": "15th Filathlitkos Kallitheas International Jumping Meeting, Grigoris Lambrakis Stadium, Kallithea, Athina",
-          "venue": "",
+          "venue": "GBR",
           "category": "C",
           "mark": "7.93",
           "wind": "+14.0",
@@ -6640,7 +6640,7 @@
         {
           "date": "18 JAN 2026",
           "competition": "CMCM Luxembourg Indoor Meeting, Coque Sport Center, Luxembourg (i)",
-          "venue": "",
+          "venue": "GBR",
           "category": "B",
           "mark": "7.76",
           "wind": null,
@@ -6653,7 +6653,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Novuna UK Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "GBR",
           "category": "B",
           "mark": "7.74",
           "wind": "+12.0",
@@ -6666,7 +6666,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Piraeus Street Long Jump, Municipal Theatre Of Piraeus, Piraeus",
-          "venue": "",
+          "venue": "GBR",
           "category": "B",
           "mark": "7.77",
           "wind": "+4.0",
@@ -6679,7 +6679,7 @@
         {
           "date": "24 MAY 2026",
           "competition": "Alexandrino Meeting - Georgios Pantos Memorial, Municipal Sports Center, Alexandria",
-          "venue": "",
+          "venue": "GBR",
           "category": "D",
           "mark": "7.78",
           "wind": "+15.0",
@@ -6698,12 +6698,12 @@
       "dob": "10 FEB 2006",
       "ranking_score": 1130,
       "profile_url": "https://worldathletics.org/athletes/india/mohd-atta-sazid-15035119",
-      "data_id": "147412726",
+      "data_id": "147814353",
       "counted_competitions": [
         {
           "date": "10 SEP 2026",
           "competition": "Indian Athletics Final Series, Jawaharlal Nehru Stadium, New Delhi",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "8.01",
           "wind": "-3.0",
@@ -6716,7 +6716,7 @@
         {
           "date": "11 OCT 2026",
           "competition": "65th National Open Athletics Championships, Jawaharlal Nehru Stadium, New Delhi",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "7.99",
           "wind": "-7.0",
@@ -6729,7 +6729,7 @@
         {
           "date": "11 APR 2026",
           "competition": "Indian Athletics Series-3, Jawaharlal Nehru Stadium, New Delhi",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "7.86",
           "wind": "-19.0",
@@ -6742,7 +6742,7 @@
         {
           "date": "24 MAY 2026",
           "competition": "29th National Senior Athletics Federation Competition, Birsa Munda Foot Ball Stadium, Morabadi, Ranchi",
-          "venue": "",
+          "venue": "IND",
           "category": "F",
           "mark": "7.90",
           "wind": "+2.0",
@@ -6755,7 +6755,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Asian U23 Athletics Championships, Sport Development Center Stadium, Ordos",
-          "venue": "",
+          "venue": "IND",
           "category": "C",
           "mark": "7.72",
           "wind": "-1.0",
@@ -6774,12 +6774,12 @@
       "dob": "27 SEP 2005",
       "ranking_score": 1128,
       "profile_url": "https://worldathletics.org/athletes/united-states/juriad-hughes-15044693",
-      "data_id": "147412727",
+      "data_id": "147814354",
       "counted_competitions": [
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "8.25",
           "wind": "+17.0",
@@ -6792,7 +6792,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "NCAA Division I West First Rounds, John McDonnell Field, Fayetteville, AR",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.98",
           "wind": "+26.0",
@@ -6805,7 +6805,7 @@
         {
           "date": "15 MAY 2026",
           "competition": "Southeastern Conference Outdoor Track & Field Championships, Hutsell-Rosen Track, Auburn, AL",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.85",
           "wind": "+3.0",
@@ -6818,7 +6818,7 @@
         {
           "date": "24 APR 2026",
           "competition": "John McDonnell Invitational, John McDonnell Field, Fayetteville, AR",
-          "venue": "",
+          "venue": "USA",
           "category": "E",
           "mark": "7.70",
           "wind": "+10.0",
@@ -6831,7 +6831,7 @@
         {
           "date": "02 MAY 2026",
           "competition": "LSU Invitational, LSU Bernie Moore Stadium, Baton Rouge, LA",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.72",
           "wind": "+44.0",
@@ -6850,12 +6850,12 @@
       "dob": "19 DEC 1998",
       "ranking_score": 1128,
       "profile_url": "https://worldathletics.org/athletes/united-states/jason-smith-14780888",
-      "data_id": "147412728",
+      "data_id": "147814355",
       "counted_competitions": [
         {
           "date": "05 JUL 2026",
           "competition": "MVA HP #1, CVEATC, Chula Vista, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.18",
           "wind": "+34.0",
@@ -6868,7 +6868,7 @@
         {
           "date": "18 APR 2026",
           "competition": "Bryan Clay Invitational, Cougar Athletic Stadium, Azusa, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "D",
           "mark": "7.88",
           "wind": "+15.0",
@@ -6881,7 +6881,7 @@
         {
           "date": "08 MAY 2026",
           "competition": "Franson Last Chance, Cougar Athletic Stadium, Azusa, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.03",
           "wind": "+22.0",
@@ -6894,7 +6894,7 @@
         {
           "date": "04 APR 2026",
           "competition": "Miramar Invitational, Ansin Sports Complex, Miramar, FL",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.66",
           "wind": "-2.0",
@@ -6907,7 +6907,7 @@
         {
           "date": "23 MAY 2026",
           "competition": "USATF Throws Festival, Univ. of Arizona Roy P. Drachman Stadium, Tucson, AZ",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.63",
           "wind": "+4.0",
@@ -6926,12 +6926,12 @@
       "dob": "31 MAY 2002",
       "ranking_score": 1127,
       "profile_url": "https://worldathletics.org/athletes/japan/koki-fujihara-14854936",
-      "data_id": "147412729",
+      "data_id": "147814356",
       "counted_competitions": [
         {
           "date": "18 MAY 2026",
           "competition": "1st Asian Jumps Championships, Changshou Sports Center, Chongqing",
-          "venue": "",
+          "venue": "JPN",
           "category": "D",
           "mark": "7.96",
           "wind": "+4.0",
@@ -6944,7 +6944,7 @@
         {
           "date": "14 AUG 2026",
           "competition": "Athlete Night Games Fukui, Prefectural Stadium, Fukui",
-          "venue": "",
+          "venue": "JPN",
           "category": "F",
           "mark": "7.97",
           "wind": "+18.0",
@@ -6957,7 +6957,7 @@
         {
           "date": "18 JUL 2026",
           "competition": "Lappeenranta Games, Kimpisen yleisurheilukenttä, Lappeenranta",
-          "venue": "",
+          "venue": "JPN",
           "category": "D",
           "mark": "7.91",
           "wind": "+41.0",
@@ -6970,7 +6970,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Meeting of Braga, Estádio 1o de Maio, Braga",
-          "venue": "",
+          "venue": "JPN",
           "category": "C",
           "mark": "7.79",
           "wind": "+14.0",
@@ -6983,7 +6983,7 @@
         {
           "date": "05 SEP 2026",
           "competition": "95th Japan Inter-University Athletics Championships, International Stadium, Yokohama",
-          "venue": "",
+          "venue": "JPN",
           "category": "E",
           "mark": "7.81",
           "wind": "+3.0",
@@ -7002,12 +7002,12 @@
       "dob": "20 JAN 2005",
       "ranking_score": 1126,
       "profile_url": "https://worldathletics.org/athletes/united-states/dj-fillmore-15037055",
-      "data_id": "147412730",
+      "data_id": "147814357",
       "counted_competitions": [
         {
           "date": "27 FEB 2026",
           "competition": "Big Ten Conference Indoor Track & Field Championships, Fall Creek Pavilion, Indianapolis, IN (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.23",
           "wind": null,
@@ -7020,7 +7020,7 @@
         {
           "date": "13 FEB 2026",
           "competition": "Clemson Tiger Paw Invitational, Clemson Indoor Track & Field Complex, Clemson, SC (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.00",
           "wind": null,
@@ -7033,7 +7033,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.83",
           "wind": null,
@@ -7046,7 +7046,7 @@
         {
           "date": "03 APR 2026",
           "competition": "Clyde Littlefield Texas Relays presented by Truist, Mike A. Myers Stadium, Austin, TX",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.86",
           "wind": "+25.0",
@@ -7059,7 +7059,7 @@
         {
           "date": "09 JAN 2026",
           "competition": "UK Rod McCravy Memorial, Norton Sports Center, Louisville, KY (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.65",
           "wind": null,
@@ -7078,12 +7078,12 @@
       "dob": "16 JAN 2005",
       "ranking_score": 1126,
       "profile_url": "https://worldathletics.org/athletes/finland/kasperi-vehmaa-14927751",
-      "data_id": "147412731",
+      "data_id": "147814358",
       "counted_competitions": [
         {
           "date": "18 JUL 2026",
           "competition": "Lappeenranta Games, Kimpisen yleisurheilukenttä, Lappeenranta",
-          "venue": "",
+          "venue": "FIN",
           "category": "D",
           "mark": "8.03",
           "wind": "+19.0",
@@ -7096,7 +7096,7 @@
         {
           "date": "24 JUL 2026",
           "competition": "Finnish Championships, Harjun stadion, Jyväskylä",
-          "venue": "",
+          "venue": "FIN",
           "category": "B",
           "mark": "7.82",
           "wind": "+1.0",
@@ -7109,7 +7109,7 @@
         {
           "date": "20 JUN 2026",
           "competition": "Tag der Überflieger, Kennedyplatz, Essen",
-          "venue": "",
+          "venue": "FIN",
           "category": "B",
           "mark": "7.80",
           "wind": "+2.0",
@@ -7122,7 +7122,7 @@
         {
           "date": "08 JUL 2026",
           "competition": "Joensuu Motonet GP, Keskusurheilukenttä, Joensuu",
-          "venue": "",
+          "venue": "FIN",
           "category": "C",
           "mark": "7.64",
           "wind": "-9.0",
@@ -7135,7 +7135,7 @@
         {
           "date": "13 JUN 2026",
           "competition": "Dromia Sprint and Relays Meeting, Konstantinos Baglatzis Municipal Stadium, Vari",
-          "venue": "",
+          "venue": "FIN",
           "category": "B",
           "mark": "7.59",
           "wind": "+16.0",
@@ -7154,12 +7154,12 @@
       "dob": "28 JAN 2004",
       "ranking_score": 1126,
       "profile_url": "https://worldathletics.org/athletes/morocco/zaid-latif-15007012",
-      "data_id": "147412732",
+      "data_id": "147814359",
       "counted_competitions": [
         {
           "date": "15 MAY 2026",
           "competition": "Big 12 Outdoor Track & Field Championship, Univ. of Arizona Roy P. Drachman Stadium, Tucson, AZ",
-          "venue": "",
+          "venue": "MAR",
           "category": "F",
           "mark": "8.03",
           "wind": "+5.0",
@@ -7172,7 +7172,7 @@
         {
           "date": "27 MAY 2026",
           "competition": "NCAA Division I West First Rounds, John McDonnell Field, Fayetteville, AR",
-          "venue": "",
+          "venue": "MAR",
           "category": "F",
           "mark": "8.06",
           "wind": "+7.0",
@@ -7185,7 +7185,7 @@
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "MAR",
           "category": "B",
           "mark": "7.89",
           "wind": "+16.0",
@@ -7198,7 +7198,7 @@
         {
           "date": "14 FEB 2026",
           "competition": "Jarvis Scott, Sports Performance Center, Lubbock, TX (i)",
-          "venue": "",
+          "venue": "MAR",
           "category": "F",
           "mark": "7.79",
           "wind": null,
@@ -7211,7 +7211,7 @@
         {
           "date": "30 JAN 2026",
           "competition": "Razorback Invitational, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "MAR",
           "category": "F",
           "mark": "7.70",
           "wind": null,
@@ -7230,12 +7230,12 @@
       "dob": "08 MAR 2003",
       "ranking_score": 1125,
       "profile_url": "https://worldathletics.org/athletes/great-britain-ni/archie-yeo-14851280",
-      "data_id": "147412733",
+      "data_id": "147814360",
       "counted_competitions": [
         {
           "date": "20 JUN 2026",
           "competition": "Novuna UK Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "GBR",
           "category": "B",
           "mark": "8.06",
           "wind": "+19.0",
@@ -7248,7 +7248,7 @@
         {
           "date": "10 AUG 2026",
           "competition": "European Athletics Championships, Alexander Stadium, Birmingham",
-          "venue": "",
+          "venue": "GBR",
           "category": "GL",
           "mark": "7.92",
           "wind": "+22.0",
@@ -7261,7 +7261,7 @@
         {
           "date": "28 JUN 2026",
           "competition": "Korzo Jump, City square, Varaždin",
-          "venue": "",
+          "venue": "GBR",
           "category": "D",
           "mark": "7.73",
           "wind": "+3.0",
@@ -7274,7 +7274,7 @@
         {
           "date": "18 JUL 2026",
           "competition": "Lappeenranta Games, Kimpisen yleisurheilukenttä, Lappeenranta",
-          "venue": "",
+          "venue": "GBR",
           "category": "D",
           "mark": "7.81",
           "wind": "+29.0",
@@ -7287,7 +7287,7 @@
         {
           "date": "07 JUN 2026",
           "competition": "Northern U18, U20 & Senior Championships, Costello Stadium, Hull",
-          "venue": "",
+          "venue": "GBR",
           "category": "F",
           "mark": "7.78",
           "wind": "+24.0",
@@ -7306,12 +7306,12 @@
       "dob": "18 AUG 1994",
       "ranking_score": 1125,
       "profile_url": "https://worldathletics.org/athletes/germany/maximilian-entholzner-14454258",
-      "data_id": "147412734",
+      "data_id": "147814361",
       "counted_competitions": [
         {
           "date": "01 JUL 2026",
           "competition": "GP Diputacion Castellon - Memorial Jose Antonio Cansino, Pistes d'atletisme Gaetà Huguet, Castellón",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "8.04",
           "wind": "+19.0",
@@ -7324,7 +7324,7 @@
         {
           "date": "11 JUL 2026",
           "competition": "Meeting of Braga, Estádio 1o de Maio, Braga",
-          "venue": "",
+          "venue": "GER",
           "category": "C",
           "mark": "7.87",
           "wind": "+11.0",
@@ -7337,7 +7337,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "German Championships, Lohrheidestadion, Wattenscheid, Bochum",
-          "venue": "",
+          "venue": "GER",
           "category": "B",
           "mark": "7.76",
           "wind": "+9.0",
@@ -7350,7 +7350,7 @@
         {
           "date": "03 JUN 2026",
           "competition": "Granada Challenger, Estadio de la Juventud de Granada, Granada",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "7.77",
           "wind": "+14.0",
@@ -7363,7 +7363,7 @@
         {
           "date": "19 AUG 2026",
           "competition": "Atletický Mítink Rieter, Atletický stadion, Ustí Nad Orlicí",
-          "venue": "",
+          "venue": "GER",
           "category": "D",
           "mark": "7.66",
           "wind": "+8.0",
@@ -7382,12 +7382,12 @@
       "dob": "30 DEC 2003",
       "ranking_score": 1122,
       "profile_url": "https://worldathletics.org/athletes/sweden/samuel-ekelund-14993035",
-      "data_id": "147412735",
+      "data_id": "147814362",
       "counted_competitions": [
         {
           "date": "08 JUL 2026",
           "competition": "Folksam Grand Prix Karlstad, Sola Arena, Karlstad",
-          "venue": "",
+          "venue": "SWE",
           "category": "C",
           "mark": "8.04",
           "wind": "+29.0",
@@ -7400,7 +7400,7 @@
         {
           "date": "30 AUG 2026",
           "competition": "Finnkampen, Olympiastadion, Helsinki",
-          "venue": "",
+          "venue": "SWE",
           "category": "D",
           "mark": "7.90",
           "wind": "+9.0",
@@ -7413,7 +7413,7 @@
         {
           "date": "03 JUN 2026",
           "competition": "Granada Challenger, Estadio de la Juventud de Granada, Granada",
-          "venue": "",
+          "venue": "SWE",
           "category": "D",
           "mark": "7.74",
           "wind": "+8.0",
@@ -7426,7 +7426,7 @@
         {
           "date": "24 JUN 2026",
           "competition": "Boysen Memorial, Bislett Stadion, Oslo",
-          "venue": "",
+          "venue": "SWE",
           "category": "C",
           "mark": "7.69",
           "wind": "+9.0",
@@ -7439,7 +7439,7 @@
         {
           "date": "25 JUL 2026",
           "competition": "Swedish Championships, Uppsala Friidrottsarena, Uppsala",
-          "venue": "",
+          "venue": "SWE",
           "category": "B",
           "mark": "7.63",
           "wind": "+19.0",
@@ -7458,12 +7458,12 @@
       "dob": "21 APR 2006",
       "ranking_score": 1121,
       "profile_url": "https://worldathletics.org/athletes/united-states/jayden-keys-14979287",
-      "data_id": "147412736",
+      "data_id": "147814363",
       "counted_competitions": [
         {
           "date": "10 JUN 2026",
           "competition": "NCAA Division I Outdoor Track and Field Championships, Hayward Field, Eugene, OR",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.88",
           "wind": "+16.0",
@@ -7476,7 +7476,7 @@
         {
           "date": "13 MAR 2026",
           "competition": "NCAA Division I Indoor Track and Field Championships, Randal Tyson Indoor Center, Fayetteville, AR (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.89",
           "wind": null,
@@ -7489,7 +7489,7 @@
         {
           "date": "23 JAN 2026",
           "competition": "Dr. Martin Luther King Jr. Invitational, Convention Center, Albuquerque, NM (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.89",
           "wind": null,
@@ -7502,7 +7502,7 @@
         {
           "date": "26 FEB 2026",
           "competition": "Southeastern Conference Indoor Track & Field Championship, R.A. \"Murray\" Fasken Indoor Track Stadium, College Station, TX (i)",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.84",
           "wind": null,
@@ -7515,7 +7515,7 @@
         {
           "date": "03 APR 2026",
           "competition": "Battle on the Bayou, LSU Bernie Moore Stadium, Baton Rouge, LA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.83",
           "wind": "+16.0",
@@ -7534,12 +7534,12 @@
       "dob": "21 MAY 1996",
       "ranking_score": 1120,
       "profile_url": "https://worldathletics.org/athletes/united-states/kemonie-briggs-14581153",
-      "data_id": "147412737",
+      "data_id": "147814364",
       "counted_competitions": [
         {
           "date": "05 JUL 2026",
           "competition": "MVA HP #1, CVEATC, Chula Vista, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.13",
           "wind": "+30.0",
@@ -7552,7 +7552,7 @@
         {
           "date": "08 MAY 2026",
           "competition": "Franson Last Chance, Cougar Athletic Stadium, Azusa, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "8.02",
           "wind": "+18.0",
@@ -7565,7 +7565,7 @@
         {
           "date": "23 JUL 2026",
           "competition": "USA Championships, Icahn Stadium, New York, NY",
-          "venue": "",
+          "venue": "USA",
           "category": "B",
           "mark": "7.85",
           "wind": "-6.0",
@@ -7578,7 +7578,7 @@
         {
           "date": "18 APR 2026",
           "competition": "Mt. SAC Relays, Hilmer Lodge Stadium, Walnut, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "C",
           "mark": "7.69",
           "wind": "+14.0",
@@ -7591,7 +7591,7 @@
         {
           "date": "03 APR 2026",
           "competition": "UC San Diego Triton Invitational, Triton Stadium, San Diego, CA",
-          "venue": "",
+          "venue": "USA",
           "category": "F",
           "mark": "7.72",
           "wind": "+24.0",
