@@ -297,7 +297,66 @@ def extract_macrofactor_supplements():
     }
 
 
+def sync_parsed_macrofactor_csv():
+    """Rebuilds/updates parsed_macrofactor.csv from all *_Macrofactor.xlsx Quick Export sheets."""
+    cols = [
+        "date", "Expenditure", "Trend Weight (kg)", "Weight (kg)",
+        "Calories (kcal)", "Protein (g)", "Fat (g)", "Carbs (g)",
+        "Target Calories (kcal)", "Target Protein (g)", "Target Fat (g)", "Target Carbs (g)"
+    ]
+    by_date = {}
+    if os.path.exists(MACRO_PARSED_CSV):
+        df_old = pd.read_csv(MACRO_PARSED_CSV)
+        for _, r in df_old.iterrows():
+            dt = str(r.get("date", ""))[:10]
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", dt):
+                by_date[dt] = {c: ("" if pd.isna(r.get(c)) else r.get(c)) for c in cols}
+                by_date[dt]["date"] = dt
+
+    xlsx_files = sorted(glob.glob(os.path.join(MACRO_DIR, "*_Macrofactor.xlsx")))
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    for fpath in xlsx_files:
+        with zipfile.ZipFile(fpath, "r") as z:
+            ss = []
+            if "xl/sharedStrings.xml" in z.namelist():
+                for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(ns + "si"):
+                    ss.append("".join(t.text or "" for t in si.iter(ns + "t")))
+            wb = ET.fromstring(z.read("xl/workbook.xml"))
+            rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+            rid_map = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels}
+            for sh in wb.iter(ns + "sheet"):
+                name = sh.attrib.get("name")
+                rid = sh.attrib.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
+                if name == "Quick Export" and rid in rid_map:
+                    target = "xl/" + rid_map[rid].lstrip("/")
+                    rows = parse_xlsx_sheet(z, target, ss)
+                    if not rows:
+                        continue
+                    hdr = rows[0]
+                    col_by_name = {v.strip(): k for k, v in hdr.items() if isinstance(v, str)}
+                    for r in rows[1:]:
+                        dt = normalize_excel_date(r.get(col_by_name.get("Date", "A"), ""))
+                        if not re.match(r"^\d{4}-\d{2}-\d{2}$", dt):
+                            continue
+                        rec = by_date.get(dt, {c: "" for c in cols})
+                        rec["date"] = dt
+                        for c in cols[1:]:
+                            col_letter = col_by_name.get(c)
+                            if col_letter and col_letter in r and str(r[col_letter]).strip() != "":
+                                try:
+                                    rec[c] = float(r[col_letter])
+                                except ValueError:
+                                    rec[c] = r[col_letter]
+                        by_date[dt] = rec
+
+    out_rows = [by_date[d] for d in sorted(by_date.keys())]
+    df_out = pd.DataFrame(out_rows, columns=cols)
+    df_out.to_csv(MACRO_PARSED_CSV, index=False)
+    return df_out
+
+
 def compute_rolling_and_monthly_analysis():
+    sync_parsed_macrofactor_csv()
     df_sheet = pd.read_csv(SHEET_CSV)
     df_sheet["dt_iso"] = df_sheet["Date"].astype(str).str[:10]
     df_sheet = df_sheet[df_sheet["dt_iso"].str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)].sort_values("dt_iso").reset_index(drop=True)
@@ -318,8 +377,9 @@ def compute_rolling_and_monthly_analysis():
         next_day_rec.append(rec_by_date.get(next_dt, np.nan))
     df_sheet["Recovery_next_day"] = next_day_rec
 
-    # Cutoffs: Rolling 90 days (from 2026-11-08 -> 2026-08-10)
-    cutoff_90d = "2026-08-10"
+    # Cutoffs: Dynamic Rolling 90 days from latest date in sheet
+    max_dt_str = df_sheet["dt_iso"].max() if len(df_sheet) else datetime.date.today().isoformat()
+    cutoff_90d = (datetime.date.fromisoformat(max_dt_str) - datetime.timedelta(days=90)).isoformat()
     df_90 = df_sheet[df_sheet["dt_iso"] >= cutoff_90d].copy()
 
     factors = [
@@ -381,7 +441,7 @@ def compute_rolling_and_monthly_analysis():
     df_macro = pd.read_csv(MACRO_PARSED_CSV)
     df_macro["month"] = df_macro["date"].astype(str).str[:7]
 
-    months_list = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
+    months_list = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
     monthly_summary = []
     for m in months_list:
         w_m = df_whoop[df_whoop["month"] == m]
@@ -393,25 +453,33 @@ def compute_rolling_and_monthly_analysis():
         rhr_val = w_m["Resting heart rate (bpm)"].mean() if len(w_m) else np.nan
         slp_val = w_m["Sleep performance %"].mean() if len(w_m) else s_m["Sleep_num"].mean()
         str_val = w_m["Day Strain"].mean() if len(w_m) else s_m["Strain_num"].mean()
+        asleep_h = (w_m["Asleep duration (min)"].mean() / 60.0) if len(w_m) else np.nan
 
-        kcal_val = mac_m["Calories (kcal)"].mean() if len(mac_m) else s_m["Kcal_num"].mean()
-        prot_val = mac_m["Protein (g)"].mean() if len(mac_m) else s_m["Prot_num"].mean()
-        carbs_val = mac_m["Carbs (g)"].mean() if len(mac_m) else pd.to_numeric(s_m["Carbs"], errors="coerce").mean()
-        exp_val = mac_m["Expenditure"].mean() if len(mac_m) else np.nan
-        bw_val = s_m["BW_num"].mean() if s_m["BW_num"].notna().any() else (mac_m["Trend Weight (kg)"].mean() if len(mac_m) else np.nan)
+        kcal_val = mac_m["Calories (kcal)"].mean() if (len(mac_m) and mac_m["Calories (kcal)"].notna().any()) else s_m["Kcal_num"].mean()
+        prot_val = mac_m["Protein (g)"].mean() if (len(mac_m) and mac_m["Protein (g)"].notna().any()) else s_m["Prot_num"].mean()
+        carbs_val = mac_m["Carbs (g)"].mean() if (len(mac_m) and mac_m["Carbs (g)"].notna().any()) else pd.to_numeric(s_m["Carbs"], errors="coerce").mean()
+        fat_val = mac_m["Fat (g)"].mean() if (len(mac_m) and mac_m["Fat (g)"].notna().any()) else pd.to_numeric(s_m.get("Fat", pd.Series(dtype=float)), errors="coerce").mean()
+        exp_val = mac_m["Expenditure"].mean() if (len(mac_m) and mac_m["Expenditure"].notna().any()) else np.nan
+        trend_bw_val = mac_m["Trend Weight (kg)"].mean() if (len(mac_m) and mac_m["Trend Weight (kg)"].notna().any()) else np.nan
+        bw_val = s_m["BW_num"].mean() if s_m["BW_num"].notna().any() else trend_bw_val
 
         monthly_summary.append({
             "month": m,
             "days_logged": int(len(s_m)),
+            "whoop_days": int(len(w_m)),
+            "macro_logged_days": int(mac_m["Calories (kcal)"].notna().sum()) if len(mac_m) else 0,
             "recovery_pct": round(float(rec_val), 1) if pd.notna(rec_val) else None,
             "hrv_ms": round(float(hrv_val), 1) if pd.notna(hrv_val) else None,
             "rhr_bpm": round(float(rhr_val), 1) if pd.notna(rhr_val) else None,
             "sleep_pct": round(float(slp_val), 1) if pd.notna(slp_val) else None,
+            "asleep_h": round(float(asleep_h), 2) if pd.notna(asleep_h) else None,
             "strain": round(float(str_val), 1) if pd.notna(str_val) else None,
             "kcal": round(float(kcal_val), 0) if pd.notna(kcal_val) else None,
             "protein_g": round(float(prot_val), 1) if pd.notna(prot_val) else None,
             "carbs_g": round(float(carbs_val), 1) if pd.notna(carbs_val) else None,
+            "fat_g": round(float(fat_val), 1) if pd.notna(fat_val) else None,
             "expenditure_kcal": round(float(exp_val), 0) if pd.notna(exp_val) else None,
+            "trend_bw_kg": round(float(trend_bw_val), 2) if pd.notna(trend_bw_val) else None,
             "bw_kg": round(float(bw_val), 2) if pd.notna(bw_val) else None,
         })
 
