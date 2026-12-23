@@ -1,10 +1,13 @@
 // Supabase Edge Function: analyze-meal
-// Hybrid Food Logging: Gemini Flash (Structured JSON decomposition + calorie-trap questions)
-// -> Verified Lookup Cascade (1. User Food Cache -> 2. USDA FoodData Central -> 3. Open Food Facts)
-// NEVER fabricates nutrition facts from LLM memory!
+// Uses current Gemini Interactions API (/v1/interactions) with `gemini-helium`
+// -> Structured JSON decomposition + calorie-trap follow-ups
+// -> Verified Lookup Cascade (1. User Food Cache -> 2. USDA FoodData Central)
+// NEVER fabricates nutrition facts! Includes read-only ?check=1 secret verifier.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+
+const MEAL_MODEL = "gemini-helium";
 
 const USDA_NUTRIENT_MAP: Record<number, string> = {
   1008: "kcal",
@@ -38,81 +41,125 @@ const USDA_NUTRIENT_MAP: Record<number, string> = {
   1272: "omega3_dha_mg",
 };
 
+const MEAL_SCHEMA = {
+  type: "object",
+  properties: {
+    meal_title: { type: "string" },
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name_de: { type: "string" },
+          usda_query_en: { type: "string" },
+          estimated_grams: { type: "number" },
+          portion_label: { type: "string" },
+          confidence: { type: "number" },
+          is_packaged_guess: { type: "boolean" },
+        },
+        required: ["name_de", "usda_query_en", "estimated_grams", "portion_label", "confidence"],
+      },
+    },
+    followup_questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          question: { type: "string" },
+          suggested_item: {
+            type: "object",
+            properties: {
+              name_de: { type: "string" },
+              usda_query_en: { type: "string" },
+              estimated_grams: { type: "number" },
+              portion_label: { type: "string" },
+            },
+            required: ["name_de", "usda_query_en", "estimated_grams"],
+          },
+        },
+        required: ["id", "question", "suggested_item"],
+      },
+    },
+  },
+  required: ["meal_title", "items", "followup_questions"],
+};
+
 interface DecomposedItem {
   name_de: string;
   usda_query_en: string;
   estimated_grams: number;
   portion_label: string;
   confidence: number;
-  is_packaged_guess: boolean;
+  is_packaged_guess?: boolean;
+}
+
+function extractInteractionText(interaction: any): string {
+  if (typeof interaction?.output_text === "string" && interaction.output_text) {
+    return interaction.output_text;
+  }
+  const parts: string[] = [];
+  for (const step of interaction?.steps || []) {
+    if (step?.type === "model_output") {
+      for (const item of step?.content || []) {
+        if (item?.type === "text" && item?.text) parts.push(item.text);
+      }
+    }
+  }
+  return parts.join("");
 }
 
 async function callGeminiDecomposer(imageBase64: string | null, mimeType: string, userNote: string) {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) throw new Error("GEMINI_API_KEY secret missing in Supabase");
 
-  const systemPrompt = `Du bist ein präziser Lebensmittel-Zerleger für einen Spitzenleichtathleten.
+  const systemInstruction = `Du bist ein präziser Lebensmittel-Zerleger für einen Spitzenleichtathleten.
 REGELN:
-1. Erfinde NIEMALS Nährwerte! Deine einzige Aufgabe ist es, die Mahlzeit in einzelne unverarbeitete oder verpackte Zutaten zu zerlegen, Grammzahlen realistisch zu schätzen, englische USDA-Suchbegriffe zu liefern und bei typischen Kalorienfallen (Bratöl, Butter, Soßen, Dressings, Milch/Getränke, Käse) gezielt kurz nachzufragen.
+1. Erfinde NIEMALS Nährwerte! Deine einzige Aufgabe ist es, die Mahlzeit in einzelne unverarbeitete oder verpackte Zutaten zu zerlegen, Grammzahlen realistisch zu schätzen, präzise englische USDA-Suchbegriffe (Foundation/SR Legacy) zu liefern und bei typischen Kalorienfallen (Bratöl, Butter, Soßen, Dressings, Milch/Getränke, Käse) kurz nachzufragen.
 2. Antworte ausschließlich mit validem JSON gemäß Schema.`;
 
-  const userParts: unknown[] = [
+  const inputBlocks: unknown[] = [
     {
-      text: `Zerlege diese Mahlzeit in Zutaten mit realistischer Grammschätzung.
-Notiz des Athleten: "${userNote || "Keine Zusatznotiz"}"
-Gib zurück:
-{
-  "meal_title": "Kurzer Name auf Deutsch",
-  "items": [
-    {
-      "name_de": "Zutat auf Deutsch",
-      "usda_query_en": "präziser englischer Suchbegriff für USDA Foundation/SR Legacy (z.B. 'chicken breast grilled', 'oats rolled raw')",
-      "estimated_grams": 150,
-      "portion_label": "z.B. 1 mittelgroße Brust",
-      "confidence": 0.85,
-      "is_packaged_guess": false
-    }
-  ],
-  "followup_questions": [
-    {
-      "id": "oil",
-      "question": "Wurde mit Öl oder Butter gebraten?",
-      "suggested_item": {"name_de": "Olivenöl", "usda_query_en": "olive oil", "estimated_grams": 10, "portion_label": "1 EL"}
-    }
-  ]
-}`,
+      type: "text",
+      text: `Zerlege diese Mahlzeit in einzelne Zutaten mit realistischer Grammschätzung.
+Notiz des Athleten: "${userNote || "Keine Zusatznotiz"}"`,
     },
   ];
 
   if (imageBase64) {
-    userParts.push({
-      inlineData: {
-        mimeType: mimeType || "image/jpeg",
-        data: imageBase64.replace(/^data:image\/[a-zA-Z+]+;base64,/, ""),
-      },
+    inputBlocks.push({
+      type: "image",
+      mime_type: mimeType || "image/jpeg",
+      data: imageBase64.replace(/^data:image\/[a-zA-Z+]+;base64,/, ""),
     });
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  const resp = await fetch(url, {
+  const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+      "Api-Revision": "2026-05-20",
+    },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: userParts }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.2,
+      model: MEAL_MODEL,
+      system_instruction: systemInstruction,
+      input: inputBlocks,
+      store: false,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: MEAL_SCHEMA,
       },
     }),
   });
 
   if (!resp.ok) {
     const errText = await resp.text();
-    throw new Error(`Gemini API Fehler (${resp.status}): ${errText.slice(0, 200)}`);
+    throw new Error(`Gemini Interactions API Fehler (${resp.status}): ${errText.slice(0, 240)}`);
   }
-  const data = await resp.json();
-  const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const interaction = await resp.json();
+  const txt = extractInteractionText(interaction) || "{}";
   return JSON.parse(txt);
 }
 
@@ -151,7 +198,7 @@ async function lookupUsdaFood(query: string) {
     else if (key === "sat_fat_g") sat_fat_g = v;
     else if (key === "mufa_g") { mufa = v; hasUnsat = true; }
     else if (key === "pufa_g") { pufa = v; hasUnsat = true; }
-    else if (key === "omega3_epa_mg") { epa = v * 1000; hasOmega3 = true; } // USDA reports g
+    else if (key === "omega3_epa_mg") { epa = v * 1000; hasOmega3 = true; }
     else if (key === "omega3_dha_mg") { dha = v * 1000; hasOmega3 = true; }
     else micros[key] = v;
   }
@@ -188,12 +235,52 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: "Unauthorized" }, 401);
 
+    // Read-only Secret & API connectivity check (?check=1) — never leaks secret values!
+    const url = new URL(req.url);
+    if (url.searchParams.get("check") === "1") {
+      const hasGemini = Boolean(Deno.env.get("GEMINI_API_KEY"));
+      const hasUsda = Boolean(Deno.env.get("USDA_FDC_API_KEY"));
+      const hasNotion = Boolean(Deno.env.get("NOTION_TOKEN"));
+      const hasHealthSecret = Boolean(Deno.env.get("HEALTH_WEBHOOK_SECRET"));
+      const hasOwner = Boolean(Deno.env.get("OWNER_USER_ID"));
+
+      let usdaOk = false;
+      if (hasUsda) {
+        const testUsda = await lookupUsdaFood("oats rolled raw").catch(() => null);
+        usdaOk = Boolean(testUsda);
+      }
+      let geminiOk = false;
+      if (hasGemini) {
+        const gRes = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")!,
+            "Api-Revision": "2026-05-20",
+          },
+          body: JSON.stringify({ model: MEAL_MODEL, input: "Antworte mit OK.", store: false }),
+        }).catch(() => null);
+        geminiOk = Boolean(gRes && gRes.ok);
+      }
+
+      return jsonResponse({
+        ok: true,
+        model: MEAL_MODEL,
+        secrets: {
+          GEMINI_API_KEY: { set: hasGemini, reachable: geminiOk },
+          USDA_FDC_API_KEY: { set: hasUsda, reachable: usdaOk },
+          NOTION_TOKEN: { set: hasNotion },
+          HEALTH_WEBHOOK_SECRET: { set: hasHealthSecret },
+          OWNER_USER_ID: { set: hasOwner },
+        },
+      });
+    }
+
     const { image_base64 = null, mime_type = "image/jpeg", user_note = "" } = await req.json();
     const decomposed = await callGeminiDecomposer(image_base64, mime_type, user_note);
 
     const resolvedItems = await Promise.all(
       (decomposed.items || []).map(async (item: DecomposedItem) => {
-        // 1. Check user's cached/favorite foods first
         const { data: cached } = await supabase
           .from("food_items")
           .select("*")
@@ -206,7 +293,6 @@ Deno.serve(async (req) => {
           return { ...item, matched_food: cached[0], match_source: "user_cache" };
         }
 
-        // 2. Fallback to USDA FoodData Central (Foundation / SR Legacy)
         const usdaMatch = await lookupUsdaFood(item.usda_query_en || item.name_de);
         if (usdaMatch) {
           return { ...item, matched_food: usdaMatch, match_source: usdaMatch.source };
@@ -217,6 +303,7 @@ Deno.serve(async (req) => {
     );
 
     return jsonResponse({
+      model: MEAL_MODEL,
       meal_title: decomposed.meal_title || "Mahlzeit",
       items: resolvedItems,
       followup_questions: decomposed.followup_questions || [],

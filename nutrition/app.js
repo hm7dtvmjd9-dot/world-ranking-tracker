@@ -1103,25 +1103,62 @@ function wireEvents() {
     showToast("Abgemeldet.");
   });
 
-  // 2-Way Notion Sync Buttons
+  // 2-Way Notion Sync Buttons (Read-Only default; Push asks explicit confirmation & never overwrites!)
   const triggerNotion = async (mode) => {
     const st = document.getElementById("notionSyncStatus");
     if (!sb.isConnected()) {
       st.textContent = "Bitte zuerst Supabase verbinden (Edge Function /sync-notion).";
       return showToast("Supabase zuerst verbinden.");
     }
+    let confirmWrite = false;
+    if (mode === "push") {
+      confirmWrite = window.confirm(
+        `Soll ich für ${state.selectedDate} NUR LEERE Zellen (Kalorien, Makros, Gewicht & neue Supplement-Tags) in dein Notion-Trainingstagebuch eintragen?\n\nBestehende Werte in Notion werden NIEMALS überschrieben.`
+      );
+      if (!confirmWrite) return;
+    }
     st.textContent = `Starte Notion Sync (${mode})...`;
     try {
-      const res = await sb.invokeFunction("sync-notion", { mode, log_date: state.selectedDate });
-      st.textContent = `✓ Erfolgreich: ${res.pulled || 0} Trainingstage geholt · ${res.pushed || 0} Tage zurück nach Notion geschrieben.`;
-      showToast("Notion 2-Wege-Sync abgeschlossen!");
+      const res = await sb.invokeFunction("sync-notion", {
+        mode,
+        confirm_write: confirmWrite,
+        allow_overwrite: false,
+        log_date: state.selectedDate,
+      });
+      st.textContent = `✓ Erfolgreich: ${res.pulled || 0} Trainingstage & ${res.pulled_strength_sets || 0} Kraftsätze geholt · ${res.pushed || 0} Tage ergänzt.`;
+      showToast("Notion Sync abgeschlossen!");
     } catch (err) {
       st.textContent = `Fehler: ${err.message}`;
     }
   };
-  document.getElementById("notionSyncBothBtn").addEventListener("click", () => triggerNotion("both"));
   document.getElementById("notionPullBtn").addEventListener("click", () => triggerNotion("pull"));
   document.getElementById("notionPushBtn").addEventListener("click", () => triggerNotion("push"));
+
+  // Read-only verification of all Secrets & external APIs (Gemini Helium, USDA, Notion DB 1+2)
+  document.getElementById("checkSecretsBtn").addEventListener("click", async () => {
+    const st = document.getElementById("notionSyncStatus");
+    if (!sb.isConnected()) {
+      st.textContent = "Bitte zuerst Supabase verbinden & anmelden.";
+      return showToast("Supabase zuerst verbinden.");
+    }
+    st.textContent = "Prüfe alle Secrets & APIs (100 % nur lesend)...";
+    try {
+      const [apiCheck, notionCheck] = await Promise.all([
+        sb.invokeFunction("analyze-meal", {}, { method: "GET", query: "check=1" }),
+        sb.invokeFunction("sync-notion", { mode: "check" }),
+      ]);
+      const s = apiCheck.secrets || {};
+      st.innerHTML =
+        `✓ <strong>${apiCheck.model}</strong>: ${s.GEMINI_API_KEY?.reachable ? "Live OK" : (s.GEMINI_API_KEY?.set ? "Key gesetzt, Fehler" : "Fehlt")} · ` +
+        `<strong>USDA</strong>: ${s.USDA_FDC_API_KEY?.reachable ? "Live OK" : (s.USDA_FDC_API_KEY?.set ? "Key gesetzt, Fehler" : "Fehlt")} · ` +
+        `<strong>Notion Training</strong>: ${notionCheck.trainingstagebuch_readable ? "Lesbar ✓" : "Keine Freigabe"} · ` +
+        `<strong>Notion Kraft</strong>: ${notionCheck.krafttraining_readable ? "Lesbar ✓" : "Keine Freigabe"} · ` +
+        `<strong>Webhook Secret</strong>: ${s.HEALTH_WEBHOOK_SECRET?.set ? "OK ✓" : "Fehlt"}`;
+      showToast("Secret- & API-Check abgeschlossen!");
+    } catch (err) {
+      st.textContent = `Check Fehler: ${err.message}`;
+    }
+  });
 }
 
 // ---------- BOOTSTRAP ----------

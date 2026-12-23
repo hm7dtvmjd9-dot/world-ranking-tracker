@@ -210,7 +210,7 @@
             KI zerlegt. <span class="accent-part">Verifizierte Datenbanken liefern die Nährwerte.</span>
           </h1>
           <div class="screen-facts">
-            <span>1. Gemini Flash (Foto + Notiz)</span><span class="sep">/</span>
+            <span>1. Gemini Helium (Foto + Notiz)</span><span class="sep">/</span>
             <span>2. Favoriten-Cache &amp; USDA Foundation</span><span class="sep">/</span>
             <span>3. Open Food Facts Barcode (EU-transparent)</span>
           </div>
@@ -220,7 +220,7 @@
           <!-- Gemini Vision Meal Photo + Note -->
           <article class="card span-2">
             <div class="card-head">
-              <span class="card-title">Foto-Analyse + Notiz (Gemini Flash)</span>
+              <span class="card-title">Foto-Analyse + Notiz (Gemini Helium)</span>
               <span class="pill-tag accent">Structured JSON</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -249,7 +249,7 @@
               <button class="btn-pill" id="demoDecomposeBtn">Quick-Review Demo testen</button>
             </div>
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Gemini 2.5 Flash + USDA FDC Lookup</span>
+              <span class="source-badge"><span class="source-dot"></span>Gemini Helium (Interactions API) + USDA FDC</span>
               <span>Keine erfundenen Werte</span>
             </div>
           </article>
@@ -485,7 +485,7 @@
             </div>
             <div id="geminiCoachReportBox" style="font-size:13px;line-height:1.55;color:var(--text-secondary)"></div>
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Edge Function /weekly-checkin</span>
+              <span class="source-badge"><span class="source-dot"></span>Gemini 4 Neon · /weekly-checkin</span>
               <span>Kein Raten — nur echte Trends</span>
             </div>
           </article>
@@ -561,12 +561,12 @@
               <span class="pill-tag ok">Ersetzt Make.com</span>
             </div>
             <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">
-              Zieht Trainings-Einheiten, Protokolle &amp; Belastung direkt aus Notion in Supabase <strong>und schreibt deine Tageswerte (Kalorien, Protein, Carbs, Fett, Gewicht &amp; Supplements) automatisch zurück nach Notion</strong> — keine doppelte Pflege mehr!
+              <strong>Schreibschutz aktiv:</strong> Standardmäßig wird nur <strong>gelesen</strong> (Trainingstagebuch + Krafttraining → Supabase). Zurückschreiben nach Notion erfolgt ausschließlich nach expliziter Bestätigung und füllt <strong>nur leere Zellen</strong> — bestehende Notion-Daten werden niemals überschrieben!
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn-pill primary" id="notionSyncBothBtn">2-Wege Sync (Pull + Push)</button>
-              <button class="btn-pill" id="notionPullBtn">Nur Training holen</button>
-              <button class="btn-pill" id="notionPushBtn">Heute nach Notion schreiben</button>
+              <button class="btn-pill primary" id="notionPullBtn">Training &amp; Kraft holen (Nur Lesen)</button>
+              <button class="btn-pill" id="notionPushBtn">Leere Zellen heute nach Notion</button>
+              <button class="btn-pill" id="checkSecretsBtn">Alle Secrets &amp; APIs testen</button>
             </div>
             <div id="notionSyncStatus" style="font-size:12px;color:var(--text-muted)">Bereit (benötigt NOTION_TOKEN &amp; NOTION_TRAINING_DB_ID in Supabase Secrets).</div>
             <div class="card-footer">

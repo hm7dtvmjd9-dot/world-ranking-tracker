@@ -85,7 +85,10 @@ Deno.serve(async (req) => {
     if (!user) return jsonResponse({ error: "Unauthorized" }, 401);
 
     const body = await req.json().catch(() => ({}));
-    const mode = body.mode || "both"; // 'pull' | 'push' | 'both'
+    // IRONCLAD SAFETY DEFAULT: Strictly READ-ONLY ("pull") unless user explicitly requests push with confirm_write: true!
+    const mode = body.mode || "pull"; // 'check' | 'pull' | 'push' | 'both'
+    const confirmWrite = body.confirm_write === true;
+    const allowOverwrite = body.allow_overwrite === true; // Default FALSE: NEVER overwrite existing Notion values!
     const daysBack = Number(body.days_back || 14);
     const sinceDate = new Date(Date.now() - daysBack * 86400_000).toISOString().slice(0, 10);
 
@@ -94,6 +97,20 @@ Deno.serve(async (req) => {
       "Notion-Version": "2022-06-28",
       "Content-Type": "application/json",
     };
+
+    // READ-ONLY connectivity check for BOTH Notion databases (0 writes!)
+    if (mode === "check") {
+      const [db1, db2] = await Promise.all([
+        fetch(`https://api.notion.com/v1/databases/${notionDbId}`, { headers: notionHeaders }),
+        fetch(`https://api.notion.com/v1/databases/${notionStrengthDbId}`, { headers: notionHeaders }),
+      ]);
+      return jsonResponse({
+        ok: db1.ok && db2.ok,
+        trainingstagebuch_readable: db1.ok,
+        krafttraining_readable: db2.ok,
+        write_protection: "STRICT (Push erfordert explizite Bestätigung und überschreibt keine bestehenden Zellen)",
+      });
+    }
 
     const pageIdByDate: Record<string, string> = {};
     let pulledCount = 0;
@@ -208,9 +225,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 2. PUSH FROM SUPABASE -> NOTION (Calories, Protein, Carbs, Fat, Weight & Supplements!)
-    if (mode === "push" || mode === "both") {
-      const targetDates = body.log_date ? [String(body.log_date).slice(0, 10)] : Object.keys(pageIdByDate).slice(0, 7);
+    // 2. SAFE PUSH FROM SUPABASE -> NOTION (Requires confirm_write: true AND only fills EMPTY cells by default!)
+    const skippedExisting: Record<string, string[]> = {};
+    if ((mode === "push" || mode === "both")) {
+      if (!confirmWrite) {
+        return jsonResponse({
+          ok: false,
+          error: "Schreibschutz aktiv: Zum Schreiben nach Notion muss confirm_write: true explizit bestätigt werden.",
+        }, 400);
+      }
+      const targetDates = body.log_date ? [String(body.log_date).slice(0, 10)] : Object.keys(pageIdByDate).slice(0, 1);
 
       for (const dt of targetDates) {
         let pageId = pageIdByDate[dt];
@@ -225,6 +249,11 @@ Deno.serve(async (req) => {
         }
         if (!pageId) continue;
 
+        // Read existing Notion page first so we NEVER overwrite filled cells unless allow_overwrite === true
+        const curPageRes = await fetch(`https://api.notion.com/v1/pages/${pageId}`, { headers: notionHeaders });
+        if (!curPageRes.ok) continue;
+        const curProps = (await curPageRes.json())?.properties || {};
+
         const [{ data: macros }, { data: bio }, { data: supps }] = await Promise.all([
           supabase.from("v_daily_macro_totals").select("*").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
           supabase.from("biometrics_daily").select("scale_weight_kg, body_fat_pct").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
@@ -237,26 +266,37 @@ Deno.serve(async (req) => {
         ]);
 
         const patchProps: Record<string, unknown> = {};
+        const skipped: string[] = [];
+        const canWriteNum = (propName: string) => {
+          const hasExisting = curProps[propName]?.number !== null && curProps[propName]?.number !== undefined;
+          if (hasExisting && !allowOverwrite) { skipped.push(propName); return false; }
+          return true;
+        };
+
         if (macros && macros.total_kcal > 0) {
-          patchProps["Calories"] = { number: Math.round(macros.total_kcal) };
-          patchProps["Protein"] = { number: Math.round(macros.total_protein_g) };
-          patchProps["Carbs"] = { number: Math.round(macros.total_carbs_g) };
-          patchProps["Fat"] = { number: Math.round(macros.total_fat_g) };
+          if (canWriteNum("Calories")) patchProps["Calories"] = { number: Math.round(macros.total_kcal) };
+          if (canWriteNum("Protein")) patchProps["Protein"] = { number: Math.round(macros.total_protein_g) };
+          if (canWriteNum("Carbs")) patchProps["Carbs"] = { number: Math.round(macros.total_carbs_g) };
+          if (canWriteNum("Fat")) patchProps["Fat"] = { number: Math.round(macros.total_fat_g) };
         }
-        if (bio?.scale_weight_kg) {
+        if (bio?.scale_weight_kg && canWriteNum("Körpergewicht")) {
           patchProps["Körpergewicht"] = { number: Number(bio.scale_weight_kg) };
         }
-        if (bio?.body_fat_pct) {
+        if (bio?.body_fat_pct && canWriteNum("Körperfett")) {
           patchProps["Körperfett"] = { number: Number(bio.body_fat_pct) };
         }
         if (supps && supps.length > 0) {
-          const mappedTags = Array.from(
-            new Set(supps.map((s: any) => mapSupplementToNotionTag(s.supplement_definitions?.name)).filter(Boolean))
-          );
-          if (mappedTags.length > 0) {
-            patchProps["Supplements"] = { multi_select: mappedTags.map((name) => ({ name })) };
+          const existingTags: string[] = (curProps["Supplements"]?.multi_select || []).map((x: any) => x.name);
+          const mappedTags = supps
+            .map((s: any) => mapSupplementToNotionTag(s.supplement_definitions?.name))
+            .filter(Boolean) as string[];
+          // Merge (union) — NEVER deletes existing tags in Notion!
+          const mergedTags = Array.from(new Set([...existingTags, ...mappedTags]));
+          if (mergedTags.length > existingTags.length) {
+            patchProps["Supplements"] = { multi_select: mergedTags.map((name) => ({ name })) };
           }
         }
+        if (skipped.length) skippedExisting[dt] = skipped;
         if (Object.keys(patchProps).length === 0) continue;
 
         const pRes = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
@@ -276,7 +316,14 @@ Deno.serve(async (req) => {
       }
     }
 
-    return jsonResponse({ ok: true, mode, pulled: pulledCount, pulled_strength_sets: pulledStrengthCount, pushed: pushedCount });
+    return jsonResponse({
+      ok: true,
+      mode,
+      pulled: pulledCount,
+      pulled_strength_sets: pulledStrengthCount,
+      pushed: pushedCount,
+      skipped_existing_cells: skippedExisting,
+    });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
   }
