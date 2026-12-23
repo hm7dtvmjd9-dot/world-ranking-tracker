@@ -1,0 +1,20 @@
+project_id = "athletics-intelligence-hub"
+
+[api]
+enabled = true
+port = 54321
+
+[functions.analyze-meal]
+verify_jwt = true
+
+[functions.barcode-lookup]
+verify_jwt = true
+
+[functions.weekly-checkin]
+verify_jwt = true
+
+[functions.sync-notion]
+verify_jwt = true
+
+[functions.health-webhook]
+verify_jwt = false

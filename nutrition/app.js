@@ -1,0 +1,1141 @@
+/**
+ * Athletics Intelligence • Nutrition, Micronutrients, Supplements, Adaptive TDEE & Coach UI
+ * Cleanly separated from Domain Logic (`packages/nutrition-core/`) and Backend (`SupabaseAdapter`).
+ * Works immediately offline/local with Luka's calibrated 444-day MacroFactor + Whoop bootstrap,
+ * and seamlessly upgrades to live Supabase + Gemini Vision + 2-Way Notion + Apple HealthKit!
+ */
+
+import {
+  NUTRIENT_CATALOG,
+  estimateAdaptiveTdeeSeries,
+  scaleFoodToGrams,
+  aggregateDayNutrition,
+  computeDailyTargets,
+  buildWeeklyCheckinProposal,
+  HealthBridge,
+  SupabaseAdapter,
+} from "../packages/nutrition-core/index.js";
+
+const LOCAL_STATE_KEY = "luka_nutrition_local_v1";
+const THEME_KEY = "luka_nutrition_theme_v1";
+
+const sb = new SupabaseAdapter();
+const healthBridge = new HealthBridge({ apiClient: sb });
+
+let bootstrap = null;
+let tdeeSeries = [];
+let weightChartInst = null;
+let tdeeChartInst = null;
+let activeMicroCategory = "all";
+let pendingReview = null;
+let pendingPhotoBase64 = null;
+let pendingPhotoMime = "image/jpeg";
+
+// Local interactive state (persisted in localStorage, synced to Supabase when connected)
+function loadLocalState() {
+  const today = new Date().toISOString().slice(0, 10);
+  const defaults = {
+    selectedDate: today,
+    activePhaseIdx: 2, // Hallen-Vorbereitung & ZUL-Peak
+    loadTier: "high_jump_sprint",
+    trackingStatusByDate: {},
+    waterByDate: {},
+    checklistByDate: {},
+    mealsByDate: {},
+    suppsByDate: {},
+    customWeightsByDate: {},
+    customFoods: [],
+    acceptedTargets: null,
+  };
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "{}") };
+  } catch {
+    return defaults;
+  }
+}
+
+let state = loadLocalState();
+function saveLocalState() {
+  localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+// ---------- THEME PRESETS (Olympic Glass | Night | Calm) ----------
+function applyTheme(theme) {
+  const valid = ["olympic-glass", "night", "calm"].includes(theme) ? theme : "olympic-glass";
+  document.documentElement.setAttribute("data-theme", valid);
+  localStorage.setItem(THEME_KEY, valid);
+  document.querySelectorAll(".theme-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.setTheme === valid);
+  });
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", valid === "calm" ? "#F5F3EF" : valid === "night" ? "#121314" : "#070B11");
+  }
+  if (tdeeSeries.length) renderCharts();
+}
+
+// ---------- SCREEN NAVIGATION ----------
+function switchScreen(screenId) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${screenId}`));
+  document.querySelectorAll(".rail-btn[data-screen]").forEach((b) => b.classList.toggle("active", b.dataset.screen === screenId));
+  if (screenId === "tdee") setTimeout(renderCharts, 30);
+}
+
+// ---------- COMPUTE LIVE TIMELINE + TDEE ----------
+function recomputeTdee() {
+  const combined = [...(bootstrap.timeline || [])];
+  // Merge any local weights or logged days on top of timeline
+  const byDate = new Map(combined.map((r) => [r.date, { ...r }]));
+  const today = state.selectedDate;
+  if (!byDate.has(today)) {
+    const agg = getTodayAggregation();
+    byDate.set(today, {
+      date: today,
+      kcal: agg.macros.kcal > 0 ? agg.macros.kcal : null,
+      tracking_status: state.trackingStatusByDate[today] || (agg.macros.kcal > 0 ? "complete" : "partial_exclude_tdee"),
+      scale_weight_kg: state.customWeightsByDate[today]?.weight ?? null,
+    });
+  }
+  for (const [dt, wObj] of Object.entries(state.customWeightsByDate || {})) {
+    const existing = byDate.get(dt) || { date: dt, kcal: null, tracking_status: "partial_exclude_tdee" };
+    existing.scale_weight_kg = wObj.weight;
+    byDate.set(dt, existing);
+  }
+  const sorted = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  tdeeSeries = estimateAdaptiveTdeeSeries(sorted, {
+    windowDays: 21,
+    priorTdee: bootstrap.athlete.prior_tdee_kcal || 2504,
+  });
+}
+
+function getActivePhase() {
+  const phases = bootstrap?.season_phases || [];
+  return phases[state.activePhaseIdx] || phases[0];
+}
+
+function getLatestTdeePoint() {
+  return tdeeSeries[tdeeSeries.length - 1] || { tdee_estimated_kcal: 2504, trend_weight_kg: 83.6, scale_weight_kg: 83.6, confidence_level: "high" };
+}
+
+function getAllFoods() {
+  return [...(state.customFoods || []), ...(bootstrap?.starter_foods || [])];
+}
+
+function getTodayMeals() {
+  return state.mealsByDate[state.selectedDate] || [];
+}
+
+function getTodaySupplements() {
+  const takenMap = state.suppsByDate[state.selectedDate] || {};
+  return (bootstrap?.supplement_stack || []).map((s) => ({
+    ...s,
+    taken: Boolean(takenMap[s.name]),
+    dose_multiplier: 1,
+  }));
+}
+
+function getTodayAggregation() {
+  const meals = getTodayMeals();
+  const supps = getTodaySupplements().filter((s) => s.taken);
+  return aggregateDayNutrition(meals, supps);
+}
+
+function getTodayTargets() {
+  const pt = getLatestTdeePoint();
+  return computeDailyTargets({
+    tdeeKcal: state.acceptedTargets?.tdeeKcal || pt.tdee_estimated_kcal || 2504,
+    trendWeightKg: pt.trend_weight_kg || 83.6,
+    seasonPhase: getActivePhase(),
+    loadTier: state.loadTier,
+    proteinGPerKg: bootstrap.athlete.default_protein_g_per_kg || 2.1,
+    minFatGPerKg: bootstrap.athlete.min_fat_g_per_kg || 0.8,
+  });
+}
+
+// ---------- RENDER: SCREEN 1 (TODAY) ----------
+function renderToday() {
+  const dt = state.selectedDate;
+  const targets = getTodayTargets();
+  const agg = getTodayAggregation();
+  const pt = getLatestTdeePoint();
+  const phase = getActivePhase();
+
+  document.getElementById("todayDateLabel").textContent =
+    new Date(dt + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).toUpperCase();
+
+  const remKcal = Math.max(0, Math.round(targets.targetKcal - agg.macros.kcal));
+  document.getElementById("todayHeadline").innerHTML =
+    `${phase.name}. <span class="accent-part">Ziel heute ${targets.targetKcal} kcal (${remKcal} kcal offen).</span>`;
+
+  document.getElementById("todayFacts").innerHTML = `
+    <span>Adaptiver TDEE <strong>${pt.tdee_estimated_kcal} kcal</strong></span><span class="sep">/</span>
+    <span>Trend-Gewicht <strong>${(pt.trend_weight_kg || 83.6).toFixed(2)} kg</strong> (Korridor 79–82 kg)</span><span class="sep">/</span>
+    <span>Protein-Ziel <strong>${targets.proteinG} g</strong> (2,1 g/kg)</span>
+  `;
+
+  // Tracking status badge
+  const tStatus = state.trackingStatusByDate[dt] || "complete";
+  const badge = document.getElementById("todayTrackingBadge");
+  const toggleBtn = document.getElementById("toggleIncompleteDayBtn");
+  if (tStatus === "partial_exclude_tdee") {
+    badge.className = "pill-tag warn";
+    badge.textContent = "Unvollständig (aus TDEE exkludiert)";
+    toggleBtn.textContent = "Wieder als vollständig werten";
+  } else {
+    badge.className = "pill-tag ok";
+    badge.textContent = "Vollständig (TDEE aktiv)";
+    toggleBtn.textContent = "Tag als unvollständig markieren";
+  }
+
+  // Macro Rings
+  const rings = [
+    { label: "Kalorien", val: Math.round(agg.macros.kcal), target: targets.targetKcal, unit: "kcal", color: "var(--accent)" },
+    { label: "Protein", val: Math.round(agg.macros.protein_g), target: targets.proteinG, unit: "g", color: "var(--c-protein)" },
+    { label: "Carbs", val: Math.round(agg.macros.carbs_g), target: targets.carbsG, unit: "g", color: "var(--c-carbs)" },
+    { label: "Fett", val: Math.round(agg.macros.fat_g), target: targets.fatG, unit: "g", color: "var(--c-fat)" },
+  ];
+  const r = 30;
+  const circ = 2 * Math.PI * r;
+  document.getElementById("macroRingsContainer").innerHTML = rings
+    .map((m) => {
+      const pct = Math.min(1, m.target > 0 ? m.val / m.target : 0);
+      const offset = circ * (1 - pct);
+      return `
+      <div class="ring-box">
+        <svg class="ring-svg" viewBox="0 0 76 76">
+          <circle class="ring-bg" cx="38" cy="38" r="${r}" />
+          <circle class="ring-fg" cx="38" cy="38" r="${r}" stroke="${m.color}"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+        </svg>
+        <div style="font-size:15px;font-weight:700;margin-top:-2px">${m.val} <span style="font-size:11px;color:var(--text-muted)">/ ${m.target} ${m.unit}</span></div>
+        <div style="font-size:11.5px;color:var(--text-secondary)">${m.label}</div>
+      </div>`;
+    })
+    .join("");
+
+  document.getElementById("waterMlVal").textContent = `${state.waterByDate[dt] || 0} ml`;
+  document.getElementById("todayFiberSummary").textContent = `Ballaststoffe: ${agg.macros.fiber_g} g / ${targets.fiberG} g`;
+
+  // Periodization box
+  const pBox = document.getElementById("periodizationDetailBox");
+  pBox.innerHTML = `
+    <strong>${targets.loadTierLabel}:</strong> Kalorienziel <strong>${targets.targetKcal} kcal</strong>
+    (TDEE ${pt.tdee_estimated_kcal} ${targets.dailyRateOffset >= 0 ? "+" : ""}${targets.dailyRateOffset} Ziel-Rate · Last-Shift integriert).<br/>
+    Makros: <strong style="color:var(--c-protein)">${targets.proteinG} g P</strong> ·
+    <strong style="color:var(--c-carbs)">${targets.carbsG} g C</strong> ·
+    <strong style="color:var(--c-fat)">${targets.fatG} g F</strong> ·
+    Wasser-Ziel <strong style="color:var(--c-water)">${(targets.waterMl / 1000).toFixed(1)} L</strong>.<br/>
+    <span style="color:var(--text-muted)">${phase.notes || ""}</span>
+  `;
+  document.getElementById("deficitGuardNote").textContent = targets.deficitBlocked
+    ? "Defizit-Sperre aktiv (Wettkampf/Tapering)"
+    : `Zielrate: ${phase.target_rate_kg_per_week} kg/Woche`;
+
+  // Meals list
+  const meals = getTodayMeals();
+  document.getElementById("mealCountPill").textContent = `${meals.length} Einträge`;
+  document.getElementById("todayUndeclaredNote").textContent =
+    `${agg.macros.undeclared_macro_items} Produkte ohne Mikronährstoff-Angabe`;
+  const mList = document.getElementById("todayMealsList");
+  if (!meals.length) {
+    mList.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:10px 0">Noch keine Mahlzeiten heute geloggt. Tippe oben auf <strong>„+ Mahlzeit“</strong> oder wähle einen Favoriten im Food-Log.</div>`;
+  } else {
+    mList.innerHTML = meals
+      .map(
+        (it, idx) => `
+      <div class="meal-row">
+        <div>
+          <div style="font-size:13px;font-weight:600">${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${it.grams} g)</span></div>
+          <div class="meal-meta">${Math.round(it.kcal)} kcal · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g ${it.micro_source === "undeclared" ? '· <span style="color:var(--c-warn)">Mikros n.d.</span>' : ""}</div>
+        </div>
+        <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen">✕</button>
+      </div>`
+      )
+      .join("");
+    mList.querySelectorAll("[data-del-meal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const list = getTodayMeals();
+        list.splice(Number(btn.dataset.delMeal), 1);
+        state.mealsByDate[dt] = list;
+        saveLocalState();
+        renderAll();
+      });
+    });
+  }
+
+  // Daily Non-Negotiables Checklist
+  const nonNegs = [
+    { id: "protein", label: `Protein ≥ ${Math.round(targets.proteinG * 0.95)} g`, auto: agg.macros.protein_g >= targets.proteinG * 0.95 },
+    { id: "supplements", label: "Basis-Supplements komplett", auto: getTodaySupplements().filter((s) => s.taken).length >= 5 },
+    { id: "water", label: "Flüssigkeit ≥ 2,5 L", auto: (state.waterByDate[dt] || 0) >= 2500 },
+    { id: "blackroll", label: "Blackroll / Mobility (+6,95 % Rec)", auto: false },
+    { id: "sleep_mask", label: "Schlafmaske & Schlafhygiene (+4,0 %)", auto: false },
+  ];
+  const savedChecks = state.checklistByDate[dt] || {};
+  let doneCnt = 0;
+  document.getElementById("dailyChecklist").innerHTML = nonNegs
+    .map((item) => {
+      const checked = savedChecks[item.id] !== undefined ? Boolean(savedChecks[item.id]) : item.auto;
+      if (checked) doneCnt++;
+      return `
+      <div class="check-item ${checked ? "checked" : ""}" data-check-id="${item.id}">
+        <span style="font-size:12.5px;font-weight:600">${item.label}</span>
+        <span class="check-box">${checked ? "✓" : ""}</span>
+      </div>`;
+    })
+    .join("");
+  document.getElementById("checklistScorePill").textContent = `${doneCnt} / ${nonNegs.length}`;
+  document.querySelectorAll("[data-check-id]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.checkId;
+      state.checklistByDate[dt] = state.checklistByDate[dt] || {};
+      state.checklistByDate[dt][id] = !el.classList.contains("checked");
+      saveLocalState();
+      renderToday();
+    });
+  });
+
+  renderBodyMap();
+}
+
+function renderBodyMap() {
+  const bm = bootstrap?.strength_body_map_28d || {};
+  const heatColor = (sets) => {
+    if (sets >= 22) return "#FF4D5E";
+    if (sets >= 15) return "#FF9F43";
+    if (sets >= 8) return "#FFD166";
+    return "#475569";
+  };
+
+  document.getElementById("bodyMapSvg").innerHTML = `
+    <!-- Stylized Athletic Silhouette (Front + Back combined zones) -->
+    <circle cx="90" cy="22" r="14" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" />
+    <!-- Upper Back / Shoulders -->
+    <rect x="56" y="42" width="68" height="26" rx="11" fill="${heatColor(bm.upper_back?.hard_sets || 0)}" opacity="0.88" />
+    <!-- Core / Trunk -->
+    <rect x="66" y="70" width="48" height="40" rx="10" fill="${heatColor(bm.core?.hard_sets || 0)}" opacity="0.90" />
+    <!-- Glutes / Hips -->
+    <rect x="60" y="112" width="60" height="24" rx="10" fill="${heatColor(bm.glutes?.hard_sets || 0)}" opacity="0.95" />
+    <!-- Quads & Hamstrings (Left & Right Thighs) -->
+    <rect x="60" y="139" width="25" height="44" rx="10" fill="${heatColor(bm.quads?.hard_sets || 0)}" opacity="0.92" />
+    <rect x="95" y="139" width="25" height="44" rx="10" fill="${heatColor(bm.hamstrings?.hard_sets || 0)}" opacity="0.92" />
+    <!-- Calves & Tibialis -->
+    <rect x="63" y="186" width="20" height="36" rx="8" fill="${heatColor(bm.calves?.hard_sets || 0)}" opacity="0.90" />
+    <rect x="97" y="186" width="20" height="36" rx="8" fill="${heatColor(bm.tibialis?.hard_sets || 0)}" opacity="0.85" />
+  `;
+
+  const topMuscles = ["glutes", "quads", "core", "hamstrings", "calves", "tibialis"];
+  document.getElementById("bodyMapLegend").innerHTML = topMuscles
+    .filter((k) => bm[k])
+    .map((k) => {
+      const m = bm[k];
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:${heatColor(m.hard_sets)}"></span>${k.charAt(0).toUpperCase() + k.slice(1)}</span>
+        <strong>${m.hard_sets} Sätze</strong>
+      </div>`;
+    })
+    .join("");
+}
+
+// ---------- RENDER: SCREEN 2 (FOOD LOGGING) ----------
+function renderFavorites(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const foods = getAllFoods().filter((f) => !q || f.name.toLowerCase().includes(q) || (f.brand || "").toLowerCase().includes(q));
+  document.getElementById("favCountPill").textContent = `${foods.length} Lebensmittel`;
+  document.getElementById("favoritesList").innerHTML = foods
+    .map(
+      (f, idx) => `
+    <div class="meal-row">
+      <div>
+        <div style="font-size:13px;font-weight:600">${f.name}
+          <span class="pill-tag" style="margin-left:4px;font-size:10px;padding:2px 7px">${f.micro_completeness === "full" ? "USDA Mikros ✓" : "EU-Etikett (Mikros n.d.)"}</span>
+        </div>
+        <div class="meal-meta">${f.serving_label || `${f.serving_default_g} g`} · ${Math.round((f.kcal_per_100g * f.serving_default_g) / 100)} kcal · P ${((f.protein_g * f.serving_default_g) / 100).toFixed(1)}g · C ${((f.carbs_g * f.serving_default_g) / 100).toFixed(1)}g</div>
+      </div>
+      <button class="btn-pill sm primary" data-quick-add-food="${idx}">+ Loggen</button>
+    </div>`
+    )
+    .join("");
+
+  document.querySelectorAll("[data-quick-add-food]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const food = foods[Number(btn.dataset.quickAddFood)];
+      logFoodItem(food, food.serving_default_g || 100, 1.0);
+    });
+  });
+}
+
+function logFoodItem(food, grams, confidence = 1.0) {
+  const scaled = scaleFoodToGrams(food, grams);
+  const dt = state.selectedDate;
+  const entry = {
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    logged_at: new Date().toISOString(),
+    meal_slot: document.getElementById("mealSlotSelect")?.value || "lunch",
+    item_name: food.name,
+    grams: Number(grams),
+    confidence_score: confidence,
+    micro_source: food.micro_completeness === "macros_only" ? "undeclared" : "direct",
+    ...scaled,
+  };
+  state.mealsByDate[dt] = state.mealsByDate[dt] || [];
+  state.mealsByDate[dt].push(entry);
+  saveLocalState();
+  // Fire-and-forget Apple HealthKit write when running inside native Capacitor
+  healthBridge.writeMealToAppleHealth(entry).catch(() => {});
+  showToast(`${food.name} (${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
+  renderAll();
+}
+
+function renderReviewPanel() {
+  const box = document.getElementById("reviewItemsContainer");
+  const fqBox = document.getElementById("reviewFollowups");
+  const actRow = document.getElementById("reviewActionsRow");
+  const statusPill = document.getElementById("reviewStatusPill");
+
+  if (!pendingReview || !pendingReview.items.length) {
+    statusPill.textContent = "Bereit";
+    fqBox.innerHTML = "";
+    actRow.style.display = "none";
+    document.getElementById("reviewTotalsLabel").textContent = "—";
+    box.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:12px 0">Lade ein Foto hoch oder nutze eine Textnotiz — hier erscheinen die erkannten Zutaten mit Grammzahlen zum 1-Klick-Bestätigen.</div>`;
+    return;
+  }
+
+  statusPill.className = "pill-tag ok";
+  statusPill.textContent = `${pendingReview.items.length} Komponenten erkannt`;
+  actRow.style.display = "flex";
+
+  // Calorie-trap follow-up questions (oil, butter, sauces)
+  fqBox.innerHTML = (pendingReview.followup_questions || [])
+    .map(
+      (q, i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:12px">
+      <span><strong>Rückfrage:</strong> ${q.question}</span>
+      <button class="btn-pill sm" data-add-trap="${i}">+ ${q.suggested_item.name_de} (${q.suggested_item.estimated_grams} g)</button>
+    </div>`
+    )
+    .join("");
+
+  fqBox.querySelectorAll("[data-add-trap]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const trap = pendingReview.followup_questions[Number(btn.dataset.addTrap)];
+      const oilFood = getAllFoods().find((f) => f.name.toLowerCase().includes("olivenöl")) || {
+        name: trap.suggested_item.name_de,
+        kcal_per_100g: 884,
+        protein_g: 0,
+        carbs_g: 0,
+        fat_g: 100,
+        micro_completeness: "full",
+        micronutrients_per_100g: { vit_e_mg: 14.3, vit_k_mcg: 60.2 },
+      };
+      pendingReview.items.push({
+        name_de: oilFood.name,
+        estimated_grams: trap.suggested_item.estimated_grams,
+        confidence: 0.95,
+        matched_food: oilFood,
+      });
+      pendingReview.followup_questions.splice(Number(btn.dataset.addTrap), 1);
+      renderReviewPanel();
+    });
+  });
+
+  let totKcal = 0, totP = 0;
+  box.innerHTML = pendingReview.items
+    .map((it, i) => {
+      const f = it.matched_food;
+      const sc = f ? scaleFoodToGrams(f, it.estimated_grams) : { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
+      totKcal += sc.kcal;
+      totP += sc.protein_g;
+      return `
+      <div class="meal-row">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600">${f ? f.name : it.name_de}
+            <span class="pill-tag" style="font-size:10px;padding:2px 6px;margin-left:4px">${Math.round((it.confidence || 0.85) * 100)}% Konfidenz</span>
+          </div>
+          <div class="meal-meta">${Math.round(sc.kcal)} kcal · P ${sc.protein_g}g · C ${sc.carbs_g}g · F ${sc.fat_g}g</div>
+        </div>
+        <input type="number" min="5" step="5" value="${it.estimated_grams}" data-rev-grams="${i}" class="input-field" style="width:82px;padding:6px 8px;text-align:right" />
+        <span style="font-size:12px;color:var(--text-muted)">g</span>
+        <button class="btn-pill sm" data-rev-del="${i}">✕</button>
+      </div>`;
+    })
+    .join("");
+
+  document.getElementById("reviewTotalsLabel").textContent = `Gesamt: ${Math.round(totKcal)} kcal · ${totP.toFixed(1)} g Protein`;
+
+  box.querySelectorAll("[data-rev-grams]").forEach((inp) => {
+    inp.addEventListener("change", () => {
+      pendingReview.items[Number(inp.dataset.revGrams)].estimated_grams = Math.max(1, Number(inp.value) || 0);
+      renderReviewPanel();
+    });
+  });
+  box.querySelectorAll("[data-rev-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pendingReview.items.splice(Number(btn.dataset.revDel), 1);
+      renderReviewPanel();
+    });
+  });
+}
+
+// ---------- RENDER: SCREEN 3 (MICROS & SUPPLEMENTS) ----------
+function renderMicrosAndSupps() {
+  const dt = state.selectedDate;
+  const supps = getTodaySupplements();
+  const agg = getTodayAggregation();
+
+  const takenCount = supps.filter((s) => s.taken).length;
+  document.getElementById("suppTakenSummary").textContent = `${takenCount} / ${supps.length} genommen`;
+
+  const slotLabel = { morning: "Morgens", pre_workout: "Pre-Workout", post_workout: "Post-Workout", evening: "Abends" };
+  document.getElementById("supplementStackList").innerHTML = supps
+    .map(
+      (s) => `
+    <div class="check-item ${s.taken ? "checked" : ""}" data-supp-name="${s.name}">
+      <div>
+        <div style="font-size:13px;font-weight:600">${s.name} <span class="pill-tag" style="font-size:10px;padding:2px 7px;margin-left:4px">${slotLabel[s.timing_slot] || s.timing_slot}</span></div>
+        <div style="font-size:11px;color:var(--text-muted)">${s.default_dose_amount} ${s.default_dose_unit} · ${s.notes || ""}</div>
+      </div>
+      <span class="check-box">${s.taken ? "✓" : ""}</span>
+    </div>`
+    )
+    .join("");
+
+  document.querySelectorAll("[data-supp-name]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const name = el.dataset.suppName;
+      state.suppsByDate[dt] = state.suppsByDate[dt] || {};
+      state.suppsByDate[dt][name] = !state.suppsByDate[dt][name];
+      saveLocalState();
+      renderAll();
+    });
+  });
+
+  // Alerts
+  const alertPill = document.getElementById("microAlertsPill");
+  const alertBox = document.getElementById("microAlertsBox");
+  if (agg.alerts.length > 0) {
+    alertPill.className = "pill-tag danger";
+    alertPill.textContent = `${agg.alerts.length} Upper-Limit Warnung(en)`;
+    alertBox.innerHTML = agg.alerts
+      .map(
+        (a) => `<div style="padding:9px 12px;border-radius:12px;background:rgba(255,92,122,0.14);border:1px solid rgba(255,92,122,0.4);font-size:12px;color:var(--text-primary)"><strong>Upper-Limit Hinweis:</strong> ${a.message}</div>`
+      )
+      .join("");
+  } else {
+    alertPill.className = "pill-tag ok";
+    alertPill.textContent = "Alle Upper Limits sicher";
+    alertBox.innerHTML = "";
+  }
+
+  // Matrix
+  const list = NUTRIENT_CATALOG.filter((n) => activeMicroCategory === "all" || n.category === activeMicroCategory);
+  document.getElementById("microMatrixContainer").innerHTML = list
+    .map((def) => {
+      const m = agg.micros[def.key];
+      const maxBar = m.target > 0 ? m.target : (m.upperLimit || 100);
+      const foodPct = Math.min(100, (m.fromFood / maxBar) * 100);
+      const suppPct = Math.min(100 - foodPct, (m.fromSupplements / maxBar) * 100);
+      const isOverUl = m.status === "upper_limit";
+
+      return `
+      <div class="micro-row">
+        <div class="micro-row-top">
+          <strong>${m.name}</strong>
+          <span style="font-weight:700;color:${isOverUl ? "var(--c-danger)" : "var(--text-primary)"}">
+            ${m.total} ${m.unit}
+            <span style="color:var(--text-muted);font-weight:500">${m.target > 0 ? `/ ${m.target} ${m.unit} (${m.pctTarget}%)` : (m.upperLimit ? `UL ${m.upperLimit} ${m.unit}` : "")}</span>
+          </span>
+        </div>
+        <div class="bar-track">
+          ${isOverUl
+            ? `<div class="bar-fill-danger" style="width:100%"></div>`
+            : `<div class="bar-fill-food" style="width:${foodPct.toFixed(1)}%"></div><div class="bar-fill-supp" style="width:${suppPct.toFixed(1)}%"></div>`
+          }
+        </div>
+        <div class="micro-sub">
+          <span>Nahrung: <strong>${m.fromFood} ${m.unit}</strong> · Supplements: <strong style="color:var(--c-sleep)">${m.fromSupplements} ${m.unit}</strong></span>
+          <span>${m.undeclaredCount > 0 ? `⚠ ${m.undeclaredCount} Produkt(e) ohne Angabe` : (m.upperLimit ? `UL: ${m.upperLimit} ${m.unit}` : "")}</span>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+// ---------- RENDER: SCREEN 4 (TDEE & CHARTS) ----------
+function renderTdeeScreen() {
+  const pt = getLatestTdeePoint();
+  const val = bootstrap.validation || {};
+
+  document.getElementById("tdeeCurrentVal").innerHTML = `${pt.tdee_estimated_kcal}<span class="unit">kcal</span>`;
+  document.getElementById("tdeeConfPill").textContent = `Konfidenz: ${(pt.confidence_level || "high").toUpperCase()}`;
+  document.getElementById("trendWeightVal").innerHTML = `${(pt.trend_weight_kg || 83.6).toFixed(2)}<span class="unit">kg</span>`;
+  document.getElementById("scaleWeightSub").textContent = pt.scale_weight_kg
+    ? `Letzte Waage: ${pt.scale_weight_kg.toFixed(2)} kg · Δ zum Korridor (82 kg): ${(pt.trend_weight_kg - 82).toFixed(2)} kg`
+    : "Kein Wiegewert heute";
+
+  document.getElementById("tdeeFacts").innerHTML = `
+    <span>Validierung 444d MacroFactor: <strong>Trend-Gewicht MAE ${val.trend_weight_mae_kg} kg</strong></span><span class="sep">/</span>
+    <span>60d TDEE MAE <strong>${val.tdee_mae_last_60d_kcal} kcal</strong></span><span class="sep">/</span>
+    <span>Fenster: <strong>21 Tage rollend</strong></span>
+  `;
+  document.getElementById("tdeeMaePill").textContent = `60d MAE ${val.tdee_mae_last_60d_kcal || 130} kcal`;
+  document.getElementById("mfValidationBadge").textContent =
+    `Kalibriert vs. 444d MacroFactor (Engine ${val.latest_engine_tdee} vs. MF ${val.latest_mf_expenditure} kcal)`;
+
+  renderCharts();
+}
+
+function renderCharts() {
+  if (!window.Chart || !tdeeSeries.length) return;
+  const slice = tdeeSeries.slice(-90);
+  const labels = slice.map((r) => r.date.slice(5));
+  const isLight = document.documentElement.getAttribute("data-theme") === "calm";
+  const gridCol = isLight ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.08)";
+  const tickCol = isLight ? "#5C5B57" : "#94A3B8";
+
+  const wCanvas = document.getElementById("weightChart");
+  if (wCanvas) {
+    if (weightChartInst) weightChartInst.destroy();
+    weightChartInst = new Chart(wCanvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "EWMA Trend-Gewicht (kg)",
+            data: slice.map((r) => r.trend_weight_kg),
+            borderColor: "#2DD4BF",
+            borderWidth: 2.5,
+            pointRadius: 0,
+            tension: 0.3,
+          },
+          {
+            label: "Waage (kg)",
+            data: slice.map((r) => r.scale_weight_kg),
+            borderColor: "rgba(148,163,184,0.45)",
+            backgroundColor: "rgba(148,163,184,0.65)",
+            showLine: false,
+            pointRadius: 3,
+          },
+          {
+            label: "Korridor-Obergrenze (82,0 kg)",
+            data: slice.map(() => 82.0),
+            borderColor: "rgba(62,224,143,0.55)",
+            borderDash: [6, 5],
+            borderWidth: 1.5,
+            pointRadius: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: tickCol, boxWidth: 12, font: { family: "Manrope", size: 11 } } } },
+        scales: {
+          x: { ticks: { color: tickCol, maxTicksLimit: 8 }, grid: { color: gridCol } },
+          y: { ticks: { color: tickCol }, grid: { color: gridCol } },
+        },
+      },
+    });
+  }
+
+  const tCanvas = document.getElementById("tdeeChart");
+  if (tCanvas) {
+    if (tdeeChartInst) tdeeChartInst.destroy();
+    const mfByDate = new Map((bootstrap.timeline || []).map((r) => [r.date, r.mf_expenditure_kcal]));
+    tdeeChartInst = new Chart(tCanvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Adaptive TDEE Engine (kcal)",
+            data: slice.map((r) => r.tdee_estimated_kcal),
+            borderColor: "#6B93FF",
+            borderWidth: 2.5,
+            pointRadius: 0,
+            tension: 0.25,
+          },
+          {
+            label: "MacroFactor Referenz (kcal)",
+            data: slice.map((r) => mfByDate.get(r.date) ?? null),
+            borderColor: "#FF9F43",
+            borderDash: [5, 4],
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: tickCol, boxWidth: 12, font: { family: "Manrope", size: 11 } } } },
+        scales: {
+          x: { ticks: { color: tickCol, maxTicksLimit: 8 }, grid: { color: gridCol } },
+          y: { ticks: { color: tickCol }, grid: { color: gridCol } },
+        },
+      },
+    });
+  }
+}
+
+// ---------- RENDER: SCREEN 5 (WEEKLY CHECK-IN & GEMINI COACH) ----------
+function renderCoachScreen() {
+  const phase = getActivePhase();
+  const proposal = buildWeeklyCheckinProposal({
+    tdeeSeries,
+    seasonPhase: phase,
+    profile: bootstrap.athlete,
+  });
+
+  if (proposal) {
+    document.getElementById("weeklyCheckinBox").innerHTML = `
+      <div class="meal-row">
+        <span>Adaptiver 7d Ø TDEE</span>
+        <strong>${proposal.avg_tdee_kcal} kcal <span style="color:var(--text-muted)">(${proposal.delta_tdee_7d_kcal >= 0 ? "+" : ""}${proposal.delta_tdee_7d_kcal} kcal vs. Vorwoche)</span></strong>
+      </div>
+      <div class="meal-row">
+        <span>Trend-Gewicht (7d)</span>
+        <strong>${proposal.trend_weight_start_kg ?? "—"} → ${proposal.trend_weight_end_kg ?? "—"} kg</strong>
+      </div>
+      <div class="meal-row">
+        <span>Empfohlene Basis-Ziele (${phase.name})</span>
+        <strong>${proposal.recommended_kcal} kcal · <span style="color:var(--c-protein)">${proposal.recommended_protein_g}g P</span> · <span style="color:var(--c-carbs)">${proposal.recommended_carbs_g}g C</span> · <span style="color:var(--c-fat)">${proposal.recommended_fat_g}g F</span></strong>
+      </div>
+    `;
+
+    // Local data-grounded coach summary (upgraded live via Gemini Edge Function when Supabase is connected!)
+    const reportBox = document.getElementById("geminiCoachReportBox");
+    if (!reportBox.dataset.liveGemini) {
+      reportBox.innerHTML = `
+        <p style="margin-bottom:8px"><strong>Daten-Diagnose (${phase.name}):</strong> Dein geschätzter TDEE liegt bei <strong>${proposal.avg_tdee_kcal} kcal</strong> bei einem Trend-Gewicht von <strong>${proposal.trend_weight_end_kg} kg</strong> (Korridor-Ziel: 79–82 kg).</p>
+        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px">
+          <li><strong>Protein-Hebel:</strong> Im November lagst du bei Ø 138 g/Tag (1,65 g/kg). Mit dem neuen Wochenziel von <strong>${proposal.recommended_protein_g} g/Tag (2,1 g/kg)</strong> schützt du Schnellkraft &amp; FCT-Power beim sanften Cut.</li>
+          <li><strong>Fett vs. Carbs:</strong> Halte Fett nahe am Minimum (<strong>${proposal.recommended_fat_g} g</strong>) und schiebe die freien Kalorien gezielt als Carbs an deine <strong>Sprung-/ZUL-Tage</strong> (~${proposal.recommended_carbs_g + 45} g).</li>
+          <li><strong>Zink-Check (Upper Limit):</strong> Mit Zink Bisglycinat (25 mg) + Orthomol Sport (5 mg) + Nahrung landest du nahe am 40 mg UL — Zink-Kapsel an vollen Orthomol-Tagen ggf. nur jeden 2. Tag nehmen.</li>
+          <li><strong>Saison-Regel:</strong> Ab <strong>10.01.2027 (Hallensaison FFM / Luxemburg / Gorzów)</strong> sperrt die Engine automatisch jedes Defizit auf Erhalt/Performance!</li>
+        </ul>
+      `;
+    }
+  }
+
+  // Season Phases Timeline
+  document.getElementById("seasonPhasesTimeline").innerHTML = (bootstrap.season_phases || [])
+    .map(
+      (p, idx) => `
+    <div style="padding:12px 14px;border-radius:16px;background:var(--border-subtle);border:1px solid ${idx === state.activePhaseIdx ? "var(--accent)" : "var(--border-card)"}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+        <strong style="font-size:13px">${p.name}</strong>
+        <span class="pill-tag ${p.allow_deficit ? "accent" : "ok"}" style="font-size:10px">${p.allow_deficit ? "Cut erlaubt" : "Defizit gesperrt"}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px">${p.start_date} → ${p.end_date} · ${p.target_rate_kg_per_week} kg/Wo</div>
+      <div style="font-size:11.5px;color:var(--text-secondary)">${p.notes}</div>
+    </div>`
+    )
+    .join("");
+}
+
+// ---------- RENDER: SCREEN 6 (SYNC & SETUP) ----------
+function renderSyncScreen() {
+  const ds = bootstrap.data_sources || {};
+  const isConn = sb.isConnected();
+
+  const connPill = document.getElementById("connectionPill");
+  const authPill = document.getElementById("sbAuthPill");
+  if (isConn) {
+    connPill.className = "pill-tag ok";
+    connPill.textContent = "Supabase Live verbunden";
+    authPill.className = "pill-tag ok";
+    authPill.textContent = `Verbunden (${sb.session?.user?.email || "Single-User"})`;
+  } else {
+    connPill.className = "pill-tag warn";
+    connPill.textContent = "Lokal + Historie (Supabase bereit)";
+    authPill.className = "pill-tag warn";
+    authPill.textContent = sb.isConfigured() ? "Konfiguriert · Login ausstehend" : "Noch nicht verbunden";
+  }
+
+  document.getElementById("healthBridgeModePill").textContent = healthBridge.getModeLabel();
+  document.getElementById("sbUrlInput").value = sb.config.url || "";
+  document.getElementById("sbAnonInput").value = sb.config.anonKey || "";
+
+  const rows = [
+    { name: "MacroFactor Historie", status: `${ds.macrofactor_days} Tage (${ds.macrofactor_range?.[0]} – ${ds.macrofactor_range?.[1]})`, ok: true },
+    { name: "Whoop HRV / Recovery / Sleep", status: `${ds.whoop_days} Tage (${ds.whoop_range?.[0]} – ${ds.whoop_range?.[1]})`, ok: true },
+    { name: "Trainings-Logs (Sheet / Notion)", status: `${ds.sheet_days} Einträge bis ${ds.sheet_range?.[1]}`, ok: true },
+    { name: "Meeting-Kalender Triage", status: `${ds.meeting_triage_count} Status-Einträge im Seed enthalten`, ok: true },
+    { name: "Supabase Live DB & Edge Functions", status: isConn ? "Aktiv & synchronisiert" : "Seed SQL fertig — 1× einrichten", ok: isConn },
+    { name: "Apple Health Bridge", status: healthBridge.getModeLabel(), ok: true },
+  ];
+  document.getElementById("dataSourcesList").innerHTML = rows
+    .map(
+      (r) => `
+    <div class="meal-row">
+      <span style="font-size:13px;font-weight:600"><span class="source-dot ${r.ok ? "" : "warn"}" style="margin-right:8px"></span>${r.name}</span>
+      <span style="font-size:12px;color:var(--text-secondary)">${r.status}</span>
+    </div>`
+    )
+    .join("");
+}
+
+function renderAll() {
+  recomputeTdee();
+  renderToday();
+  renderFavorites(document.getElementById("foodSearchInput")?.value || "");
+  renderReviewPanel();
+  renderMicrosAndSupps();
+  renderTdeeScreen();
+  renderCoachScreen();
+  renderSyncScreen();
+}
+
+// ---------- EVENT WIRING ----------
+function wireEvents() {
+  // Navigation
+  document.querySelectorAll(".rail-btn[data-screen]").forEach((b) => {
+    b.addEventListener("click", () => switchScreen(b.dataset.screen));
+  });
+  document.getElementById("quickGoLogBtn").addEventListener("click", () => switchScreen("log"));
+
+  // Themes
+  document.querySelectorAll(".theme-pill").forEach((b) => {
+    b.addEventListener("click", () => applyTheme(b.dataset.setTheme));
+  });
+
+  // Water quick add
+  document.querySelectorAll("[data-add-water]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const dt = state.selectedDate;
+      state.waterByDate[dt] = (state.waterByDate[dt] || 0) + Number(b.dataset.addWater);
+      saveLocalState();
+      renderToday();
+      showToast(`+${b.dataset.addWater} ml Wasser`);
+    });
+  });
+
+  // Incomplete day toggle
+  document.getElementById("toggleIncompleteDayBtn").addEventListener("click", () => {
+    const dt = state.selectedDate;
+    state.trackingStatusByDate[dt] =
+      state.trackingStatusByDate[dt] === "partial_exclude_tdee" ? "complete" : "partial_exclude_tdee";
+    saveLocalState();
+    renderAll();
+    showToast(
+      state.trackingStatusByDate[dt] === "partial_exclude_tdee"
+        ? "Tag aus TDEE-Berechnung ausgeschlossen (compliance-neutral)"
+        : "Tag wieder als vollständig markiert"
+    );
+  });
+
+  // Season phase & Load tier selectors
+  document.getElementById("seasonPhaseSelect").addEventListener("change", (e) => {
+    state.activePhaseIdx = Number(e.target.value);
+    saveLocalState();
+    renderAll();
+  });
+  document.getElementById("loadTierSelect").addEventListener("change", (e) => {
+    state.loadTier = e.target.value;
+    saveLocalState();
+    renderAll();
+  });
+
+  // Food search
+  document.getElementById("foodSearchInput").addEventListener("input", (e) => renderFavorites(e.target.value));
+
+  // Photo input preview + base64
+  document.getElementById("mealPhotoInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    pendingPhotoMime = file.type || "image/jpeg";
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingPhotoBase64 = String(reader.result);
+      document.getElementById("mealPhotoPreview").src = pendingPhotoBase64;
+      document.getElementById("mealPhotoPreviewWrap").style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Analyze meal (Live Supabase Gemini Edge Function OR local smart keyword preview)
+  document.getElementById("analyzeMealBtn").addEventListener("click", async () => {
+    const note = document.getElementById("mealNoteInput").value.trim();
+    if (!pendingPhotoBase64 && !note) {
+      showToast("Bitte erst ein Foto auswählen oder eine kurze Notiz eingeben.");
+      return;
+    }
+    if (sb.isConnected()) {
+      showToast("Analysiere mit Gemini Flash + USDA...");
+      try {
+        pendingReview = await sb.invokeFunction("analyze-meal", {
+          image_base64: pendingPhotoBase64,
+          mime_type: pendingPhotoMime,
+          user_note: note,
+        });
+        renderReviewPanel();
+        showToast("Quick-Review bereit!");
+        return;
+      } catch (err) {
+        showToast("Edge Function Fehler: " + err.message);
+      }
+    }
+    // Local keyword fallback against verified starter foods so user can test the workflow immediately
+    const foods = getAllFoods();
+    const matched = foods.filter((f) => note.toLowerCase().includes(f.name.split(" ")[0].toLowerCase()));
+    const picks = matched.length ? matched : foods.slice(0, 3);
+    pendingReview = {
+      meal_title: "Erkannte Mahlzeit (Lokaler Vorschau-Modus)",
+      items: picks.map((f) => ({ name_de: f.name, estimated_grams: f.serving_default_g || 150, confidence: 0.88, matched_food: f })),
+      followup_questions: note.toLowerCase().includes("öl")
+        ? []
+        : [{ id: "oil", question: "Wurde mit Bratöl oder Butter zubereitet?", suggested_item: { name_de: "Olivenöl", estimated_grams: 10 } }],
+    };
+    renderReviewPanel();
+    showToast("Quick-Review lokal generiert (mit Supabase aktiv für echte Foto-KI).");
+  });
+
+  document.getElementById("demoDecomposeBtn").addEventListener("click", () => {
+    document.getElementById("mealNoteInput").value = "Hähnchenbrust mit Basmatireis und Brokkoli";
+    document.getElementById("analyzeMealBtn").click();
+  });
+
+  document.getElementById("clearReviewBtn").addEventListener("click", () => {
+    pendingReview = null;
+    renderReviewPanel();
+  });
+
+  document.getElementById("confirmReviewBtn").addEventListener("click", () => {
+    if (!pendingReview?.items?.length) return;
+    for (const it of pendingReview.items) {
+      if (it.matched_food) logFoodItem(it.matched_food, it.estimated_grams, it.confidence);
+    }
+    pendingReview = null;
+    renderReviewPanel();
+    switchScreen("today");
+  });
+
+  // Barcode Lookup (Supabase Edge Function OR direct Open Food Facts v2 API in browser!)
+  document.getElementById("lookupBarcodeBtn").addEventListener("click", async () => {
+    const ean = document.getElementById("barcodeInput").value.replace(/[^0-9]/g, "");
+    if (!ean) return showToast("Bitte gültige EAN-Nummer eingeben.");
+    const resBox = document.getElementById("barcodeResultBox");
+    resBox.textContent = `Suche EAN ${ean} in Cache & Open Food Facts...`;
+
+    try {
+      let food = getAllFoods().find((f) => f.external_id === ean);
+      if (!food && sb.isConnected()) {
+        const resp = await sb.invokeFunction("barcode-lookup", {}, { method: "GET", query: `ean=${ean}` });
+        if (resp.found) food = resp.food;
+      }
+      if (!food) {
+        // Direct Open Food Facts v2 CORS-enabled public read
+        const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${ean}.json`);
+        const j = await r.json();
+        if (j.status === 1 && j.product) {
+          const p = j.product;
+          const n = p.nutriments || {};
+          food = {
+            source: "open_food_facts",
+            external_id: ean,
+            name: p.product_name_de || p.product_name || `Produkt ${ean}`,
+            brand: p.brands || "Open Food Facts",
+            serving_default_g: Number(p.serving_quantity) || 100,
+            serving_label: p.serving_size || "100 g",
+            kcal_per_100g: Number(n["energy-kcal_100g"]) || 0,
+            protein_g: Number(n["proteins_100g"]) || 0,
+            carbs_g: Number(n["carbohydrates_100g"]) || 0,
+            fiber_g: n["fiber_100g"] != null ? Number(n["fiber_100g"]) : null,
+            sugar_g: n["sugars_100g"] != null ? Number(n["sugars_100g"]) : null,
+            fat_g: Number(n["fat_100g"]) || 0,
+            sat_fat_g: n["saturated-fat_100g"] != null ? Number(n["saturated-fat_100g"]) : null,
+            micro_completeness: "macros_only",
+            micronutrients_per_100g: {
+              sodium_mg: n["salt_100g"] != null ? Number(n["salt_100g"]) * 400 : null,
+            },
+          };
+          state.customFoods.unshift(food);
+          saveLocalState();
+        }
+      }
+      if (!food) {
+        resBox.innerHTML = `Kein Produkt für EAN <strong>${ean}</strong> gefunden.`;
+        return;
+      }
+      resBox.innerHTML = `
+        <div class="meal-row" style="margin-top:6px">
+          <div>
+            <strong>${food.name}</strong> (${food.brand || "EU"})<br/>
+            <span class="meal-meta">${food.kcal_per_100g} kcal/100g · P ${food.protein_g}g · C ${food.carbs_g}g · F ${food.fat_g}g · <strong style="color:var(--c-warn)">Mikros: ${food.micro_completeness === "macros_only" ? "nicht deklariert (NULL)" : "teilweise"}</strong></span>
+          </div>
+          <button class="btn-pill sm primary" id="logFoundBarcodeBtn">+ Loggen (${food.serving_default_g} g)</button>
+        </div>`;
+      document.getElementById("logFoundBarcodeBtn").addEventListener("click", () => {
+        logFoodItem(food, food.serving_default_g || 100, 1.0);
+      });
+      renderFavorites();
+    } catch (err) {
+      resBox.textContent = `Fehler bei Barcode-Abfrage: ${err.message}`;
+    }
+  });
+
+  // Check all base supplements
+  document.getElementById("checkAllSuppsBtn").addEventListener("click", () => {
+    const dt = state.selectedDate;
+    state.suppsByDate[dt] = state.suppsByDate[dt] || {};
+    for (const s of bootstrap.supplement_stack || []) {
+      if (!s.name.toLowerCase().includes("koffein")) {
+        state.suppsByDate[dt][s.name] = true;
+      }
+    }
+    saveLocalState();
+    renderAll();
+    showToast("Basis-Supplement-Stack abgehakt & auf Mikros addiert!");
+  });
+
+  // Micro category filters
+  document.querySelectorAll(".micro-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeMicroCategory = btn.dataset.mcat;
+      document.querySelectorAll(".micro-filter-btn").forEach((b) => b.classList.toggle("primary", b === btn));
+      renderMicrosAndSupps();
+    });
+  });
+
+  // Quick Weight Save
+  document.getElementById("saveWeightBtn").addEventListener("click", async () => {
+    const w = Number(document.getElementById("quickWeightInput").value);
+    const bf = document.getElementById("quickBfInput").value ? Number(document.getElementById("quickBfInput").value) : null;
+    if (!w || w < 50 || w > 140) return showToast("Bitte realistisches Gewicht in kg eingeben.");
+    const dt = state.selectedDate;
+    state.customWeightsByDate[dt] = { weight: w, bf };
+    saveLocalState();
+    if (sb.isConnected()) {
+      await sb.upsertBiometrics({ log_date: dt, scale_weight_kg: w, body_fat_pct: bf }).catch(() => {});
+    }
+    renderAll();
+    showToast(`Gewicht ${w.toFixed(2)} kg gespeichert · EWMA & TDEE aktualisiert!`);
+  });
+
+  // Weekly Check-in Accept & Gemini Coach
+  document.getElementById("acceptCheckinBtn").addEventListener("click", () => {
+    const pt = getLatestTdeePoint();
+    state.acceptedTargets = { tdeeKcal: pt.tdee_estimated_kcal, acceptedAt: new Date().toISOString() };
+    saveLocalState();
+    document.getElementById("checkinStatusPill").className = "pill-tag ok";
+    document.getElementById("checkinStatusPill").textContent = "Übernommen ✓";
+    renderAll();
+    showToast("Neue Wochenziele übernommen!");
+  });
+
+  document.getElementById("runGeminiCoachBtn").addEventListener("click", async () => {
+    if (!sb.isConnected()) {
+      showToast("Lokales Coaching-Briefing ist aktiv — für Live-Gemini bitte Supabase in Tab 'Sync' verbinden.");
+      return;
+    }
+    showToast("Frage Gemini Coach an...");
+    try {
+      const proposal = buildWeeklyCheckinProposal({ tdeeSeries, seasonPhase: getActivePhase(), profile: bootstrap.athlete });
+      const res = await sb.invokeFunction("weekly-checkin", {
+        checkin: proposal,
+        season_phase: getActivePhase(),
+        athlete: bootstrap.athlete,
+      });
+      const r = res.report || {};
+      const box = document.getElementById("geminiCoachReportBox");
+      box.dataset.liveGemini = "1";
+      box.innerHTML = `
+        <p style="margin-bottom:8px"><strong>${r.headline || "Gemini Coaching-Briefing"}</strong></p>
+        <p style="margin-bottom:8px">${r.energy_verdict || ""}</p>
+        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
+          ${(r.action_items || []).map((a) => `<li>${a}</li>`).join("")}
+        </ul>
+        ${r.fueling_tip_next_key_session ? `<p style="margin-top:8px;color:var(--c-sprint)"><strong>Key-Session-Tipp:</strong> ${r.fueling_tip_next_key_session}</p>` : ""}
+      `;
+      showToast("Gemini Coach Briefing aktualisiert!");
+    } catch (err) {
+      showToast("Coach Fehler: " + err.message);
+    }
+  });
+
+  // Supabase Save & Login
+  document.getElementById("sbSaveLoginBtn").addEventListener("click", async () => {
+    const url = document.getElementById("sbUrlInput").value.trim();
+    const anonKey = document.getElementById("sbAnonInput").value.trim();
+    const email = document.getElementById("sbEmailInput").value.trim();
+    const pass = document.getElementById("sbPassInput").value;
+    sb.saveConfig({ url, anonKey });
+    if (email && pass) {
+      try {
+        await sb.signInWithPassword(email, pass);
+        showToast("Erfolgreich bei Supabase angemeldet!");
+      } catch (err) {
+        showToast("Login Fehler: " + err.message);
+      }
+    } else {
+      showToast("Supabase-Konfiguration gespeichert.");
+    }
+    renderSyncScreen();
+  });
+
+  document.getElementById("sbLogoutBtn").addEventListener("click", () => {
+    sb.signOut();
+    renderSyncScreen();
+    showToast("Abgemeldet.");
+  });
+
+  // 2-Way Notion Sync Buttons
+  const triggerNotion = async (mode) => {
+    const st = document.getElementById("notionSyncStatus");
+    if (!sb.isConnected()) {
+      st.textContent = "Bitte zuerst Supabase verbinden (Edge Function /sync-notion).";
+      return showToast("Supabase zuerst verbinden.");
+    }
+    st.textContent = `Starte Notion Sync (${mode})...`;
+    try {
+      const res = await sb.invokeFunction("sync-notion", { mode, log_date: state.selectedDate });
+      st.textContent = `✓ Erfolgreich: ${res.pulled || 0} Trainingstage geholt · ${res.pushed || 0} Tage zurück nach Notion geschrieben.`;
+      showToast("Notion 2-Wege-Sync abgeschlossen!");
+    } catch (err) {
+      st.textContent = `Fehler: ${err.message}`;
+    }
+  };
+  document.getElementById("notionSyncBothBtn").addEventListener("click", () => triggerNotion("both"));
+  document.getElementById("notionPullBtn").addEventListener("click", () => triggerNotion("pull"));
+  document.getElementById("notionPushBtn").addEventListener("click", () => triggerNotion("push"));
+}
+
+// ---------- BOOTSTRAP ----------
+async function init() {
+  applyTheme(localStorage.getItem(THEME_KEY) || "olympic-glass");
+  try {
+    const res = await fetch(`./data/nutrition_bootstrap.json?t=${Date.now()}`);
+    bootstrap = await res.json();
+  } catch (err) {
+    console.error("Bootstrap load failed:", err);
+    showToast("Fehler beim Laden von nutrition_bootstrap.json");
+    return;
+  }
+
+  // Populate Season Phase dropdown
+  const phaseSel = document.getElementById("seasonPhaseSelect");
+  phaseSel.innerHTML = (bootstrap.season_phases || [])
+    .map((p, idx) => `<option value="${idx}" ${idx === state.activePhaseIdx ? "selected" : ""}>${p.name}</option>`)
+    .join("");
+  document.getElementById("loadTierSelect").value = state.loadTier;
+
+  wireEvents();
+  renderAll();
+}
+
+init();

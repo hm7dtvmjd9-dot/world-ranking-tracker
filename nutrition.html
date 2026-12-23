@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="olympic-glass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B11" />
+  <title>Athletics Intelligence • Nutrition, Mikros &amp; Adaptive TDEE</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Athletics Hub" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./nutrition/styles.css?v=1.0.0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Subtle White Olympic Rings Motivational Backdrop (active in Olympic Glass preset) -->
+  <div class="olympic-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 600 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="135" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="300" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="465" cy="110" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="217.5" cy="186" r="76" stroke="#FFFFFF" stroke-width="11" />
+      <circle cx="382.5" cy="186" r="76" stroke="#FFFFFF" stroke-width="11" />
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Slim 68px Icon Rail (Desktop) -> Bottom Tab Bar (iPhone) -->
+    <aside class="icon-rail" aria-label="Navigation">
+      <a href="./index.html" class="rail-badge" title="Zurück zum Athletics Hub">LH</a>
+
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-screen="today" data-tooltip="Heute & Fueling" aria-label="Heute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="rail-btn" data-screen="log" data-tooltip="Food-Log (Foto & Barcode)" aria-label="Food-Log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="rail-btn" data-screen="micros" data-tooltip="Mikros & Supplements" aria-label="Mikros und Supplements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"/><path d="m8.5 8.5 7 7"/></svg>
+        </button>
+        <button class="rail-btn" data-screen="tdee" data-tooltip="Adaptiver TDEE & Gewicht" aria-label="TDEE und Gewicht">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        </button>
+        <button class="rail-btn" data-screen="coach" data-tooltip="Check-in & Gemini Coach" aria-label="Coach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
+        </button>
+        <button class="rail-btn" data-screen="sync" data-tooltip="Supabase, Notion & HealthKit" aria-label="Sync und Setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 20v-4h4"/><path d="M21 4v4h-4"/></svg>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <a href="./daily.html" class="rail-btn" data-tooltip="Daily Training Hub" aria-label="Daily Hub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </a>
+        <a href="./index.html" class="rail-btn" data-tooltip="Rankings, 1080 & Video-Bio" aria-label="Haupt-Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <!-- Top Bar: Hub Navigation + 3 Theme Presets -->
+      <div class="top-utility">
+        <div class="hub-links">
+          <a href="./index.html" class="chip-link">← Haupt-Hub (Rankings · 1080 · Meetings · Video-Bio)</a>
+          <a href="./daily.html" class="chip-link">Daily Training Hub</a>
+          <span id="connectionPill" class="pill-tag warn">Lokal + Historie (Supabase bereit)</span>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Design-Preset">
+          <button class="theme-pill active" data-set-theme="olympic-glass">Olympic Glass</button>
+          <button class="theme-pill" data-set-theme="night">Night</button>
+          <button class="theme-pill" data-set-theme="calm">Calm</button>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN 1: TODAY & FUELING ==================== -->
+      <section id="screen-today" class="screen active">
+        <header class="screen-header">
+          <div class="screen-date" id="todayDateLabel">HEUTE</div>
+          <h1 class="screen-headline" id="todayHeadline">
+            Fueling im Saisontakt. <span class="accent-part">Lade echte Leistungsdaten...</span>
+          </h1>
+          <div class="screen-facts" id="todayFacts"></div>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Macro Rings Card -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Kalorien &amp; Makros heute</span>
+              <span id="todayTrackingBadge" class="pill-tag ok">Vollständig (TDEE aktiv)</span>
+            </div>
+            <div class="macro-rings-row" id="macroRingsContainer"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn-pill sm primary" id="quickGoLogBtn">+ Mahlzeit (Foto / Barcode)</button>
+                <button class="btn-pill sm" id="toggleIncompleteDayBtn">Tag als unvollständig markieren</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+                <span>Wasser: <strong id="waterMlVal" style="color:var(--c-water)">0 ml</strong></span>
+                <button class="btn-pill sm" data-add-water="250">+250</button>
+                <button class="btn-pill sm" data-add-water="500">+500</button>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Nutrition Core · USDA / OFF + Supplements</span>
+              <span id="todayFiberSummary">Ballaststoffe: 0 g / 30 g</span>
+            </div>
+          </article>
+
+          <!-- Season Phase & Fueling for the Work Required -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Saisonphase &amp; Tagesbelastung</span>
+              <span id="phaseGuardPill" class="pill-tag accent">Fueling for the Work Required</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Aktive Saisonphase</label>
+                <select id="seasonPhaseSelect" class="select-field"></select>
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Heutige Trainingsbelastung</label>
+                <select id="loadTierSelect" class="select-field">
+                  <option value="rest">Ruhetag / Frei</option>
+                  <option value="low_regen">Stabi / Regen / Physio</option>
+                  <option value="moderate_strength">Kraft / FCT / Tempos</option>
+                  <option value="high_jump_sprint" selected>Sprung / Sprint / ZUL / 1080</option>
+                  <option value="competition">Wettkampf / Meeting</option>
+                </select>
+              </div>
+            </div>
+            <div id="periodizationDetailBox" style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;padding:10px 12px;border-radius:14px;background:var(--border-subtle)"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Periodisierungs-Engine · 79–82 kg Korridor</span>
+              <span id="deficitGuardNote"></span>
+            </div>
+          </article>
+
+          <!-- Today's Logged Meals -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Geloggte Mahlzeiten heute</span>
+              <span id="mealCountPill" class="pill-tag">0 Einträge</span>
+            </div>
+            <div id="todayMealsList" class="list-stack"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Quick-Add &amp; Verifizierte DB</span>
+              <span id="todayUndeclaredNote">0 Produkte ohne Mikronährstoff-Angabe</span>
+            </div>
+          </article>
+
+          <!-- Daily Non-Negotiables Checklist -->
+          <article class="card">
+            <div class="card-head">
+              <span class="card-title">Daily Non-Negotiables</span>
+              <span id="checklistScorePill" class="pill-tag ok">0 / 5</span>
+            </div>
+            <div id="dailyChecklist" class="list-stack"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Tages-Routine</span>
+              <span>Auto-Save</span>
+            </div>
+          </article>
+
+          <!-- Strength 28-Day Body Map (from Tarin Spec, powered by Luka's real sessions!) -->
+          <article class="card">
+            <div class="card-head">
+              <span class="card-title">Kraft-Belastung (28 Tage)</span>
+              <span class="pill-tag accent">Body-Map</span>
+            </div>
+            <div class="bodymap-wrap">
+              <svg class="bodymap-svg" viewBox="0 0 180 230" id="bodyMapSvg" aria-label="Muskelbelastung 28 Tage"></svg>
+              <div id="bodyMapLegend" class="list-stack" style="font-size:11px;gap:5px"></div>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Trainings-Log (28d harte Sätze)</span>
+              <span>FCT · Sprint</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: HYBRID FOOD LOGGING ==================== -->
+      <section id="screen-log" class="screen">
+        <header class="screen-header">
+          <div class="screen-date">HYBRID FOOD-LOGGING</div>
+          <h1 class="screen-headline">
+            KI zerlegt. <span class="accent-part">Verifizierte Datenbanken liefern die Nährwerte.</span>
+          </h1>
+          <div class="screen-facts">
+            <span>1. Gemini Flash (Foto + Notiz)</span><span class="sep">/</span>
+            <span>2. Favoriten-Cache &amp; USDA Foundation</span><span class="sep">/</span>
+            <span>3. Open Food Facts Barcode (EU-transparent)</span>
+          </div>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Gemini Vision Meal Photo + Note -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Foto-Analyse + Notiz (Gemini Flash)</span>
+              <span class="pill-tag accent">Structured JSON</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">Mahlzeit-Slot</label>
+                <select id="mealSlotSelect" class="select-field">
+                  <option value="breakfast">Frühstück</option>
+                  <option value="pre_workout">Pre-Workout</option>
+                  <option value="lunch" selected>Mittagessen</option>
+                  <option value="post_workout">Post-Workout</option>
+                  <option value="dinner">Abendessen</option>
+                  <option value="snack">Snack</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">Mahlzeiten-Foto</label>
+                <input id="mealPhotoInput" type="file" accept="image/*" capture="environment" class="input-field" style="padding:7px 10px" />
+              </div>
+            </div>
+            <div id="mealPhotoPreviewWrap" style="display:none">
+              <img id="mealPhotoPreview" alt="Vorschau" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--border-card)" />
+            </div>
+            <textarea id="mealNoteInput" rows="2" class="textarea-field" placeholder="Optionaler Hinweis (z.B. 'Hähnchen mit Basmatireis, Brokkoli und 1 EL Olivenöl gebraten')"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-pill primary" id="analyzeMealBtn">Mahlzeit analysieren</button>
+              <button class="btn-pill" id="demoDecomposeBtn">Quick-Review Demo testen</button>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Gemini 2.5 Flash + USDA FDC Lookup</span>
+              <span>Keine erfundenen Werte</span>
+            </div>
+          </article>
+
+          <!-- Quick Review Panel (1-2 Click Confirm) -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Quick-Review &amp; Kalorienfallen-Check</span>
+              <span id="reviewStatusPill" class="pill-tag">Bereit</span>
+            </div>
+            <div id="reviewFollowups" class="list-stack"></div>
+            <div id="reviewItemsContainer" class="list-stack">
+              <div style="font-size:13px;color:var(--text-muted);padding:12px 0">
+                Lade ein Foto hoch oder nutze eine Textnotiz — hier erscheinen die erkannten Zutaten mit Grammzahlen, Vertrauensgrad und Nachfragen (Öl, Soßen, Getränke) zum 1-Klick-Bestätigen.
+              </div>
+            </div>
+            <div id="reviewActionsRow" style="display:none;gap:8px;justify-content:flex-end;margin-top:4px">
+              <button class="btn-pill sm" id="clearReviewBtn">Verwerfen</button>
+              <button class="btn-pill sm primary" id="confirmReviewBtn">Mahlzeit jetzt loggen</button>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Snapshot-Speicherung (historientreu)</span>
+              <span id="reviewTotalsLabel">—</span>
+            </div>
+          </article>
+
+          <!-- Barcode Lookup (Open Food Facts EU/DE) -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Barcode-Scanner / Open Food Facts (DE/EU)</span>
+              <span class="pill-tag ok">Direkt-API + Cache</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="barcodeInput" type="text" inputmode="numeric" class="input-field" placeholder="EAN-Barcode eingeben (z.B. 4056489123456 oder echtes Produkt)" />
+              <button class="btn-pill primary" id="lookupBarcodeBtn">Suchen</button>
+            </div>
+            <div id="barcodeResultBox" style="font-size:12.5px;color:var(--text-secondary)">
+              Fehlende Mikronährstoffe auf EU-Etiketten werden transparent als <strong>„nicht deklariert“</strong> (<code>NULL</code>) markiert — niemals fälschlich als 0.
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Open Food Facts v2 API</span>
+              <span>EU-Mikronährstoff-Transparenz</span>
+            </div>
+          </article>
+
+          <!-- Favorites, Recipes & Custom Foods -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Favoriten &amp; Verifizierte Basis-Lebensmittel</span>
+              <span id="favCountPill" class="pill-tag">10 Favoriten</span>
+            </div>
+            <input id="foodSearchInput" type="text" class="input-field" placeholder="Favoriten durchsuchen (z.B. Haferflocken, Lachs, Skyr, Olivenöl)..." />
+            <div id="favoritesList" class="list-stack" style="max-height:260px;overflow-y:auto"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>USDA Foundation + Persönlicher Cache</span>
+              <span>1-Klick zum Loggen</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: MICRONUTRIENTS & SUPPLEMENTS ==================== -->
+      <section id="screen-micros" class="screen">
+        <header class="screen-header">
+          <div class="screen-date">MIKRONÄHRSTOFFE &amp; SPORT-SUPPLEMENTS</div>
+          <h1 class="screen-headline" id="microsHeadline">
+            Nahrung + Stack vereint. <span class="accent-part">Transparent bis ins Detail.</span>
+          </h1>
+          <div class="screen-facts">
+            <span style="color:var(--c-sprint)">■ Aus Nahrung</span><span class="sep">/</span>
+            <span style="color:var(--c-sleep)">■ Aus Supplements</span><span class="sep">/</span>
+            <span style="color:var(--c-danger)">■ Upper-Limit-Check</span>
+          </div>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Daily Supplement Stack Checklist -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Mein Supplement-Stack (Abhak-Liste)</span>
+              <button class="btn-pill sm primary" id="checkAllSuppsBtn">Basis-Stack komplett abhaken</button>
+            </div>
+            <div id="supplementStackList" class="list-stack"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Automatische Addition auf Tages-Mikros</span>
+              <span id="suppTakenSummary">0 / 10 genommen</span>
+            </div>
+          </article>
+
+          <!-- Upper Limit & Gap Alerts + Vitamins -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Vitamine, Mineralstoffe &amp; Upper-Limit-Alerts</span>
+              <span id="microAlertsPill" class="pill-tag ok">Keine Überdosierung</span>
+            </div>
+            <div id="microAlertsBox" class="list-stack"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-pill sm primary micro-filter-btn" data-mcat="all">Alle</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="vitamin">Vitamine</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="mineral">Mineralstoffe</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="electrolyte">Elektrolyte</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="ergogenic">Ergogenics</button>
+            </div>
+            <div id="microMatrixContainer" class="list-stack" style="max-height:460px;overflow-y:auto"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Nahrung vs. Supplement · NULL-sicher</span>
+              <span>Sportler-Ziele &amp; ULs</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: ADAPTIVE TDEE & TREND WEIGHT ==================== -->
+      <section id="screen-tdee" class="screen">
+        <header class="screen-header">
+          <div class="screen-date">ADAPTIVER TDEE-ALGORITHMUS (MACROFACTOR-PRINZIP)</div>
+          <h1 class="screen-headline" id="tdeeHeadline">
+            Realer Verbrauch kalibriert. <span class="accent-part">444 Tage Historie aktiv.</span>
+          </h1>
+          <div class="screen-facts" id="tdeeFacts"></div>
+        </header>
+
+        <div class="bento-grid">
+          <article class="card">
+            <div class="card-head">
+              <span class="card-title">Aktueller TDEE (21d)</span>
+              <span id="tdeeConfPill" class="pill-tag ok">High</span>
+            </div>
+            <div class="big-metric" id="tdeeCurrentVal">—<span class="unit">kcal</span></div>
+            <div style="font-size:12px;color:var(--text-secondary)" id="tdeeDeltaNote">Compliance-neutral · Ausreißer gedämpft</div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>packages/nutrition-core/tdee.js</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <span class="card-title">Trend-Gewicht (EWMA)</span>
+              <span class="pill-tag accent">Ziel 79–82 kg</span>
+            </div>
+            <div class="big-metric" id="trendWeightVal">—<span class="unit">kg</span></div>
+            <div style="font-size:12px;color:var(--text-secondary)" id="scaleWeightSub">Letzte Waage: —</div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Signalglättung (λ = 0,12)</span>
+            </div>
+          </article>
+
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Tagesgewicht &amp; Körperfett eintragen</span>
+              <span class="pill-tag">Recalculiert TDEE live</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Waage heute (kg)</label>
+                <input id="quickWeightInput" type="number" step="0.05" placeholder="z.B. 83.20" class="input-field" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Körperfett % (opt.)</label>
+                <input id="quickBfInput" type="number" step="0.1" placeholder="z.B. 10.5" class="input-field" />
+              </div>
+              <button class="btn-pill primary" id="saveWeightBtn">Speichern</button>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Später vollautomatisch via Apple HealthKit</span>
+              <span id="mfValidationBadge">Validiert vs. MacroFactor</span>
+            </div>
+          </article>
+
+          <!-- Weight Chart -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Waage vs. EWMA Trend-Gewicht (90 Tage)</span>
+              <span class="pill-tag ok">Korridor 79–82 kg</span>
+            </div>
+            <div class="chart-box tall"><canvas id="weightChart"></canvas></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>MacroFactor + Tages-Log</span>
+              <span>Hover für Tageswerte</span>
+            </div>
+          </article>
+
+          <!-- Adaptive TDEE Chart -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Adaptive TDEE Engine vs. MacroFactor Expenditure</span>
+              <span id="tdeeMaePill" class="pill-tag accent">MAE ~130 kcal</span>
+            </div>
+            <div class="chart-box tall"><canvas id="tdeeChart"></canvas></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>21d Fenster · Unvollständige Tage exkludiert</span>
+              <span>Compliance-neutral</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: WEEKLY CHECK-IN & GEMINI COACH ==================== -->
+      <section id="screen-coach" class="screen">
+        <header class="screen-header">
+          <div class="screen-date">WÖCHENTLICHER CHECK-IN &amp; GEMINI COACH</div>
+          <h1 class="screen-headline">
+            Datenbasierte Anpassung. <span class="accent-part">Im exakten Saisontakt.</span>
+          </h1>
+          <div class="screen-facts">
+            <span>TDEE-Review</span><span class="sep">/</span>
+            <span>Fixes Protein 2,1 g/kg</span><span class="sep">/</span>
+            <span>Defizit-Sperre in Tapering &amp; Hallensaison</span>
+          </div>
+        </header>
+
+        <div class="bento-grid">
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Wöchentlicher Check-in Vorschlag</span>
+              <span id="checkinStatusPill" class="pill-tag accent">Bereit zur Prüfung</span>
+            </div>
+            <div id="weeklyCheckinBox" class="list-stack"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-pill primary" id="acceptCheckinBtn">Neue Wochenziele übernehmen</button>
+              <button class="btn-pill" id="runGeminiCoachBtn">Gemini-Coach Briefing anfordern</button>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Nutrition Core Periodisierung</span>
+              <span>1× pro Woche (Montags)</span>
+            </div>
+          </article>
+
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Gemini Performance-Nutrition Coach</span>
+              <span class="pill-tag ok">Auf harten Daten</span>
+            </div>
+            <div id="geminiCoachReportBox" style="font-size:13px;line-height:1.55;color:var(--text-secondary)"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Edge Function /weekly-checkin</span>
+              <span>Kein Raten — nur echte Trends</span>
+            </div>
+          </article>
+
+          <article class="card span-4">
+            <div class="card-head">
+              <span class="card-title">Saisonphasen 2026/27 &amp; Ernährungs-Strategie</span>
+              <span class="pill-tag accent">Verknüpft mit Wettkampfkalender</span>
+            </div>
+            <div id="seasonPhasesTimeline" class="bento-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Hallensaison (FFM · LUX · Gorzów · DM) &amp; FISU 2027</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: SUPABASE, 2-WAY NOTION & HEALTHKIT ==================== -->
+      <section id="screen-sync" class="screen">
+        <header class="screen-header">
+          <div class="screen-date">BACKEND, 2-WEGE NOTION &amp; APPLE HEALTHKIT</div>
+          <h1 class="screen-headline">
+            Eine Datenbasis. <span class="accent-part">Webapp heute, native iOS-App morgen.</span>
+          </h1>
+          <div class="screen-facts">
+            <span>Supabase Free Tier (PostgreSQL + RLS)</span><span class="sep">/</span>
+            <span>Notion 2-Wege ohne Make.com</span><span class="sep">/</span>
+            <span>Apple HealthKit Bridge</span>
+          </div>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Data Sources Freshness (from Tarin Wearables/Sources Spec) -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Datenquellen &amp; Migrations-Status</span>
+              <span class="pill-tag ok">Alle Altdaten erhalten</span>
+            </div>
+            <div id="dataSourcesList" class="list-stack"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>inkl. 527 Meeting-Triage Einträge &amp; 444d MacroFactor</span>
+            </div>
+          </article>
+
+          <!-- Supabase Connection & Auth -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Supabase Verbindung (Single-User Auth)</span>
+              <span id="sbAuthPill" class="pill-tag warn">Nicht verbunden</span>
+            </div>
+            <div class="list-stack">
+              <input id="sbUrlInput" type="url" class="input-field" placeholder="Supabase Project URL (https://xxxx.supabase.co)" />
+              <input id="sbAnonInput" type="password" class="input-field" placeholder="Supabase Anon Public Key" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <input id="sbEmailInput" type="email" class="input-field" placeholder="Login E-Mail" />
+                <input id="sbPassInput" type="password" class="input-field" placeholder="Passwort" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn-pill primary" id="sbSaveLoginBtn">Speichern &amp; Anmelden</button>
+                <button class="btn-pill" id="sbLogoutBtn">Abmelden</button>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Row-Level Security (auth.uid() = user_id)</span>
+              <span>Keys bleiben im Browser / Secrets in Supabase</span>
+            </div>
+          </article>
+
+          <!-- Direct 2-Way Notion Sync (No Make.com!) -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Direkte 2-Wege Notion-Integration</span>
+              <span class="pill-tag ok">Ersetzt Make.com</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">
+              Zieht Trainings-Einheiten, Protokolle &amp; Belastung direkt aus Notion in Supabase <strong>und schreibt deine Tageswerte (Kalorien, Protein, Carbs, Fett, Gewicht &amp; Supplements) automatisch zurück nach Notion</strong> — keine doppelte Pflege mehr!
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-pill primary" id="notionSyncBothBtn">2-Wege Sync (Pull + Push)</button>
+              <button class="btn-pill" id="notionPullBtn">Nur Training holen</button>
+              <button class="btn-pill" id="notionPushBtn">Heute nach Notion schreiben</button>
+            </div>
+            <div id="notionSyncStatus" style="font-size:12px;color:var(--text-muted)">Bereit (benötigt NOTION_TOKEN &amp; NOTION_TRAINING_DB_ID in Supabase Secrets).</div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Edge Function /sync-notion</span>
+            </div>
+          </article>
+
+          <!-- Apple Health Shortcuts Webhook & Native iOS Readiness -->
+          <article class="card span-2">
+            <div class="card-head">
+              <span class="card-title">Apple Health (Shortcuts heute → HealthKit iOS)</span>
+              <span id="healthBridgeModePill" class="pill-tag accent">Web-Brücke</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">
+              Übergangs-Brücke für die Webapp: Dein täglicher <strong>iOS-Kurzbefehl</strong> sendet Gewicht, Körperfett, Schritte, Schlaf, Active/Basal kcal &amp; HRV per POST an deine geschützte Edge Function <code>/functions/v1/health-webhook</code>. Sobald wir via Capacitor + Xcode auf iOS bauen, übernimmt <code>HealthBridge</code> automatisch das native 2-Wege-HealthKit (Lesen + Schreiben).
+            </p>
+            <pre id="shortcutsPayloadPreview" style="font-size:11px;background:var(--bg-input);border:1px solid var(--border-card);border-radius:12px;padding:10px;overflow-x:auto;color:var(--c-sprint)">POST https://&lt;PROJEKT&gt;.supabase.co/functions/v1/health-webhook
+Header: x-health-webhook-secret: &lt;DEIN_SECRET&gt;
+Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours":8.1,"hrv_ms":86,"rhr_bpm":46,"active_kcal":820,"basal_kcal":1920}</pre>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>capacitor.config.json vorkonfiguriert</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./nutrition/app.js?v=1.0.0"></script>
+</body>
+</html>

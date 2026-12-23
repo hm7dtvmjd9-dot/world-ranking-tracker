@@ -1,8 +1,18 @@
-const CACHE_NAME = 'athletics-intel-v9.4-20261208';
+const CACHE_NAME = 'athletics-intel-v9.5-20261223';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './daily.html',
+  './nutrition.html',
+  './nutrition/styles.css',
+  './nutrition/app.js',
+  './packages/nutrition-core/index.js',
+  './packages/nutrition-core/tdee.js',
+  './packages/nutrition-core/nutrients.js',
+  './packages/nutrition-core/periodization.js',
+  './packages/nutrition-core/health-bridge.js',
+  './packages/nutrition-core/supabase-adapter.js',
+  './data/nutrition_bootstrap.json',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',

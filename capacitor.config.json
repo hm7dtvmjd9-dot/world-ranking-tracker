@@ -1,0 +1,46 @@
+{
+  "appId": "de.lukaherden.athleticsintelligence",
+  "appName": "Athletics Intelligence",
+  "webDir": ".",
+  "server": {
+    "iosScheme": "capacitor",
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#070B11",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "AthleticsHealthKit": {
+      "readTypes": [
+        "HKQuantityTypeIdentifierBodyMass",
+        "HKQuantityTypeIdentifierBodyFatPercentage",
+        "HKQuantityTypeIdentifierActiveEnergyBurned",
+        "HKQuantityTypeIdentifierBasalEnergyBurned",
+        "HKQuantityTypeIdentifierStepCount",
+        "HKQuantityTypeIdentifierRestingHeartRate",
+        "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+        "HKCategoryTypeIdentifierSleepAnalysis",
+        "HKWorkoutTypeIdentifier"
+      ],
+      "writeTypes": [
+        "HKQuantityTypeIdentifierDietaryEnergyConsumed",
+        "HKQuantityTypeIdentifierDietaryProtein",
+        "HKQuantityTypeIdentifierDietaryCarbohydrates",
+        "HKQuantityTypeIdentifierDietaryFatTotal",
+        "HKQuantityTypeIdentifierDietaryFiber",
+        "HKQuantityTypeIdentifierDietaryWater",
+        "HKQuantityTypeIdentifierDietaryVitaminD",
+        "HKQuantityTypeIdentifierDietaryMagnesium",
+        "HKQuantityTypeIdentifierDietaryIron",
+        "HKQuantityTypeIdentifierDietaryZinc",
+        "HKQuantityTypeIdentifierDietaryCalcium",
+        "HKQuantityTypeIdentifierDietaryPotassium",
+        "HKQuantityTypeIdentifierDietarySodium",
+        "HKQuantityTypeIdentifierDietaryVitaminC",
+        "HKQuantityTypeIdentifierDietaryCaffeine"
+      ]
+    }
+  }
+}
