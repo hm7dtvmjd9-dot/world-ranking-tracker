@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Luka Herden – Daily Training & Biomechanics Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 :root {
   --bg: #0b0f19;
@@ -316,23 +319,26 @@ body.watch-mode .chk-item {
   border-radius: 10px !important;
 }
 
-/* UNIFIED DASHBOARD EMBED & 3-THEME SYNC (Olympic Glass | Night | Calm) */
+/* UNIFIED DASHBOARD EMBED & 3-THEME SYNC (Tarin Glass / Night / Calm Spec) */
 html[data-embed="1"] header,
 html[data-embed="1"] .bottom-tabs {
   display: none !important;
 }
-html[data-embed="1"] body {
-  max-width: 1200px !important;
-  padding: 14px 18px 28px 18px !important;
+html[data-embed="1"] body,
+html[data-embed="1"] body * {
   font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+html[data-embed="1"] body {
+  max-width: 1280px !important;
+  padding: 16px 20px 32px 20px !important;
 }
 html[data-embed="1"][data-theme="olympic-glass"],
 html[data-embed="1"][data-theme="olympic-glass"] body {
   background: transparent !important;
-  --card: rgba(14, 19, 30, 0.76);
-  --border: rgba(255, 255, 255, 0.14);
-  --text: #F8FAFC;
-  --muted: #A6B4C8;
+  --card: rgba(20, 23, 26, 0.56);
+  --border: rgba(255, 255, 255, 0.18);
+  --text: #FFFFFF;
+  --muted: rgba(255, 255, 255, 0.70);
   --accent: #6B93FF;
 }
 html[data-embed="1"][data-theme="olympic-glass"] .day-banner,
@@ -342,11 +348,35 @@ html[data-embed="1"][data-theme="olympic-glass"] .whoop-card,
 html[data-embed="1"][data-theme="olympic-glass"] details.tile,
 html[data-embed="1"][data-theme="olympic-glass"] details.sec-card,
 html[data-embed="1"][data-theme="olympic-glass"] .top-tabs {
-  background: rgba(14, 19, 30, 0.76) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  border-radius: 18px !important;
+  background-image: none !important;
+  background: rgba(20, 23, 26, 0.56) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 26px !important;
+  padding: 14px 16px !important;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+html[data-embed="1"][data-theme="olympic-glass"] .chk-item:hover,
+html[data-embed="1"][data-theme="olympic-glass"] details.tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(107, 147, 255, 0.42) !important;
+}
+html[data-embed="1"][data-theme="olympic-glass"] .ring-box,
+html[data-embed="1"][data-theme="olympic-glass"] .notes-textarea,
+html[data-embed="1"][data-theme="olympic-glass"] .chip-btn,
+html[data-embed="1"][data-theme="olympic-glass"] .nav-btn,
+html[data-embed="1"][data-theme="olympic-glass"] .date-select,
+html[data-embed="1"][data-theme="olympic-glass"] .sub-pill,
+html[data-embed="1"][data-theme="olympic-glass"] th {
+  background: rgba(14, 17, 22, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html[data-embed="1"] .chip-btn,
+html[data-embed="1"] .nav-btn,
+html[data-embed="1"] .sub-pill,
+html[data-embed="1"] .top-tabs label {
+  border-radius: 999px !important;
 }
 html[data-embed="1"][data-theme="night"],
 html[data-embed="1"][data-theme="night"] body {

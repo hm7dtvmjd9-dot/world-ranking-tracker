@@ -1,44 +1,58 @@
 /* ==========================================================================
-   Athletics Intelligence • Unified Single-App Shell & 3 Theme Presets
-   Applies consistently across ALL 8 modules:
-   Daily Briefing | Nutrition & Coach | Trends/1080/DLV | World Rankings |
-   Quali-Hub | Meetings | Trainingsplan | Video-Bio (GPU)
+   Athletics Intelligence • Full Instagram / Tarin Design System Across ALL 8 Tabs
+   - Manrope Typography EVERYWHERE (Medium 14 card titles, SemiBold 15–17 buttons, Light big numbers)
+   - Pill buttons, 28px Frosted Glass cards (rgba(20,23,26,0.56) + blur(22px) + 1px rgba(255,255,255,0.18))
+   - Olympic Glass (Default: White Olympic Rings + slow 50s breath + dark wash) | Night | Calm
+   - Zero neon/card gradients, clean 4px hover lift + staggered entrance, prefers-reduced-motion safe
    ========================================================================== */
 
 :root {
   --font-unified: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  --rail-w: 72px;
+  --rail-w: 68px;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
+
+  /* Tarin Color Spec Metric Palette */
+  --m-sleep: #9B8CFF;
+  --m-hrv: #3EE08F;
+  --m-hr: #FF5C7A;
+  --m-sprint: #2DD4BF;
+  --m-strength: #B39DFF;
+  --m-protein: #FF9F43;
+  --m-carbs: #FFD166;
+  --m-fat: #FF6FA5;
+  --m-readiness: #7CD65A;
 }
 
-html, body {
+/* Enforce Manrope across ALL elements & tabs (no clunky mixed fonts!) */
+html, body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, p, span, div, a, .font-mono {
   font-family: var(--font-unified) !important;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT) ---------- */
+/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT — TARIN GLASS SPEC) ---------- */
 html[data-theme="olympic-glass"] {
-  --u-bg: #070B11;
-  --u-card: rgba(14, 19, 30, 0.76);
-  --u-card-deep: rgba(9, 13, 22, 0.80);
-  --u-rail: rgba(10, 14, 22, 0.86);
-  --u-border: rgba(255, 255, 255, 0.14);
-  --u-border-soft: rgba(255, 255, 255, 0.08);
-  --u-text: #F8FAFC;
-  --u-text-sub: #A6B4C8;
+  --u-bg: #080D14;
+  --u-card: rgba(20, 23, 26, 0.56);
+  --u-card-deep: rgba(14, 17, 22, 0.68);
+  --u-rail: rgba(14, 17, 22, 0.64);
+  --u-border: rgba(255, 255, 255, 0.18);
+  --u-border-soft: rgba(255, 255, 255, 0.10);
+  --u-text: #FFFFFF;
+  --u-text-sub: rgba(255, 255, 255, 0.74);
   --u-accent: #6B93FF;
   --u-pill-bg: #FFFFFF;
-  --u-pill-fg: #0D111A;
-  --u-blur: blur(20px);
-  --u-rings-opacity: 0.14;
+  --u-pill-fg: #161616;
+  --u-blur: blur(22px);
+  --u-radius: 28px;
+  --u-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+  --u-rings-opacity: 0.17;
 }
 
-/* ---------- THEME 2: NIGHT ---------- */
+/* ---------- THEME 2: NIGHT (TARIN NIGHT SPEC) ---------- */
 html[data-theme="night"] {
   --u-bg: #121314;
   --u-card: #1D1E20;
-  --u-card-deep: #161719;
+  --u-card-deep: #17181A;
   --u-rail: #161719;
   --u-border: #34363A;
   --u-border-soft: #282A2E;
@@ -48,10 +62,12 @@ html[data-theme="night"] {
   --u-pill-bg: #F2F0EC;
   --u-pill-fg: #121314;
   --u-blur: none;
+  --u-radius: 22px;
+  --u-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
   --u-rings-opacity: 0;
 }
 
-/* ---------- THEME 3: CALM (LIGHT) ---------- */
+/* ---------- THEME 3: CALM (TARIN CALM SPEC — LIGHT) ---------- */
 html[data-theme="calm"] {
   --u-bg: #F5F3EF;
   --u-card: #FFFFFF;
@@ -60,21 +76,30 @@ html[data-theme="calm"] {
   --u-border: #E2DFD8;
   --u-border-soft: #ECE9E2;
   --u-text: #161616;
-  --u-text-sub: #5C5B57;
+  --u-text-sub: #6B6A66;
   --u-accent: #2E6BFF;
   --u-pill-bg: #161616;
   --u-pill-fg: #FFFFFF;
   --u-blur: none;
+  --u-radius: 20px;
+  --u-shadow: 0 6px 18px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05);
   --u-rings-opacity: 0;
 }
 
 html[data-theme] body {
   background-color: var(--u-bg) !important;
   color: var(--u-text) !important;
-  padding-bottom: calc(var(--sab) + 0px) !important;
+  padding-bottom: var(--sab) !important;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* White Olympic Rings Motivational Backdrop */
+/* ---------- WHITE OLYMPIC RINGS BACKDROP + 50s SLOW BREATH + WASH ---------- */
+@keyframes olympicSlowZoom {
+  0%   { transform: scale(1.00) translateY(-1.5vh); }
+  50%  { transform: scale(1.06) translateY(-2.5vh); }
+  100% { transform: scale(1.00) translateY(-1.5vh); }
+}
+
 .u-olympic-backdrop {
   position: fixed;
   inset: 0;
@@ -88,20 +113,18 @@ html[data-theme] body {
   transition: opacity 0.35s ease;
 }
 .u-olympic-backdrop svg {
-  width: min(82vw, 940px);
+  width: min(84vw, 960px);
   height: auto;
-  filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.14));
+  animation: olympicSlowZoom 50s ease-in-out infinite;
 }
-html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
+html[data-theme="olympic-glass"] .u-olympic-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 52% 40%, rgba(107, 147, 255, 0.12), transparent 56%),
-    linear-gradient(180deg, rgba(7, 11, 17, 0.42), rgba(7, 11, 17, 0.24) 40%, rgba(7, 11, 17, 0.56));
+  background: linear-gradient(180deg, rgba(8, 13, 20, 0.45), rgba(8, 13, 20, 0.30) 35%, rgba(8, 13, 20, 0.45));
 }
 
-/* ---------- SLIM LEFT ICON RAIL (DESKTOP) ---------- */
+/* ---------- SLIM 68px LEFT ICON RAIL ---------- */
 .u-sidebar {
   position: fixed;
   top: 0;
@@ -134,11 +157,11 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   justify-content: center;
   cursor: pointer;
   border: none;
-  margin-bottom: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  transition: transform 0.16s ease;
 }
-.u-brand-badge:hover { transform: scale(1.04); }
+.u-brand-badge:hover { transform: scale(1.05); }
 
 .u-rail-list {
   display: flex;
@@ -152,7 +175,7 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
 
 .u-rail-btn {
   position: relative;
-  width: 48px;
+  width: 46px;
   height: 42px;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -162,34 +185,28 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: all 0.18s ease;
   flex-shrink: 0;
 }
-.u-rail-btn svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.9;
-}
-.u-rail-btn:hover {
-  color: var(--u-text);
-  background: var(--u-border-soft);
-}
+.u-rail-btn svg { width: 20px; height: 20px; stroke-width: 1.9; }
+.u-rail-btn:hover { color: var(--u-text); background: var(--u-border-soft); }
 .u-rail-btn.active {
   background: var(--u-pill-bg) !important;
   color: var(--u-pill-fg) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 .u-rail-btn::after {
   content: attr(data-tooltip);
   position: fixed;
-  left: calc(var(--rail-w) + 8px);
+  left: calc(var(--rail-w) + 10px);
   background: var(--u-card-deep);
+  backdrop-filter: var(--u-blur);
   color: var(--u-text);
   border: 1px solid var(--u-border);
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -197,12 +214,9 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 90;
 }
-.u-rail-btn:hover::after {
-  opacity: 1;
-  transform: translateX(0);
-}
+.u-rail-btn:hover::after { opacity: 1; transform: translateX(0); }
 
-/* ---------- TOP UTILITY HEADER (SHIFTED RIGHT OF RAIL) ---------- */
+/* ---------- TOP UTILITY HEADER ---------- */
 .u-topbar {
   position: sticky;
   top: 0;
@@ -217,7 +231,7 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
 .u-topbar-inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 10px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -225,24 +239,20 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   flex-wrap: wrap;
 }
 
-.u-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.u-title-wrap { display: flex; align-items: center; gap: 10px; }
 .u-app-title {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--u-text);
 }
 .u-active-tab-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 11px;
   border-radius: 999px;
   background: rgba(107, 147, 255, 0.16);
-  border: 1px solid rgba(107, 147, 255, 0.35);
+  border: 1px solid rgba(107, 147, 255, 0.36);
   color: var(--u-accent);
 }
 
@@ -259,20 +269,19 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   border: none;
   background: transparent;
   color: var(--u-text-sub);
-  font-family: var(--font-unified);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 .u-theme-pill.active {
   background: var(--u-pill-bg);
   color: var(--u-pill-fg);
 }
 
-/* ---------- MAIN CONTENT SHELL ---------- */
+/* ---------- MAIN STAGE & EMBED FRAMES ---------- */
 .u-main-wrap {
   position: relative;
   z-index: 1;
@@ -280,76 +289,123 @@ html[data-theme="olympic-glass"] .u-olympic-backdrop::before {
   flex: 1;
 }
 
-/* Seamless full-height embedded frames for Daily Briefing & Nutrition Coach */
 .u-embed-frame {
   width: 100%;
-  height: calc(100vh - 64px);
+  height: calc(100vh - 60px);
   min-height: 760px;
   border: none;
   background: transparent;
   display: block;
 }
 
-/* ---------- UNIFIED CARD STYLING OVER EXISTING TAILWIND TABS ---------- */
-html[data-theme="olympic-glass"] main .bg-slate-900,
-html[data-theme="olympic-glass"] main .bg-slate-900\/90,
-html[data-theme="olympic-glass"] main .bg-slate-900\/80,
-html[data-theme="olympic-glass"] main .bg-slate-900\/70 {
-  background-color: var(--u-card) !important;
-  backdrop-filter: var(--u-blur);
-  -webkit-backdrop-filter: var(--u-blur);
-  border-color: var(--u-border) !important;
-  border-radius: 20px !important;
+/* ---------- TARIN FROSTED GLASS / NIGHT / CALM OVERRIDES FOR ALL EXISTING TABS ---------- */
+@keyframes uCardFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-html[data-theme="olympic-glass"] main .bg-slate-950,
-html[data-theme="olympic-glass"] main .bg-slate-950\/80 {
+
+/* Primary Cards across Trends, Rankings, Quali, Meetings, Plan, Video-Bio */
+html[data-theme] main .bg-slate-900,
+html[data-theme] main .bg-slate-900\/90,
+html[data-theme] main .bg-slate-900\/80,
+html[data-theme] main .bg-slate-900\/70,
+html[data-theme] main .bg-slate-900\/60,
+html[data-theme] main .bg-slate-800\/60,
+html[data-theme] main .bg-slate-800\/50 {
+  background-image: none !important; /* No neon/card gradients per Tarin spec */
+  background-color: var(--u-card) !important;
+  backdrop-filter: var(--u-blur) !important;
+  -webkit-backdrop-filter: var(--u-blur) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: var(--u-radius) !important;
+  box-shadow: var(--u-shadow) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease !important;
+  animation: uCardFadeUp 0.38s ease both;
+}
+
+html[data-theme] main .bg-slate-900:hover,
+html[data-theme] main .bg-slate-900\/90:hover {
+  transform: translateY(-3px);
+  border-color: rgba(107, 147, 255, 0.38) !important;
+}
+
+/* Inner / Nested Surfaces & Inputs */
+html[data-theme] main .bg-slate-950,
+html[data-theme] main .bg-slate-950\/80,
+html[data-theme] main .bg-slate-950\/70,
+html[data-theme] main .bg-slate-950\/60 {
+  background-image: none !important;
   background-color: var(--u-card-deep) !important;
   border-color: var(--u-border-soft) !important;
-}
-
-html[data-theme="night"] main .bg-slate-900,
-html[data-theme="night"] main .bg-slate-900\/90,
-html[data-theme="night"] main .bg-slate-900\/80 {
-  background-color: #1D1E20 !important;
-  border-color: #34363A !important;
   border-radius: 18px !important;
 }
-html[data-theme="night"] main .bg-slate-950 {
-  background-color: #151618 !important;
-  border-color: #282A2E !important;
+
+/* Pill Buttons & Inputs everywhere */
+html[data-theme] main button {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+html[data-theme] main input,
+html[data-theme] main select,
+html[data-theme] main textarea {
+  border-radius: 14px !important;
+  border-color: var(--u-border) !important;
 }
 
-html[data-theme="calm"] main .bg-slate-900,
-html[data-theme="calm"] main .bg-slate-900\/90,
-html[data-theme="calm"] main .bg-slate-900\/80 {
-  background-color: #FFFFFF !important;
-  border-color: #E2DFD8 !important;
-  border-radius: 20px !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+/* Big KPI Numbers: Manrope Light with tight letter spacing (Tarin Spec) */
+html[data-theme] main .text-2xl,
+html[data-theme] main .text-3xl,
+html[data-theme] main .text-4xl {
+  font-weight: 300 !important;
+  letter-spacing: -0.035em !important;
 }
-html[data-theme="calm"] main .bg-slate-950 {
-  background-color: #F2EFE9 !important;
-  border-color: #E2DFD8 !important;
+
+/* Card Titles: Medium 14-15px clean */
+html[data-theme] main h2,
+html[data-theme] main h3 {
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Tables inside Frosted Cards */
+html[data-theme] main table thead th {
+  background-color: var(--u-card-deep) !important;
+  color: var(--u-text-sub) !important;
+  border-bottom: 1px solid var(--u-border) !important;
+  font-weight: 600 !important;
+}
+html[data-theme] main table tbody tr {
+  border-color: var(--u-border-soft) !important;
+}
+html[data-theme="olympic-glass"] main table tbody tr:hover,
+html[data-theme="night"] main table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme="calm"] main table tbody tr:hover {
+  background-color: rgba(46, 107, 255, 0.04) !important;
+}
+
+/* Data Freshness Pill in Topbar */
+html[data-theme] #masterDataFreshnessBox {
+  background-color: var(--u-card-deep) !important;
+  border-color: var(--u-border) !important;
+  color: var(--u-text-sub) !important;
 }
 
 /* ---------- MOBILE BOTTOM TAB BAR ---------- */
-.u-mobile-dock {
-  display: none;
-}
+.u-mobile-dock { display: none; }
 
 @media (max-width: 767px) {
   .u-sidebar { display: none !important; }
   .u-topbar, .u-main-wrap { margin-left: 0 !important; }
   .u-topbar-inner { padding: 8px 12px; }
   .u-main-wrap { padding-bottom: calc(70px + var(--sab)); }
-  .u-embed-frame { height: calc(100vh - 122px); min-height: 620px; }
+  .u-embed-frame { height: calc(100vh - 118px); min-height: 620px; }
 
   .u-mobile-dock {
     display: flex;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: 0; left: 0; right: 0;
     z-index: 60;
     background: var(--u-rail);
     backdrop-filter: var(--u-blur);
@@ -369,18 +425,21 @@ html[data-theme="calm"] main .bg-slate-950 {
     min-width: 44px;
     flex: 1;
     padding: 4px 2px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: none;
     background: transparent;
     color: var(--u-text-sub);
-    font-family: var(--font-unified);
     font-size: 9.5px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
   .u-mob-btn svg { width: 18px; height: 18px; stroke-width: 1.9; }
   .u-mob-btn.active {
-    color: var(--u-accent);
-    background: rgba(107, 147, 255, 0.14);
+    color: var(--u-pill-fg);
+    background: var(--u-pill-bg);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

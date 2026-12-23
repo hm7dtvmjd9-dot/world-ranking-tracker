@@ -30,25 +30,26 @@
   --c-danger: #FF5C7A;
 }
 
-/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT) ---------- */
+/* ---------- THEME 1: OLYMPIC GLASS (DEFAULT — TARIN GLASS SPEC) ---------- */
 [data-theme="olympic-glass"] {
-  --bg-page: #070B11;
-  --bg-card: rgba(14, 19, 30, 0.74);
-  --bg-card-strong: rgba(18, 24, 38, 0.88);
-  --bg-rail: rgba(10, 14, 22, 0.82);
-  --bg-input: rgba(8, 12, 20, 0.78);
-  --border-card: rgba(255, 255, 255, 0.15);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --text-primary: #F8FAFC;
-  --text-secondary: #A6B4C8;
-  --text-muted: #72829B;
+  --bg-page: #080D14;
+  --bg-card: rgba(20, 23, 26, 0.56);
+  --bg-card-strong: rgba(20, 23, 26, 0.78);
+  --bg-rail: rgba(14, 17, 22, 0.68);
+  --bg-input: rgba(14, 17, 22, 0.72);
+  --border-card: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.75);
+  --text-muted: rgba(255, 255, 255, 0.54);
   --accent: #6B93FF;
-  --accent-contrast: #0B1020;
+  --accent-contrast: #161616;
   --btn-primary-bg: #FFFFFF;
-  --btn-primary-fg: #11151E;
+  --btn-primary-fg: #161616;
   --card-blur: blur(22px);
-  --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-  --rings-opacity: 0.14;
+  --card-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+  --rings-opacity: 0.17;
+  --radius: 28px;
 }
 
 /* ---------- THEME 2: NIGHT ---------- */
@@ -366,8 +367,8 @@ html, body {
   animation: cardFadeUp 0.35s ease both;
 }
 .card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(107, 147, 255, 0.38);
+  transform: translateY(-4px);
+  border-color: rgba(107, 147, 255, 0.42);
 }
 
 @keyframes cardFadeUp {
