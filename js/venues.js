@@ -182,7 +182,20 @@ const VenuesModule = (() => {
 
   async function syncTriageFromCloud(force = false) {
     let remote = null;
-    // Try raw GitHub first (live within ~1s after a push), fallback to local static data file
+    // 1. Supabase Account Cloud Sync first (instant Mac <-> iPhone sync!)
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      try {
+        const sbRec = await CloudSync.pull('__sync_meetings_v1__');
+        if (sbRec && sbRec.payload && sbRec.payload.data) {
+          remote = {
+            statuses: sbRec.payload.data,
+            updated_at: sbRec.updated_at || sbRec.payload.updated_at || ''
+          };
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback / merge with GitHub raw & static file
     const urls = [GH_RAW_URL + '?t=' + Date.now(), './data/meeting_triage_state.json?t=' + Date.now()];
     for (const u of urls) {
       try {
@@ -205,15 +218,17 @@ const VenuesModule = (() => {
     const remoteNewer = !localTs || ((remote.updated_at || '') > localTs);
 
     if (force || !hasLocal || remoteNewer) {
-      // If local already had custom entries without timestamp, merge remote onto local; otherwise adopt remote cleanly
       const merged = force ? remote.statuses : (hasLocal && !localTs ? { ...remote.statuses, ...localStatuses } : remote.statuses);
       saveStatusesLocally(merged, remote.updated_at || new Date().toISOString());
-      lastSyncBannerNote = `☁️ Synchronisiert (${new Date(remote.updated_at || Date.now()).toLocaleDateString('de-DE')})`;
+      lastSyncBannerNote = `☁️ Account-Sync (${new Date(remote.updated_at || Date.now()).toLocaleDateString('de-DE')})`;
       if (window.App && window.App.state && window.App.state.calendarData) {
         render(window.App.state);
         if (currentViewMode === 'calendar') renderCalendarMonthGrid(window.App.state);
       }
       return true;
+    } else if (hasLocal && window.CloudSync && CloudSync.isSignedIn()) {
+      // Local is newer -> push up to Supabase account
+      CloudSync.pushDebounced('__sync_meetings_v1__', localStatuses, 500);
     }
     return false;
   }
@@ -315,6 +330,10 @@ const VenuesModule = (() => {
   }
 
   function scheduleAutoPushIfConfigured() {
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      CloudSync.pushDebounced('__sync_meetings_v1__', getUserStatuses(), 900);
+      lastSyncBannerNote = `☁️ Im Account gespeichert (${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })})`;
+    }
     if (localStorage.getItem(GH_AUTO_SYNC_KEY) === 'true' && localStorage.getItem(GH_SYNC_TOKEN_KEY)) {
       clearTimeout(autoPushTimer);
       autoPushTimer = setTimeout(() => { pushTriageToGitHub(true); }, 8000);

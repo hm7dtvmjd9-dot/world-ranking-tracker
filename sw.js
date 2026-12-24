@@ -1,4 +1,4 @@
-const CACHE_NAME = 'athletics-intel-v9.9-20261224';
+const CACHE_NAME = 'athletics-intel-v10.0-20261224';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const STATIC_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './js/cloud_sync.js',
   './js/next_session.js',
   './js/app.js',
   './js/rankings.js',

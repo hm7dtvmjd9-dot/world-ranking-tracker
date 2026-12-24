@@ -42,14 +42,146 @@ const App = (() => {
     registerServiceWorker();
     checkIosPwa();
 
-    // Support direct deep links like index.html?tab=nutrition or index.html?tab=videobio
+    // Support direct deep links like index.html?tab=nutrition or index.html?tab=readiness
     const reqTab = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace('#', '');
-    const validTabs = ['daily', 'nutrition', 'analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'];
+    const validTabs = ['daily', 'readiness', 'nutrition', 'analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'];
     state.activeTab = validTabs.includes(reqTab) ? reqTab : 'daily';
     switchTab(state.activeTab);
+    updateAccountPill();
+    syncPrefsFromCloud();
+
+    // Cross-iframe messaging: Home Overview clicks, Auth changes, Nutrition live summary
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (e.data.type === 'NAVIGATE_TAB' && e.data.tab) {
+        switchTab(e.data.tab);
+        if (e.data.tab === 'nutrition' && e.data.screen) {
+          const nf = document.getElementById('nutritionEmbedFrame');
+          if (nf && nf.contentWindow) {
+            try { nf.contentWindow.postMessage({ type: 'SWITCH_SCREEN', screen: e.data.screen }, '*'); } catch (_) {}
+          }
+        }
+      } else if (e.data.type === 'OPEN_ACCOUNT_MODAL') {
+        openAccountModal();
+      } else if (e.data.type === 'AUTH_CHANGED') {
+        updateAccountPill();
+        broadcastToAllFrames({ type: 'AUTH_CHANGED' });
+        syncPrefsFromCloud();
+        if (window.VenuesModule && VenuesModule.syncTriageFromCloud) VenuesModule.syncTriageFromCloud(false);
+      } else if (e.data.type === 'NUTRITION_SUMMARY' && e.data.summary) {
+        const df = document.getElementById('dailyEmbedFrame');
+        if (df && df.contentWindow) {
+          try { df.contentWindow.postMessage({ type: 'NUTRITION_SUMMARY', summary: e.data.summary }, '*'); } catch (_) {}
+        }
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && window.CloudSync && CloudSync.isSignedIn()) {
+        syncPrefsFromCloud();
+        broadcastToAllFrames({ type: 'FORCE_CLOUD_SYNC' });
+        if (window.VenuesModule && VenuesModule.syncTriageFromCloud) VenuesModule.syncTriageFromCloud(false);
+      }
+    });
 
     // Auto-bootstrap data
     await loadInitialData();
+  }
+
+  function broadcastToAllFrames(msg) {
+    ['dailyEmbedFrame', 'readinessEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
+      const f = document.getElementById(id);
+      if (f && f.contentWindow) {
+        try { f.contentWindow.postMessage(msg, '*'); } catch (_) {}
+      }
+    });
+  }
+
+  function updateAccountPill() {
+    const btn = document.getElementById('uAccountSyncBtn');
+    const lbl = document.getElementById('uAccountSyncLabel');
+    const signedIn = window.CloudSync && CloudSync.isSignedIn();
+    if (btn) btn.classList.toggle('connected', Boolean(signedIn));
+    if (lbl) lbl.textContent = signedIn ? 'Sync aktiv' : 'Login';
+  }
+
+  async function syncPrefsFromCloud() {
+    if (!window.CloudSync || !CloudSync.isSignedIn()) return;
+    try {
+      const rec = await CloudSync.pull('__sync_prefs_v1__');
+      const remoteTheme = rec?.payload?.data?.theme;
+      const remoteTs = rec?.updated_at || '';
+      const localTs = localStorage.getItem('luka_prefs_updated_at') || '';
+      if (remoteTheme && (!localTs || remoteTs > localTs)) {
+        localStorage.setItem('luka_prefs_updated_at', remoteTs);
+        applyThemePreset(remoteTheme, { skipCloud: true });
+      }
+    } catch (_) {}
+  }
+
+  function openAccountModal() {
+    const modal = document.getElementById('uAccountModal');
+    if (!modal) return;
+    const signedIn = window.CloudSync && CloudSync.isSignedIn();
+    const loginForm = document.getElementById('uAccountLoginForm');
+    const loggedInBox = document.getElementById('uAccountLoggedInActions');
+    const st = document.getElementById('uAccountStatusText');
+    const fb = document.getElementById('uAccountFeedback');
+    if (fb) fb.textContent = '';
+    if (signedIn) {
+      if (loginForm) loginForm.style.display = 'none';
+      if (loggedInBox) loggedInBox.style.display = 'flex';
+      if (st) st.innerHTML = `Verbunden als <strong>${CloudSync.getEmail()}</strong>. Alle Änderungen (Food-Log, Supplements, Checkliste, Notizen, Meetings & Design) werden automatisch zwischen Laptop & iPhone synchronisiert.`;
+    } else {
+      if (loginForm) loginForm.style.display = 'flex';
+      if (loggedInBox) loggedInBox.style.display = 'none';
+      if (st) st.textContent = 'Einmalig mit E-Mail & Passwort anmelden (Supabase URL & Key sind schon vorbelegt). Danach synchronisieren alle Tabs & Geräte automatisch.';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeAccountModal() {
+    const modal = document.getElementById('uAccountModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  async function submitAccountLogin() {
+    const email = (document.getElementById('uModalEmail')?.value || '').trim();
+    const pass = document.getElementById('uModalPass')?.value || '';
+    const fb = document.getElementById('uAccountFeedback');
+    if (!email || !pass) {
+      if (fb) fb.textContent = 'Bitte E-Mail und Passwort eingeben.';
+      return;
+    }
+    if (fb) fb.textContent = 'Melde an...';
+    try {
+      await CloudSync.signIn(email, pass);
+      updateAccountPill();
+      if (fb) fb.textContent = '✓ Verbunden! Synchronisiere alle Daten...';
+      await forceCloudSyncAll();
+      openAccountModal();
+    } catch (err) {
+      if (fb) fb.textContent = 'Fehler: ' + err.message;
+    }
+  }
+
+  async function forceCloudSyncAll() {
+    const fb = document.getElementById('uAccountFeedback');
+    if (fb) fb.textContent = 'Synchronisiere mit Supabase...';
+    await syncPrefsFromCloud();
+    broadcastToAllFrames({ type: 'AUTH_CHANGED' });
+    broadcastToAllFrames({ type: 'FORCE_CLOUD_SYNC' });
+    if (window.VenuesModule && VenuesModule.syncTriageFromCloud) {
+      await VenuesModule.syncTriageFromCloud(true).catch(() => {});
+    }
+    if (fb) fb.textContent = '✓ Alle Geräte-Daten sind auf dem neuesten Stand!';
+  }
+
+  function logoutAccount() {
+    if (window.CloudSync) CloudSync.signOut();
+    updateAccountPill();
+    broadcastToAllFrames({ type: 'AUTH_CHANGED' });
+    openAccountModal();
   }
 
   function initTheme() {
@@ -62,19 +194,20 @@ const App = (() => {
   }
 
   function broadcastThemeToFrames(preset) {
-    ['dailyEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
-      const f = document.getElementById(id);
-      if (f && f.contentWindow) {
-        try { f.contentWindow.postMessage({ type: 'SET_THEME', theme: preset }, '*'); } catch (_) {}
-      }
-    });
+    broadcastToAllFrames({ type: 'SET_THEME', theme: preset });
   }
 
-  function applyThemePreset(preset) {
+  function applyThemePreset(preset, { skipCloud = false } = {}) {
     const valid = (preset === 'olympic-light' || preset === 'calm' || preset === 'light') ? 'olympic-light' : 'olympic-dark';
     document.documentElement.setAttribute('data-theme', valid);
     localStorage.setItem('luka_nutrition_theme_v1', valid);
     localStorage.setItem('theme_preset_v2', valid);
+    if (!skipCloud) {
+      localStorage.setItem('luka_prefs_updated_at', new Date().toISOString());
+      if (window.CloudSync && CloudSync.isSignedIn()) {
+        CloudSync.pushDebounced('__sync_prefs_v1__', { theme: valid }, 600);
+      }
+    }
 
     document.querySelectorAll('.u-theme-pill').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-set-theme') === valid);
@@ -418,9 +551,10 @@ const App = (() => {
     });
 
     const TAB_LABELS = {
-      daily: 'Daily Briefing',
+      daily: 'Heute',
+      readiness: 'Readiness & Analyse',
       nutrition: 'Nutrition & Coach',
-      analytics: 'Trends, 1080 & DLV',
+      analytics: 'Trainingsdaten & 1080',
       rankings: 'World Rankings',
       qualification: 'Quali-Hub',
       venues: 'Meetings & Kalender',
@@ -432,6 +566,7 @@ const App = (() => {
 
     // Toggle content views
     const tabDaily = document.getElementById('tabContentDaily');
+    const tabReadiness = document.getElementById('tabContentReadiness');
     const tabNutr = document.getElementById('tabContentNutrition');
     const tabNext = document.getElementById('tabContentNext');
     const tabRank = document.getElementById('tabContentRankings');
@@ -442,6 +577,7 @@ const App = (() => {
     const tabVideo = document.getElementById('tabContentVideoBio');
 
     if (tabDaily) tabDaily.classList.toggle('hidden', tabId !== 'daily');
+    if (tabReadiness) tabReadiness.classList.toggle('hidden', tabId !== 'readiness');
     if (tabNutr) tabNutr.classList.toggle('hidden', tabId !== 'nutrition');
     if (tabNext) tabNext.classList.toggle('hidden', tabId !== 'next');
     if (tabRank) tabRank.classList.toggle('hidden', tabId !== 'rankings');
@@ -454,14 +590,14 @@ const App = (() => {
     // Full-bleed padding tweak for embedded views vs padded Tailwind views
     const mainEl = document.getElementById('uMainViewport');
     if (mainEl) {
-      const isEmbed = tabId === 'daily' || tabId === 'nutrition';
+      const isEmbed = tabId === 'daily' || tabId === 'readiness' || tabId === 'nutrition';
       mainEl.className = isEmbed
         ? 'flex-1 w-full mx-auto p-0'
         : 'flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-5 py-4 space-y-4';
     }
 
     // Re-sync current theme into embedded iframes
-    const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
+    const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-dark';
     broadcastThemeToFrames(curPreset);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -470,8 +606,8 @@ const App = (() => {
 
   function renderCurrentTab() {
     try {
-      if (state.activeTab === 'daily' || state.activeTab === 'nutrition') {
-        const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-glass';
+      if (state.activeTab === 'daily' || state.activeTab === 'readiness' || state.activeTab === 'nutrition') {
+        const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-dark';
         broadcastThemeToFrames(curPreset);
       } else if (state.activeTab === 'next') {
         if (window.NextSessionModule) NextSessionModule.renderTab1(state);
@@ -503,11 +639,11 @@ const App = (() => {
     document.querySelectorAll('.u-theme-pill[data-set-theme]').forEach(btn => {
       btn.onclick = () => setThemePreset(btn.getAttribute('data-set-theme'));
     });
-    ['dailyEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
+    ['dailyEmbedFrame', 'readinessEmbedFrame', 'nutritionEmbedFrame'].forEach(id => {
       const f = document.getElementById(id);
       if (f) {
         f.addEventListener('load', () => {
-          broadcastThemeToFrames(document.documentElement.getAttribute('data-theme') || 'olympic-glass');
+          broadcastThemeToFrames(document.documentElement.getAttribute('data-theme') || 'olympic-dark');
         });
       }
     });
@@ -886,6 +1022,11 @@ const App = (() => {
     loadInitialData, 
     toggleTheme,
     setThemePreset,
+    openAccountModal,
+    closeAccountModal,
+    submitAccountLogin,
+    forceCloudSyncAll,
+    logoutAccount,
     openRefreshModal,
     closeRefreshModal,
     hardReloadApp,

@@ -349,9 +349,40 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
   transition: transform 0.22s ease, border-color 0.22s ease;
   animation: cardFadeUp 0.35s ease both;
 }
+
+/* Responsive Form Helpers (100% iPhone-safe, never overflows horizontally) */
+.inline-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.search-bar-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.resp-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.resp-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.resp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.input-field, .select-field, .textarea-field { min-width: 0; max-width: 100%; }
 .card:hover {
   transform: translateY(-4px);
   border-color: rgba(107, 147, 255, 0.42);
@@ -629,11 +660,21 @@ html, body {
   .rail-btn { width: 44px; height: 38px; }
   .main-stage {
     margin-left: 0;
-    padding: calc(14px + var(--sat)) 14px calc(86px + var(--sab)) 14px;
+    padding: calc(14px + var(--sat)) 12px calc(86px + var(--sab)) 12px;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
-  .bento-grid { grid-template-columns: 1fr; }
+  .card { padding: 14px; border-radius: 22px; }
+  .card-head { flex-wrap: wrap; }
+  .meal-row { flex-wrap: wrap; }
+  .bento-grid { grid-template-columns: minmax(0, 1fr); }
   .span-2, .span-3, .span-4 { grid-column: span 1; }
   .macro-rings-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inline-auth-grid { grid-template-columns: 1fr; }
+  .search-bar-row { flex-direction: column; align-items: stretch; }
+  .search-bar-row .btn-pill { width: 100%; }
+  .resp-grid-2, .resp-grid-3 { grid-template-columns: 1fr; }
+  .resp-grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

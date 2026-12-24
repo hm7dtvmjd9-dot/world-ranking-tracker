@@ -56,8 +56,109 @@ function loadLocalState() {
 }
 
 let state = loadLocalState();
-function saveLocalState() {
+const CLOUD_SYNC_KEY = "__sync_nutrition_v1__";
+let cloudPushTimer = null;
+
+function saveLocalState({ skipCloud = false } = {}) {
+  state.updated_at = new Date().toISOString();
   localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+  if (!skipCloud && sb.isConnected()) {
+    clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(() => pushNutritionToCloud(), 1100);
+  }
+}
+
+async function pushNutritionToCloud() {
+  if (!sb.isConnected()) return false;
+  try {
+    const nowIso = state.updated_at || new Date().toISOString();
+    await sb.rest("video_biomechanics_records?on_conflict=user_id,jump_key", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        user_id: sb.session.user.id,
+        jump_key: CLOUD_SYNC_KEY,
+        competition: "app_cloud_sync",
+        payload: { updated_at: nowIso, data: state },
+        updated_at: nowIso,
+      },
+    });
+    return true;
+  } catch (err) {
+    console.warn("Nutrition cloud push skipped:", err.message);
+    return false;
+  }
+}
+
+async function pullNutritionFromCloud(force = false) {
+  sb.session = sb.loadSession();
+  if (!sb.isConnected()) return false;
+  try {
+    const rows = await sb.rest(
+      `video_biomechanics_records?jump_key=eq.${encodeURIComponent(CLOUD_SYNC_KEY)}&select=payload,updated_at&limit=1`
+    );
+    if (!Array.isArray(rows) || !rows.length) {
+      // First-time cloud seed from current device if local has any logged data
+      const hasData =
+        Object.keys(state.mealsByDate || {}).length > 0 ||
+        Object.keys(state.suppsByDate || {}).length > 0 ||
+        (state.customFoods || []).length > 0 ||
+        (state.customSupplements || []).length > 0;
+      if (hasData) await pushNutritionToCloud();
+      return false;
+    }
+    const remote = rows[0].payload;
+    const remoteTs = remote?.updated_at || rows[0].updated_at || "";
+    const localTs = state.updated_at || "";
+    if (remote?.data && (force || !localTs || remoteTs > localTs)) {
+      const today = new Date().toISOString().slice(0, 10);
+      state = { ...loadLocalState(), ...remote.data, selectedDate: today, updated_at: remoteTs };
+      localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+      if (bootstrap) {
+        const phaseSel = document.getElementById("seasonPhaseSelect");
+        if (phaseSel) phaseSel.value = String(state.activePhaseIdx ?? 2);
+        const loadSel = document.getElementById("loadTierSelect");
+        if (loadSel && state.loadTier) loadSel.value = state.loadTier;
+        renderAll();
+      }
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.warn("Nutrition cloud pull skipped:", err.message);
+    return false;
+  }
+}
+
+function broadcastNutritionSummary(agg, targets, pt, phase) {
+  const supps = getTodaySupplements();
+  const takenCount = supps.filter((s) => s.taken).length;
+  const summary = {
+    date: state.selectedDate,
+    kcal: Math.round(agg.macros.kcal),
+    targetKcal: Math.round(targets.targetKcal),
+    proteinG: Math.round(agg.macros.protein_g),
+    targetProteinG: Math.round(targets.proteinG),
+    carbsG: Math.round(agg.macros.carbs_g),
+    targetCarbsG: Math.round(targets.carbsG),
+    fatG: Math.round(agg.macros.fat_g),
+    targetFatG: Math.round(targets.fatG),
+    waterMl: state.waterByDate[state.selectedDate] || 0,
+    targetWaterMl: targets.waterMl || 3000,
+    tdeeKcal: Math.round(pt.tdee_estimated_kcal || 2504),
+    trendWeightKg: Number((pt.trend_weight_kg || 83.6).toFixed(2)),
+    suppsTaken: takenCount,
+    suppsTotal: supps.length,
+    mealsCount: getTodayMeals().length,
+    phaseName: phase?.name || "Hallen-Vorbereitung",
+    updatedAt: new Date().toISOString(),
+  };
+  try {
+    localStorage.setItem("luka_nutrition_summary_v1", JSON.stringify(summary));
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "NUTRITION_SUMMARY", summary }, "*");
+    }
+  } catch (_) {}
 }
 
 function showToast(msg) {
@@ -230,6 +331,7 @@ function renderToday() {
 
   document.getElementById("waterMlVal").textContent = `${state.waterByDate[dt] || 0} ml`;
   document.getElementById("todayFiberSummary").textContent = `Ballaststoffe: ${agg.macros.fiber_g} g / ${targets.fiberG} g`;
+  broadcastNutritionSummary(agg, targets, pt, phase);
 
   // Periodization box
   const pBox = document.getElementById("periodizationDetailBox");
@@ -819,11 +921,21 @@ function wireEvents() {
   });
   document.getElementById("quickGoLogBtn").addEventListener("click", () => switchScreen("log"));
 
-  // Sync theme when embedded inside unified index.html
-  window.addEventListener("message", (e) => {
-    if (e.data && e.data.type === "SET_THEME" && e.data.theme) {
+  // Sync theme, screen jumps, and cross-device auth/cloud sync when embedded inside unified index.html
+  window.addEventListener("message", async (e) => {
+    if (!e.data) return;
+    if (e.data.type === "SET_THEME" && e.data.theme) {
       applyTheme(e.data.theme);
+    } else if (e.data.type === "SWITCH_SCREEN" && e.data.screen) {
+      switchScreen(e.data.screen);
+    } else if (e.data.type === "AUTH_CHANGED" || e.data.type === "FORCE_CLOUD_SYNC") {
+      sb.session = sb.loadSession();
+      await pullNutritionFromCloud(e.data.type === "FORCE_CLOUD_SYNC");
+      renderSyncScreen();
     }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pullNutritionFromCloud(false);
   });
 
   // Themes
@@ -886,8 +998,12 @@ function wireEvents() {
     if (!email || !pass) return showToast("Bitte E-Mail und Passwort eingeben.");
     try {
       await sb.signInWithPassword(email, pass);
+      await pullNutritionFromCloud(false);
       renderSyncScreen();
-      showToast("Angemeldet! Foto- & Text-KI (Gemini Helium) ist sofort aktiv.");
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "AUTH_CHANGED" }, "*");
+      }
+      showToast("Angemeldet! Foto-KI & Cloud-Sync über alle Geräte sind aktiv.");
     } catch (err) {
       showToast("Login fehlgeschlagen: " + err.message);
     }
@@ -1294,7 +1410,11 @@ function wireEvents() {
     if (email && pass) {
       try {
         await sb.signInWithPassword(email, pass);
-        showToast("Erfolgreich bei Supabase angemeldet!");
+        await pullNutritionFromCloud(false);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "AUTH_CHANGED" }, "*");
+        }
+        showToast("Erfolgreich bei Supabase angemeldet & synchronisiert!");
       } catch (err) {
         showToast("Login Fehler: " + err.message);
       }
@@ -1306,6 +1426,9 @@ function wireEvents() {
 
   document.getElementById("sbLogoutBtn").addEventListener("click", () => {
     sb.signOut();
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "AUTH_CHANGED" }, "*");
+    }
     renderSyncScreen();
     showToast("Abgemeldet.");
   });
@@ -1391,7 +1514,10 @@ async function init() {
   document.getElementById("loadTierSelect").value = state.loadTier;
 
   wireEvents();
+  const reqScreen = new URLSearchParams(window.location.search).get("screen");
+  if (reqScreen) switchScreen(reqScreen);
   renderAll();
+  await pullNutritionFromCloud(false);
 }
 
 init();

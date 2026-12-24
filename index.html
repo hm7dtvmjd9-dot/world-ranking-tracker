@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=9.8.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=9.9.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -217,30 +217,33 @@
     </svg>
   </div>
 
-  <!-- ================= UNIFIED SLIM LEFT ICON RAIL (ALL 8 MODULES) ================= -->
+  <!-- ================= UNIFIED SLIM LEFT ICON RAIL (ALL 9 MODULES) ================= -->
   <aside class="u-sidebar" aria-label="Hauptnavigation">
-    <button class="u-brand-badge" onclick="App.switchTab('daily')" title="Daily Briefing (Start)">LH</button>
+    <button class="u-brand-badge" onclick="App.switchTab('daily')" title="Heute (Überblick)">LH</button>
     <div class="u-rail-list">
-      <button data-tab="daily" class="u-rail-btn active" data-tooltip="Daily Briefing" aria-label="Daily Briefing">
+      <button data-tab="daily" class="u-rail-btn active" data-tooltip="Heute (Überblick & Briefing)" aria-label="Heute">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </button>
+      <button data-tab="readiness" class="u-rail-btn" data-tooltip="Readiness, Whoop & Heatmaps" aria-label="Readiness und Analyse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
       </button>
       <button data-tab="nutrition" class="u-rail-btn" data-tooltip="Nutrition, Mikros & Coach" aria-label="Nutrition & Coach">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
       </button>
-      <button data-tab="analytics" class="u-rail-btn" data-tooltip="Trends, 1080 & DLV" aria-label="Trends, 1080 & DLV">
+      <button data-tab="analytics" class="u-rail-btn" data-tooltip="Trainingsdaten, 1080 & DLV" aria-label="Trends, 1080 & DLV">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
+      </button>
+      <button data-tab="trainingplan" class="u-rail-btn" data-tooltip="Trainingsplan" aria-label="Trainingsplan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </button>
+      <button data-tab="venues" class="u-rail-btn" data-tooltip="Meetings & Kalender" aria-label="Meetings & Kalender">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       </button>
       <button data-tab="rankings" class="u-rail-btn" data-tooltip="World Rankings" aria-label="World Rankings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>
       </button>
       <button data-tab="qualification" class="u-rail-btn" data-tooltip="Quali-Hub (EM / WM)" aria-label="Quali-Hub">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
-      </button>
-      <button data-tab="venues" class="u-rail-btn" data-tooltip="Meetings & Kalender" aria-label="Meetings & Kalender">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      </button>
-      <button data-tab="trainingplan" class="u-rail-btn" data-tooltip="Trainingsplan" aria-label="Trainingsplan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
       </button>
       <button data-tab="videobio" class="u-rail-btn" data-tooltip="Video-Bio (GPU)" aria-label="Video-Bio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
@@ -253,7 +256,7 @@
     <div class="u-topbar-inner">
       <div class="u-title-wrap">
         <span class="u-app-title">Athletics Intelligence</span>
-        <span id="uActiveTabPill" class="u-active-tab-pill">Daily Briefing</span>
+        <span id="uActiveTabPill" class="u-active-tab-pill">Heute</span>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap justify-end">
@@ -264,9 +267,15 @@
           <span class="text-slate-600">|</span>
           <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">23.12.</strong></span>
           <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">22.12.</strong></span>
+          <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">24.12.</strong></span>
           <span class="text-slate-500 ml-0.5 text-xs">🔄</span>
         </div>
+
+        <!-- Global Cross-Device Account / Cloud-Sync Pill -->
+        <button id="uAccountSyncBtn" class="u-account-pill" onclick="App.openAccountModal()" title="Account & Geräte-Sync (Mac ↔ iPhone)">
+          <span class="u-dot"></span>
+          <span id="uAccountSyncLabel">Login</span>
+        </button>
 
         <!-- Olympic Glass Dark / Light Toggle (White Rings vs Black Rings) -->
         <div class="u-theme-switcher" role="group" aria-label="Design Modus">
@@ -292,12 +301,17 @@
   <!-- ================= MAIN CONTENT VIEWPORT ================= -->
   <main id="uMainViewport" class="flex-1 w-full mx-auto p-0">
 
-    <!-- ================= TAB 0 (DEFAULT START): DAILY BRIEFING ================= -->
+    <!-- ================= TAB 0 (DEFAULT START): HEUTE (ÜBERBLICK: WHOOP + ERNÄHRUNG + BRIEFING) ================= -->
     <div id="tabContentDaily" class="w-full">
-      <iframe id="dailyEmbedFrame" src="./daily.html?embed=1" class="u-embed-frame" title="Daily Briefing & Training Hub" allow="clipboard-write"></iframe>
+      <iframe id="dailyEmbedFrame" src="./daily.html?embed=1&view=home" class="u-embed-frame" title="Heute Überblick & Daily Briefing" allow="clipboard-write"></iframe>
     </div>
 
-    <!-- ================= TAB: NUTRITION, MIKRONÄHRSTOFFE, SUPPLEMENTS & COACH ================= -->
+    <!-- ================= TAB 1: READINESS & ANALYSE (WHOOP, HEATMAPS, JOURNAL & 90D-TREIBER) ================= -->
+    <div id="tabContentReadiness" class="hidden w-full">
+      <iframe id="readinessEmbedFrame" src="./daily.html?embed=1&view=readiness" class="u-embed-frame" title="Readiness, Whoop Heatmaps & Journal" allow="clipboard-write"></iframe>
+    </div>
+
+    <!-- ================= TAB 2: NUTRITION, MIKRONÄHRSTOFFE, SUPPLEMENTS & COACH ================= -->
     <div id="tabContentNutrition" class="hidden w-full">
       <iframe id="nutritionEmbedFrame" src="./nutrition.html?embed=1" class="u-embed-frame" title="Nutrition, Mikros & Adaptive TDEE Coach" allow="camera; clipboard-write"></iframe>
     </div>
@@ -2466,11 +2480,38 @@
   </main>
   </div> <!-- /.u-main-wrap -->
 
-  <!-- ================= UNIFIED MOBILE BOTTOM DOCK (ALL 8 MODULES) ================= -->
+  <!-- ================= GLOBAL ACCOUNT & CLOUD-SYNC MODAL (MAC <-> IPHONE) ================= -->
+  <div id="uAccountModal" class="u-modal-backdrop" onclick="if(event.target===this) App.closeAccountModal()">
+    <div class="u-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:16px">☁️ Account &amp; Geräte-Sync</strong>
+        <button onclick="App.closeAccountModal()" style="background:none;border:none;color:var(--u-text-sub);font-size:18px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div id="uAccountStatusText" style="font-size:12.5px;color:var(--u-text-sub);line-height:1.45">
+        Einmalig einloggen: Synchronisiert Food-Log, Supplements, Checkliste, Notizen, Meetings &amp; Design automatisch zwischen Laptop und iPhone.
+      </div>
+      <div id="uAccountLoginForm" style="display:flex;flex-direction:column;gap:8px">
+        <input id="uModalEmail" type="email" autocomplete="email" class="u-modal-input" placeholder="E-Mail-Adresse" />
+        <input id="uModalPass" type="password" autocomplete="current-password" class="u-modal-input" placeholder="Passwort" />
+        <button id="uModalLoginBtn" class="u-modal-btn primary" onclick="App.submitAccountLogin()">Einloggen &amp; synchronisieren</button>
+      </div>
+      <div id="uAccountLoggedInActions" style="display:none;flex-direction:column;gap:8px">
+        <button class="u-modal-btn primary" onclick="App.forceCloudSyncAll()">🔄 Jetzt alle Geräte synchronisieren</button>
+        <button class="u-modal-btn" onclick="App.logoutAccount()">Abmelden</button>
+      </div>
+      <div id="uAccountFeedback" style="font-size:12px;color:var(--u-accent);min-height:16px"></div>
+    </div>
+  </div>
+
+  <!-- ================= UNIFIED MOBILE BOTTOM DOCK (ALL 9 MODULES — SMOOTH SCROLL) ================= -->
   <nav class="u-mobile-dock" aria-label="Mobile Navigation">
     <button data-tab="daily" class="u-mob-btn active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-      <span>Daily</span>
+      <span>Heute</span>
+    </button>
+    <button data-tab="readiness" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>Readiness</span>
     </button>
     <button data-tab="nutrition" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
@@ -2478,7 +2519,15 @@
     </button>
     <button data-tab="analytics" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
-      <span>Trends</span>
+      <span>Training</span>
+    </button>
+    <button data-tab="trainingplan" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg>
+      <span>Plan</span>
+    </button>
+    <button data-tab="venues" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+      <span>Meetings</span>
     </button>
     <button data-tab="rankings" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>
@@ -2488,29 +2537,22 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
       <span>Quali</span>
     </button>
-    <button data-tab="venues" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
-      <span>Meetings</span>
-    </button>
-    <button data-tab="trainingplan" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg>
-      <span>Plan</span>
-    </button>
     <button data-tab="videobio" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
       <span>Video</span>
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v9.6) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v9.9) -->
+  <script src="js/cloud_sync.js?v=1.0.0"></script>
   <script src="js/next_session.js?v=9.1.0"></script>
   <script src="js/rankings.js?v=9.1.0"></script>
   <script src="js/analytics.js?v=9.1.0"></script>
   <script src="js/qualification.js?v=9.1.0"></script>
-  <script src="js/venues.js?v=9.1.0"></script>
+  <script src="js/venues.js?v=9.9.0"></script>
   <script src="js/training_plan.js?v=9.1.0"></script>
   <script src="js/video_biomechanics.js?v=9.4.0"></script>
-  <script src="js/app.js?v=9.8.0"></script>
+  <script src="js/app.js?v=9.9.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">
