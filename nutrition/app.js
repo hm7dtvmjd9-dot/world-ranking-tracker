@@ -45,6 +45,7 @@ function loadLocalState() {
     suppsByDate: {},
     customWeightsByDate: {},
     customFoods: [],
+    customSupplements: [],
     acceptedTargets: null,
   };
   try {
@@ -138,7 +139,10 @@ function getTodayMeals() {
 
 function getTodaySupplements() {
   const takenMap = state.suppsByDate[state.selectedDate] || {};
-  return (bootstrap?.supplement_stack || []).map((s) => ({
+  const allSupps = [...(state.customSupplements || []), ...(bootstrap?.supplement_stack || [])].filter(
+    (s) => s.active !== false
+  );
+  return allSupps.map((s) => ({
     ...s,
     taken: Boolean(takenMap[s.name]),
     dose_multiplier: 1,
@@ -773,6 +777,10 @@ function renderSyncScreen() {
   document.getElementById("sbUrlInput").value = sb.config.url || "";
   document.getElementById("sbAnonInput").value = sb.config.anonKey || "";
 
+  // Show inline quick-login banner inside Food-Log if not yet signed in on this device
+  const authBanner = document.getElementById("inlineAuthBanner");
+  if (authBanner) authBanner.style.display = isConn ? "none" : "block";
+
   const rows = [
     { name: "MacroFactor Historie", status: `${ds.macrofactor_days} Tage (${ds.macrofactor_range?.[0]} – ${ds.macrofactor_range?.[1]})`, ok: true },
     { name: "Whoop HRV / Recovery / Sleep", status: `${ds.whoop_days} Tage (${ds.whoop_range?.[0]} – ${ds.whoop_range?.[1]})`, ok: true },
@@ -860,63 +868,151 @@ function wireEvents() {
     renderAll();
   });
 
-  // Food search
+  // Food-Log Unified Mode Tabs (AI Photo/Text | Live Product Search/Barcode | Favorites/Custom)
+  document.querySelectorAll(".food-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.fmode;
+      document.querySelectorAll(".food-mode-btn").forEach((b) => b.classList.toggle("primary", b === btn));
+      document.getElementById("foodModeAi").style.display = m === "ai" ? "flex" : "none";
+      document.getElementById("foodModeSearch").style.display = m === "search" ? "flex" : "none";
+      document.getElementById("foodModeFavs").style.display = m === "favs" ? "flex" : "none";
+    });
+  });
+
+  // Inline Quick Login (URL & Publishable Key are pre-configured — user only enters Email + Password once!)
+  document.getElementById("inlineLoginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("inlineEmailInput").value.trim();
+    const pass = document.getElementById("inlinePassInput").value;
+    if (!email || !pass) return showToast("Bitte E-Mail und Passwort eingeben.");
+    try {
+      await sb.signInWithPassword(email, pass);
+      renderSyncScreen();
+      showToast("Angemeldet! Foto- & Text-KI (Gemini Helium) ist sofort aktiv.");
+    } catch (err) {
+      showToast("Login fehlgeschlagen: " + err.message);
+    }
+  });
+
+  // Food search inside Favorites
   document.getElementById("foodSearchInput").addEventListener("input", (e) => renderFavorites(e.target.value));
 
-  // Photo input preview + base64
-  document.getElementById("mealPhotoInput").addEventListener("change", (e) => {
+  // Custom Food quick creator
+  document.getElementById("toggleCustomFoodFormBtn").addEventListener("click", () => {
+    const f = document.getElementById("customFoodForm");
+    f.style.display = f.style.display === "none" ? "flex" : "none";
+  });
+  document.getElementById("saveCustomFoodBtn").addEventListener("click", () => {
+    const name = document.getElementById("cfName").value.trim();
+    const kcal = Number(document.getElementById("cfKcal").value);
+    if (!name || !Number.isFinite(kcal)) return showToast("Bitte Name und kcal/100g angeben.");
+    const food = {
+      source: "custom",
+      external_id: "custom_" + Date.now(),
+      name,
+      brand: "Eigenes Produkt",
+      serving_default_g: Number(document.getElementById("cfServing").value) || 100,
+      serving_label: `${Number(document.getElementById("cfServing").value) || 100} g`,
+      kcal_per_100g: kcal,
+      protein_g: Number(document.getElementById("cfProt").value) || 0,
+      carbs_g: Number(document.getElementById("cfCarbs").value) || 0,
+      fat_g: Number(document.getElementById("cfFat").value) || 0,
+      fiber_g: null, sugar_g: null, sat_fat_g: null, unsat_fat_g: null, omega3_g: null,
+      micro_completeness: "macros_only",
+      micronutrients_per_100g: {},
+      is_favorite: true,
+    };
+    state.customFoods.unshift(food);
+    saveLocalState();
+    document.getElementById("customFoodForm").style.display = "none";
+    document.getElementById("cfName").value = "";
+    renderFavorites();
+    showToast(`${name} gespeichert — jetzt in deinen Favoriten!`);
+  });
+
+  // Client-side image compression for iPhone/Desktop photos (max 1280px JPEG ~120KB -> fast & reliable!)
+  function compressPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Foto konnte nicht gelesen werden."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve({ dataUrl: String(reader.result), mime: file.type || "image/jpeg" });
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          resolve({ dataUrl, mime: "image/jpeg" });
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Photo input preview + compressed base64
+  document.getElementById("mealPhotoInput").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    pendingPhotoMime = file.type || "image/jpeg";
-    const reader = new FileReader();
-    reader.onload = () => {
-      pendingPhotoBase64 = String(reader.result);
-      document.getElementById("mealPhotoPreview").src = pendingPhotoBase64;
+    try {
+      const { dataUrl, mime } = await compressPhotoFile(file);
+      pendingPhotoBase64 = dataUrl;
+      pendingPhotoMime = mime;
+      document.getElementById("mealPhotoPreview").src = dataUrl;
       document.getElementById("mealPhotoPreviewWrap").style.display = "block";
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      showToast(err.message);
+    }
   });
 
-  // Analyze meal (Live Supabase Gemini Edge Function OR local smart keyword preview)
+  document.getElementById("removePhotoBtn").addEventListener("click", () => {
+    pendingPhotoBase64 = null;
+    document.getElementById("mealPhotoInput").value = "";
+    document.getElementById("mealPhotoPreviewWrap").style.display = "none";
+  });
+
+  // REAL Gemini Helium Meal Analysis (NO fake chicken/broccoli demo fallback ever!)
   document.getElementById("analyzeMealBtn").addEventListener("click", async () => {
     const note = document.getElementById("mealNoteInput").value.trim();
+    const statusEl = document.getElementById("analyzeStatusText");
     if (!pendingPhotoBase64 && !note) {
-      showToast("Bitte erst ein Foto auswählen oder eine kurze Notiz eingeben.");
+      showToast("Bitte zuerst ein Foto aufnehmen oder eine Mahlzeit als Text eingeben.");
       return;
     }
-    if (sb.isConnected()) {
-      showToast("Analysiere mit Gemini Flash + USDA...");
-      try {
-        pendingReview = await sb.invokeFunction("analyze-meal", {
-          image_base64: pendingPhotoBase64,
-          mime_type: pendingPhotoMime,
-          user_note: note,
-        });
-        renderReviewPanel();
-        showToast("Quick-Review bereit!");
-        return;
-      } catch (err) {
-        showToast("Edge Function Fehler: " + err.message);
-      }
+    if (!sb.isConnected()) {
+      document.getElementById("inlineAuthBanner").style.display = "block";
+      statusEl.textContent = "Bitte oben kurz mit E-Mail & Passwort einloggen.";
+      showToast("Für die Gemini Foto-/Text-Analyse bitte kurz oben einloggen.");
+      return;
     }
-    // Local keyword fallback against verified starter foods so user can test the workflow immediately
-    const foods = getAllFoods();
-    const matched = foods.filter((f) => note.toLowerCase().includes(f.name.split(" ")[0].toLowerCase()));
-    const picks = matched.length ? matched : foods.slice(0, 3);
-    pendingReview = {
-      meal_title: "Erkannte Mahlzeit (Lokaler Vorschau-Modus)",
-      items: picks.map((f) => ({ name_de: f.name, estimated_grams: f.serving_default_g || 150, confidence: 0.88, matched_food: f })),
-      followup_questions: note.toLowerCase().includes("öl")
-        ? []
-        : [{ id: "oil", question: "Wurde mit Bratöl oder Butter zubereitet?", suggested_item: { name_de: "Olivenöl", estimated_grams: 10 } }],
-    };
-    renderReviewPanel();
-    showToast("Quick-Review lokal generiert (mit Supabase aktiv für echte Foto-KI).");
-  });
 
-  document.getElementById("demoDecomposeBtn").addEventListener("click", () => {
-    document.getElementById("mealNoteInput").value = "Hähnchenbrust mit Basmatireis und Brokkoli";
-    document.getElementById("analyzeMealBtn").click();
+    const btn = document.getElementById("analyzeMealBtn");
+    btn.disabled = true;
+    statusEl.textContent = "Analysiere mit Gemini Helium + USDA / Open Food Facts...";
+    try {
+      const result = await sb.invokeFunction("analyze-meal", {
+        image_base64: pendingPhotoBase64,
+        mime_type: pendingPhotoMime,
+        user_note: note,
+      });
+      pendingReview = result;
+      renderReviewPanel();
+      statusEl.textContent = `✓ ${result.items?.length || 0} Zutat(en) erkannt (${result.model || "gemini-helium"}).`;
+      showToast("Echte Analyse fertig — bitte kurz prüfen & loggen!");
+    } catch (err) {
+      statusEl.textContent = `Fehler: ${err.message}`;
+      showToast("Analyse-Fehler: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   document.getElementById("clearReviewBtn").addEventListener("click", () => {
@@ -926,76 +1022,187 @@ function wireEvents() {
 
   document.getElementById("confirmReviewBtn").addEventListener("click", () => {
     if (!pendingReview?.items?.length) return;
+    let logged = 0;
     for (const it of pendingReview.items) {
-      if (it.matched_food) logFoodItem(it.matched_food, it.estimated_grams, it.confidence);
+      if (it.matched_food) {
+        logFoodItem(it.matched_food, it.estimated_grams, it.confidence);
+        logged++;
+      }
+    }
+    if (logged === 0) {
+      showToast("Keine zugeordneten Nährwerte gefunden — bitte über Produktsuche ergänzen.");
+      return;
     }
     pendingReview = null;
+    pendingPhotoBase64 = null;
+    document.getElementById("mealPhotoInput").value = "";
+    document.getElementById("mealPhotoPreviewWrap").style.display = "none";
+    document.getElementById("mealNoteInput").value = "";
     renderReviewPanel();
     switchScreen("today");
   });
 
-  // Barcode Lookup (Supabase Edge Function OR direct Open Food Facts v2 API in browser!)
-  document.getElementById("lookupBarcodeBtn").addEventListener("click", async () => {
-    const ean = document.getElementById("barcodeInput").value.replace(/[^0-9]/g, "");
-    if (!ean) return showToast("Bitte gültige EAN-Nummer eingeben.");
-    const resBox = document.getElementById("barcodeResultBox");
-    resBox.textContent = `Suche EAN ${ean} in Cache & Open Food Facts...`;
+  // UNIVERSAL LIVE PRODUCT & BARCODE SEARCH (Works immediately on DE/EU Open Food Facts + Favorites + USDA!)
+  function mapOffProductToFood(p) {
+    const n = p.nutriments || {};
+    const ean = String(p.code || "");
+    return {
+      source: "open_food_facts",
+      external_id: ean,
+      name: p.product_name_de || p.product_name || `Produkt ${ean}`,
+      brand: p.brands || "Open Food Facts DE",
+      serving_default_g: Number(p.serving_quantity) || 100,
+      serving_label: p.serving_size || "100 g",
+      kcal_per_100g: Number(n["energy-kcal_100g"]) || 0,
+      protein_g: Number(n["proteins_100g"]) || 0,
+      carbs_g: Number(n["carbohydrates_100g"]) || 0,
+      fiber_g: n["fiber_100g"] != null ? Number(n["fiber_100g"]) : null,
+      sugar_g: n["sugars_100g"] != null ? Number(n["sugars_100g"]) : null,
+      fat_g: Number(n["fat_100g"]) || 0,
+      sat_fat_g: n["saturated-fat_100g"] != null ? Number(n["saturated-fat_100g"]) : null,
+      unsat_fat_g: null,
+      omega3_g: n["omega-3-fat_100g"] != null ? Number(n["omega-3-fat_100g"]) : null,
+      micro_completeness: "macros_only",
+      micronutrients_per_100g: {
+        sodium_mg: n["salt_100g"] != null ? Number(n["salt_100g"]) * 400 : null,
+        calcium_mg: n["calcium_100g"] != null ? Number(n["calcium_100g"]) * 1000 : null,
+        iron_mg: n["iron_100g"] != null ? Number(n["iron_100g"]) * 1000 : null,
+        magnesium_mg: n["magnesium_100g"] != null ? Number(n["magnesium_100g"]) * 1000 : null,
+        vit_c_mg: n["vitamin-c_100g"] != null ? Number(n["vitamin-c_100g"]) * 1000 : null,
+        vit_d_mcg: n["vitamin-d_100g"] != null ? Number(n["vitamin-d_100g"]) * 1e6 : null,
+      },
+    };
+  }
+
+  async function runUniversalProductSearch() {
+    const q = document.getElementById("universalProductInput").value.trim();
+    const st = document.getElementById("universalSearchStatus");
+    const box = document.getElementById("universalSearchResults");
+    if (!q) return showToast("Bitte Produktname oder Barcode eingeben.");
+
+    st.textContent = `Suche live nach "${q}" in Favoriten, Open Food Facts DE & USDA...`;
+    box.innerHTML = "";
+    const results = [];
+
+    // 1. Local favorites match
+    const localHits = getAllFoods().filter(
+      (f) => f.name.toLowerCase().includes(q.toLowerCase()) || (f.brand || "").toLowerCase().includes(q.toLowerCase()) || f.external_id === q
+    );
+    localHits.forEach((f) => results.push({ food: f, tag: "Favorit / Cache" }));
 
     try {
-      let food = getAllFoods().find((f) => f.external_id === ean);
-      if (!food && sb.isConnected()) {
-        const resp = await sb.invokeFunction("barcode-lookup", {}, { method: "GET", query: `ean=${ean}` });
-        if (resp.found) food = resp.food;
-      }
-      if (!food) {
-        // Direct Open Food Facts v2 CORS-enabled public read
-        const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${ean}.json`);
+      const isBarcode = /^[0-9]{8,14}$/.test(q);
+      if (isBarcode) {
+        const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${q}.json`);
         const j = await r.json();
         if (j.status === 1 && j.product) {
-          const p = j.product;
-          const n = p.nutriments || {};
-          food = {
-            source: "open_food_facts",
-            external_id: ean,
-            name: p.product_name_de || p.product_name || `Produkt ${ean}`,
-            brand: p.brands || "Open Food Facts",
-            serving_default_g: Number(p.serving_quantity) || 100,
-            serving_label: p.serving_size || "100 g",
-            kcal_per_100g: Number(n["energy-kcal_100g"]) || 0,
-            protein_g: Number(n["proteins_100g"]) || 0,
-            carbs_g: Number(n["carbohydrates_100g"]) || 0,
-            fiber_g: n["fiber_100g"] != null ? Number(n["fiber_100g"]) : null,
-            sugar_g: n["sugars_100g"] != null ? Number(n["sugars_100g"]) : null,
-            fat_g: Number(n["fat_100g"]) || 0,
-            sat_fat_g: n["saturated-fat_100g"] != null ? Number(n["saturated-fat_100g"]) : null,
-            micro_completeness: "macros_only",
-            micronutrients_per_100g: {
-              sodium_mg: n["salt_100g"] != null ? Number(n["salt_100g"]) * 400 : null,
-            },
-          };
-          state.customFoods.unshift(food);
-          saveLocalState();
+          results.push({ food: mapOffProductToFood(j.product), tag: "Open Food Facts Barcode" });
+        }
+      } else {
+        // 2. Parallel live search: Open Food Facts DE + (if logged in) USDA Foundation
+        const promises = [
+          fetch(
+            `https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=10`
+          ).then((r) => r.json()).catch(() => ({ products: [] })),
+        ];
+        if (sb.isConnected()) {
+          promises.push(
+            sb.invokeFunction("analyze-meal", {}, { method: "GET", query: `search=${encodeURIComponent(q)}` }).catch(() => ({ foods: [] }))
+          );
+        }
+        const [offData, usdaData] = await Promise.all(promises);
+        for (const uf of usdaData?.foods || []) {
+          results.push({ food: uf, tag: "USDA Mikros ✓" });
+        }
+        for (const p of offData?.products || []) {
+          if (p.product_name || p.product_name_de) {
+            results.push({ food: mapOffProductToFood(p), tag: "Open Food Facts DE (Mikros n.d.)" });
+          }
         }
       }
-      if (!food) {
-        resBox.innerHTML = `Kein Produkt für EAN <strong>${ean}</strong> gefunden.`;
-        return;
-      }
-      resBox.innerHTML = `
-        <div class="meal-row" style="margin-top:6px">
-          <div>
-            <strong>${food.name}</strong> (${food.brand || "EU"})<br/>
-            <span class="meal-meta">${food.kcal_per_100g} kcal/100g · P ${food.protein_g}g · C ${food.carbs_g}g · F ${food.fat_g}g · <strong style="color:var(--c-warn)">Mikros: ${food.micro_completeness === "macros_only" ? "nicht deklariert (NULL)" : "teilweise"}</strong></span>
-          </div>
-          <button class="btn-pill sm primary" id="logFoundBarcodeBtn">+ Loggen (${food.serving_default_g} g)</button>
-        </div>`;
-      document.getElementById("logFoundBarcodeBtn").addEventListener("click", () => {
-        logFoodItem(food, food.serving_default_g || 100, 1.0);
-      });
-      renderFavorites();
     } catch (err) {
-      resBox.textContent = `Fehler bei Barcode-Abfrage: ${err.message}`;
+      st.textContent = `Such-Hinweis: ${err.message}`;
     }
+
+    if (!results.length) {
+      st.innerHTML = `Keine direkten Treffer für <strong>„${q}“</strong>. Tipp: Nutze links <strong>Foto &amp; Freitext (KI)</strong> oder lege es unter <strong>Favoriten &amp; Eigenes</strong> an.`;
+      return;
+    }
+
+    st.textContent = `${results.length} Treffer gefunden — Grammzahl anpassen und mit 1 Klick loggen:`;
+    box.innerHTML = results
+      .slice(0, 12)
+      .map(
+        (r, i) => `
+      <div class="meal-row" style="flex-wrap:wrap">
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:13px;font-weight:600">${r.food.name}
+            <span class="pill-tag" style="font-size:10px;padding:2px 7px;margin-left:4px">${r.tag}</span>
+          </div>
+          <div class="meal-meta">${r.food.brand || ""} · ${Math.round(r.food.kcal_per_100g)} kcal/100g · P ${r.food.protein_g}g · C ${r.food.carbs_g}g · F ${r.food.fat_g}g</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="number" min="1" step="5" value="${Math.round(r.food.serving_default_g || 100)}" data-srch-g="${i}" class="input-field" style="width:74px;padding:6px 8px;text-align:right" />
+          <span style="font-size:11.5px;color:var(--text-muted)">g</span>
+          <button class="btn-pill sm primary" data-srch-log="${i}">+ Loggen</button>
+          <button class="btn-pill sm" data-srch-fav="${i}" title="Als Favorit speichern">★</button>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    box.querySelectorAll("[data-srch-log]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.srchLog);
+        const grams = Number(box.querySelector(`[data-srch-g="${idx}"]`)?.value) || 100;
+        logFoodItem(results[idx].food, grams, 1.0);
+      });
+    });
+    box.querySelectorAll("[data-srch-fav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.srchFav);
+        const f = results[idx].food;
+        if (!state.customFoods.some((x) => x.name === f.name)) {
+          state.customFoods.unshift({ ...f, is_favorite: true });
+          saveLocalState();
+          renderFavorites();
+        }
+        showToast(`★ ${f.name} in Favoriten gespeichert!`);
+      });
+    });
+  }
+
+  document.getElementById("universalSearchBtn").addEventListener("click", runUniversalProductSearch);
+  document.getElementById("universalProductInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runUniversalProductSearch();
+  });
+
+  // Add custom supplement directly in Mikros & Supplements tab
+  document.getElementById("toggleNewSuppBtn").addEventListener("click", () => {
+    const f = document.getElementById("newSuppForm");
+    f.style.display = f.style.display === "none" ? "flex" : "none";
+  });
+  document.getElementById("saveNewSuppBtn").addEventListener("click", () => {
+    const name = document.getElementById("nsName").value.trim();
+    const val = Number(document.getElementById("nsNutrientVal").value);
+    const key = document.getElementById("nsNutrientKey").value;
+    if (!name) return showToast("Bitte Namen für das Supplement eingeben.");
+    const newSupp = {
+      name,
+      brand: "Custom",
+      default_dose_amount: 1,
+      default_dose_unit: document.getElementById("nsDose").value.trim() || "Portion",
+      timing_slot: document.getElementById("nsTiming").value,
+      active: true,
+      nutrients_per_dose: Number.isFinite(val) && val > 0 ? { [key]: val } : {},
+      notes: "Eigenes Supplement",
+    };
+    state.customSupplements.unshift(newSupp);
+    saveLocalState();
+    document.getElementById("newSuppForm").style.display = "none";
+    document.getElementById("nsName").value = "";
+    renderAll();
+    showToast(`${name} zum Supplement-Stack hinzugefügt!`);
   });
 
   // Check all base supplements

@@ -1,8 +1,8 @@
 -- ============================================================================
 -- Idempotent Historical Seed for Luka Herden (Athletics Intelligence Hub)
--- Generated: 2026-12-23T13:52:19.424393
+-- Generated: 2026-12-24T11:22:20.472695
 -- Includes: 444 MacroFactor days, 477 Biometrics/Whoop days,
---           10 Supplements, 6 Season Phases,
+--           11 Supplements, 6 Season Phases,
 --           10 Starter Foods, and 527 Meeting Triage states!
 --
 -- HOW TO RUN: In Supabase SQL Editor, replace YOUR_USER_UUID below with your
@@ -31,7 +31,8 @@ BEGIN
 
   -- 3. Supplement Stack
   INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'AG1 D3 + K2 Tropfen', 'AG1', 1.0, 'Portion', 'morning', TRUE, '{"vit_d_mcg": 50, "vit_k_mcg": 200}'::jsonb, 'Morgens mit etwas Fett einnehmen', 1) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
-  INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Omega-3 (Wehle Sports)', 'Wehle Sports', 3.0, 'Kapseln', 'morning', TRUE, '{"omega3_epa_dha_mg": 1800, "vit_e_mg": 12}'::jsonb, '1200 mg EPA + 600 mg DHA', 2) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
+  INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Vetain Omega-3 Algenöl (Vegan)', 'Vetain', 2.0, 'Kapseln', 'morning', TRUE, '{"omega3_epa_dha_mg": 450}'::jsonb, 'Neu seit 24.12.: 2 Kapseln = 150 mg EPA + 300 mg DHA (450 mg Omega-3; bei 4 Kapseln = 900 mg)', 2) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
+  INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Omega-3 (Wehle Sports)', 'Wehle Sports', 3.0, 'Kapseln', 'morning', TRUE, '{"omega3_epa_dha_mg": 1800, "vit_e_mg": 12}'::jsonb, 'Aktuell leer (ersetzt durch Vetain Algenöl) • 1200 mg EPA + 600 mg DHA', 11) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
   INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Kreatin Monohydrat', 'Creapure', 5.0, 'g', 'post_workout', TRUE, '{"creatine_g": 5.0}'::jsonb, 'Täglich 5 g (Schnellkraft & Phosphokreatin)', 3) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
   INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Kollagen-Peptide + Vitamin C', 'Typ I, II, III', 15.0, 'g', 'pre_workout', TRUE, '{"collagen_g": 15.0, "vit_c_mg": 80, "protein_g": 14, "kcal": 56}'::jsonb, '30–60 Min vor Sprung-/Kraft-Einheit (Sehnen & Achillessehne)', 4) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;
   INSERT INTO public.supplement_definitions (user_id, name, brand, default_dose_amount, default_dose_unit, timing_slot, active, nutrients_per_dose, notes, sort_order) VALUES (v_uid, 'Orthomol Sport', 'Orthomol', 1.0, 'Fläschchen + Tabl.', 'morning', TRUE, '{"vit_a_mcg": 750, "vit_b1_mg": 3.0, "vit_b2_mg": 3.6, "vit_b3_mg": 35, "vit_b6_mg": 5.0, "vit_b12_mcg": 9.0, "folate_mcg": 500, "vit_c_mg": 300, "vit_d_mcg": 15, "vit_e_mg": 36, "magnesium_mg": 150, "iron_mg": 5, "zinc_mg": 5, "calcium_mg": 200, "iodine_mcg": 100, "selenium_mcg": 30}'::jsonb, 'Basis-Mikronährstoff-Absicherung (Vorsicht bei Zusatz-Zink/D3 wegen UL)', 5) ON CONFLICT (user_id, name) DO UPDATE SET nutrients_per_dose = EXCLUDED.nutrients_per_dose;

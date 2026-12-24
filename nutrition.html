@@ -201,59 +201,110 @@
         </div>
       </section>
 
-      <!-- ==================== SCREEN 2: HYBRID FOOD LOGGING ==================== -->
+      <!-- ==================== SCREEN 2: ALL-IN-ONE HYBRID FOOD LOGGING ==================== -->
       <section id="screen-log" class="screen">
         <header class="screen-header">
           <div class="screen-date">HYBRID FOOD-LOGGING</div>
           <h1 class="screen-headline">
-            KI zerlegt. <span class="accent-part">Verifizierte Datenbanken liefern die Nährwerte.</span>
+            Foto, Freitext, Produktsuche &amp; Barcode. <span class="accent-part">Alles in einer Kachel.</span>
           </h1>
           <div class="screen-facts">
-            <span>1. Gemini Helium (Foto + Notiz)</span><span class="sep">/</span>
-            <span>2. Favoriten-Cache &amp; USDA Foundation</span><span class="sep">/</span>
-            <span>3. Open Food Facts Barcode (EU-transparent)</span>
+            <span>Gemini Helium (Foto &amp; Freitext)</span><span class="sep">/</span>
+            <span>Open Food Facts DE (Produkte &amp; Barcodes)</span><span class="sep">/</span>
+            <span>USDA Foundation &amp; Favoriten</span>
           </div>
         </header>
 
         <div class="bento-grid">
-          <!-- Gemini Vision Meal Photo + Note -->
+          <!-- ALL-IN-ONE FOOD INPUT TILE (Foto/Freitext + Live Produktsuche/Barcode + Favoriten/Neu) -->
           <article class="card span-2">
             <div class="card-head">
-              <span class="card-title">Foto-Analyse + Notiz (Gemini Helium)</span>
-              <span class="pill-tag accent">Structured JSON</span>
+              <span class="card-title">Mahlzeit oder Produkt erfassen</span>
+              <select id="mealSlotSelect" class="select-field" style="width:auto;padding:5px 10px;font-size:12px">
+                <option value="breakfast">Frühstück</option>
+                <option value="pre_workout">Pre-Workout</option>
+                <option value="lunch" selected>Mittagessen</option>
+                <option value="post_workout">Post-Workout</option>
+                <option value="dinner">Abendessen</option>
+                <option value="snack">Snack</option>
+              </select>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-              <div>
-                <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">Mahlzeit-Slot</label>
-                <select id="mealSlotSelect" class="select-field">
-                  <option value="breakfast">Frühstück</option>
-                  <option value="pre_workout">Pre-Workout</option>
-                  <option value="lunch" selected>Mittagessen</option>
-                  <option value="post_workout">Post-Workout</option>
-                  <option value="dinner">Abendessen</option>
-                  <option value="snack">Snack</option>
-                </select>
+
+            <!-- Unified Mode Tabs inside ONE single card -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-pill sm primary food-mode-btn" data-fmode="ai">Foto &amp; Freitext (KI)</button>
+              <button class="btn-pill sm food-mode-btn" data-fmode="search">Produktsuche &amp; Barcode</button>
+              <button class="btn-pill sm food-mode-btn" data-fmode="favs">Favoriten &amp; Eigenes</button>
+            </div>
+
+            <!-- Inline Quick-Login Warning (shown only if not logged in on this device when using AI) -->
+            <div id="inlineAuthBanner" style="display:none;padding:12px;border-radius:16px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.40);font-size:12.5px">
+              <div style="margin-bottom:8px"><strong>Kurz auf diesem Gerät einloggen für echte Gemini Foto-/Text-KI:</strong> (Project URL &amp; Key sind schon hinterlegt!)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px">
+                <input id="inlineEmailInput" type="email" class="input-field" placeholder="E-Mail" style="padding:7px 10px;font-size:12.5px" />
+                <input id="inlinePassInput" type="password" class="input-field" placeholder="Passwort" style="padding:7px 10px;font-size:12.5px" />
+                <button class="btn-pill sm primary" id="inlineLoginBtn">Login</button>
               </div>
+            </div>
+
+            <!-- MODE A: FOTO + FREITEXT (GEMINI HELIUM) -->
+            <div id="foodModeAi" class="list-stack">
               <div>
-                <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">Mahlzeiten-Foto</label>
-                <input id="mealPhotoInput" type="file" accept="image/*" capture="environment" class="input-field" style="padding:7px 10px" />
+                <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">Foto aufnehmen / auswählen (optional — wird automatisch für schnellen Upload optimiert)</label>
+                <input id="mealPhotoInput" type="file" accept="image/*" capture="environment" class="input-field" style="padding:8px 10px" />
+              </div>
+              <div id="mealPhotoPreviewWrap" style="display:none;position:relative">
+                <img id="mealPhotoPreview" alt="Vorschau" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px;border:1px solid var(--border-card)" />
+                <button class="btn-pill sm" id="removePhotoBtn" style="position:absolute;top:8px;right:8px">Foto entfernen ✕</button>
+              </div>
+              <textarea id="mealNoteInput" rows="2" class="textarea-field" placeholder="Freitext oder Hinweis zum Foto (z.B. '2 Gewürzspekulatius und ein Cappuccino' oder 'mit 1 EL Olivenöl gebraten')"></textarea>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn-pill primary" id="analyzeMealBtn">Mit Gemini Helium analysieren</button>
+                <span id="analyzeStatusText" style="font-size:12px;color:var(--text-secondary)"></span>
               </div>
             </div>
-            <div id="mealPhotoPreviewWrap" style="display:none">
-              <img id="mealPhotoPreview" alt="Vorschau" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--border-card)" />
+
+            <!-- MODE B: LIVE PRODUKTSUCHE & BARCODE (OPEN FOOD FACTS DE + USDA + FAVORITEN) -->
+            <div id="foodModeSearch" class="list-stack" style="display:none">
+              <div style="display:flex;gap:8px">
+                <input id="universalProductInput" type="text" class="input-field" placeholder="Produktname oder EAN-Barcode (z.B. 'Vetain Omega-3', 'Spekulatius', 'Skyr', '4056489...')" />
+                <button class="btn-pill primary" id="universalSearchBtn">Suchen</button>
+              </div>
+              <div id="universalSearchStatus" style="font-size:12px;color:var(--text-muted)">
+                Durchsucht live <strong>Open Food Facts Deutschland</strong>, <strong>USDA Foundation</strong> &amp; deine Favoriten. Fehlende EU-Mikronährstoffe werden transparent als <code>nicht deklariert</code> markiert.
+              </div>
+              <div id="universalSearchResults" class="list-stack" style="max-height:340px;overflow-y:auto"></div>
             </div>
-            <textarea id="mealNoteInput" rows="2" class="textarea-field" placeholder="Optionaler Hinweis (z.B. 'Hähnchen mit Basmatireis, Brokkoli und 1 EL Olivenöl gebraten')"></textarea>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn-pill primary" id="analyzeMealBtn">Mahlzeit analysieren</button>
-              <button class="btn-pill" id="demoDecomposeBtn">Quick-Review Demo testen</button>
+
+            <!-- MODE C: FAVORITEN & EIGENES PRODUKT ANLEGEN -->
+            <div id="foodModeFavs" class="list-stack" style="display:none">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="foodSearchInput" type="text" class="input-field" placeholder="Favoriten filtern..." />
+                <button class="btn-pill sm" id="toggleCustomFoodFormBtn">+ Eigenes Produkt</button>
+              </div>
+              <div id="customFoodForm" style="display:none;padding:12px;border-radius:16px;background:var(--border-subtle);gap:8px" class="list-stack">
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+                  <input id="cfName" class="input-field" placeholder="Produktname (z.B. Gewürzspekulatius)" />
+                  <input id="cfServing" type="number" class="input-field" placeholder="Portion (g)" value="30" />
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+                  <input id="cfKcal" type="number" class="input-field" placeholder="kcal/100g" />
+                  <input id="cfProt" type="number" step="0.1" class="input-field" placeholder="Prot/100g" />
+                  <input id="cfCarbs" type="number" step="0.1" class="input-field" placeholder="Carbs/100g" />
+                  <input id="cfFat" type="number" step="0.1" class="input-field" placeholder="Fett/100g" />
+                </div>
+                <button class="btn-pill sm primary" id="saveCustomFoodBtn">Speichern &amp; als Favorit merken</button>
+              </div>
+              <div id="favoritesList" class="list-stack" style="max-height:300px;overflow-y:auto"></div>
             </div>
+
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Gemini Helium (Interactions API) + USDA FDC</span>
-              <span>Keine erfundenen Werte</span>
+              <span class="source-badge"><span class="source-dot"></span>Gemini Helium + Open Food Facts DE + USDA</span>
+              <span id="favCountPill">Verifizierte Datenbanken</span>
             </div>
           </article>
 
-          <!-- Quick Review Panel (1-2 Click Confirm) -->
+          <!-- QUICK REVIEW & CONFIRMATION PANEL -->
           <article class="card span-2">
             <div class="card-head">
               <span class="card-title">Quick-Review &amp; Kalorienfallen-Check</span>
@@ -262,7 +313,7 @@
             <div id="reviewFollowups" class="list-stack"></div>
             <div id="reviewItemsContainer" class="list-stack">
               <div style="font-size:13px;color:var(--text-muted);padding:12px 0">
-                Lade ein Foto hoch oder nutze eine Textnotiz — hier erscheinen die erkannten Zutaten mit Grammzahlen, Vertrauensgrad und Nachfragen (Öl, Soßen, Getränke) zum 1-Klick-Bestätigen.
+                Mache ein Foto oder gib deine Mahlzeit links als Freitext ein — nach der echten Gemini-Analyse kannst du hier jede Zutat &amp; Grammzahl prüfen und mit 1 Klick loggen.
               </div>
             </div>
             <div id="reviewActionsRow" style="display:none;gap:8px;justify-content:flex-end;margin-top:4px">
@@ -272,39 +323,6 @@
             <div class="card-footer">
               <span class="source-badge"><span class="source-dot"></span>Snapshot-Speicherung (historientreu)</span>
               <span id="reviewTotalsLabel">—</span>
-            </div>
-          </article>
-
-          <!-- Barcode Lookup (Open Food Facts EU/DE) -->
-          <article class="card span-2">
-            <div class="card-head">
-              <span class="card-title">Barcode-Scanner / Open Food Facts (DE/EU)</span>
-              <span class="pill-tag ok">Direkt-API + Cache</span>
-            </div>
-            <div style="display:flex;gap:8px">
-              <input id="barcodeInput" type="text" inputmode="numeric" class="input-field" placeholder="EAN-Barcode eingeben (z.B. 4056489123456 oder echtes Produkt)" />
-              <button class="btn-pill primary" id="lookupBarcodeBtn">Suchen</button>
-            </div>
-            <div id="barcodeResultBox" style="font-size:12.5px;color:var(--text-secondary)">
-              Fehlende Mikronährstoffe auf EU-Etiketten werden transparent als <strong>„nicht deklariert“</strong> (<code>NULL</code>) markiert — niemals fälschlich als 0.
-            </div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Open Food Facts v2 API</span>
-              <span>EU-Mikronährstoff-Transparenz</span>
-            </div>
-          </article>
-
-          <!-- Favorites, Recipes & Custom Foods -->
-          <article class="card span-2">
-            <div class="card-head">
-              <span class="card-title">Favoriten &amp; Verifizierte Basis-Lebensmittel</span>
-              <span id="favCountPill" class="pill-tag">10 Favoriten</span>
-            </div>
-            <input id="foodSearchInput" type="text" class="input-field" placeholder="Favoriten durchsuchen (z.B. Haferflocken, Lachs, Skyr, Olivenöl)..." />
-            <div id="favoritesList" class="list-stack" style="max-height:260px;overflow-y:auto"></div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>USDA Foundation + Persönlicher Cache</span>
-              <span>1-Klick zum Loggen</span>
             </div>
           </article>
         </div>
@@ -329,7 +347,37 @@
           <article class="card span-2">
             <div class="card-head">
               <span class="card-title">Mein Supplement-Stack (Abhak-Liste)</span>
-              <button class="btn-pill sm primary" id="checkAllSuppsBtn">Basis-Stack komplett abhaken</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn-pill sm" id="toggleNewSuppBtn">+ Supplement</button>
+                <button class="btn-pill sm primary" id="checkAllSuppsBtn">Basis-Stack abhaken</button>
+              </div>
+            </div>
+            <div id="newSuppForm" style="display:none;padding:12px;border-radius:16px;background:var(--border-subtle)" class="list-stack">
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+                <input id="nsName" class="input-field" placeholder="Name (z.B. Vetain Omega-3 Algenöl)" />
+                <select id="nsTiming" class="select-field">
+                  <option value="morning">Morgens</option>
+                  <option value="pre_workout">Pre-Workout</option>
+                  <option value="post_workout">Post-Workout</option>
+                  <option value="evening">Abends</option>
+                </select>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+                <input id="nsDose" class="input-field" placeholder="Dosis (z.B. 2 Kapseln)" />
+                <select id="nsNutrientKey" class="select-field">
+                  <option value="omega3_epa_dha_mg">Omega-3 EPA+DHA (mg)</option>
+                  <option value="vit_d_mcg">Vitamin D3 (µg)</option>
+                  <option value="magnesium_mg">Magnesium (mg)</option>
+                  <option value="zinc_mg">Zink (mg)</option>
+                  <option value="iron_mg">Eisen (mg)</option>
+                  <option value="vit_c_mg">Vitamin C (mg)</option>
+                  <option value="vit_b12_mcg">Vitamin B12 (µg)</option>
+                  <option value="creatine_g">Kreatin (g)</option>
+                  <option value="caffeine_mg">Koffein (mg)</option>
+                </select>
+                <input id="nsNutrientVal" type="number" step="0.1" class="input-field" placeholder="Menge (z.B. 450)" />
+              </div>
+              <button class="btn-pill sm primary" id="saveNewSuppBtn">Supplement zum Stack hinzufügen</button>
             </div>
             <div id="supplementStackList" class="list-stack"></div>
             <div class="card-footer">
@@ -596,6 +644,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.2.0"></script>
+  <script type="module" src="./nutrition/app.js?v=1.3.0"></script>
 </body>
 </html>

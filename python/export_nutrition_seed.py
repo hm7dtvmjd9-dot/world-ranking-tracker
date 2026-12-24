@@ -178,15 +178,26 @@ def main():
             "notes": "Morgens mit etwas Fett einnehmen"
         },
         {
+            "name": "Vetain Omega-3 Algenöl (Vegan)",
+            "brand": "Vetain",
+            "default_dose_amount": 2,
+            "default_dose_unit": "Kapseln",
+            "timing_slot": "morning",
+            "active": True,
+            "sort_order": 2,
+            "nutrients_per_dose": {"omega3_epa_dha_mg": 450},
+            "notes": "Neu seit 24.12.: 2 Kapseln = 150 mg EPA + 300 mg DHA (450 mg Omega-3; bei 4 Kapseln = 900 mg)"
+        },
+        {
             "name": "Omega-3 (Wehle Sports)",
             "brand": "Wehle Sports",
             "default_dose_amount": 3,
             "default_dose_unit": "Kapseln",
             "timing_slot": "morning",
-            "active": True,
-            "sort_order": 2,
+            "active": False,
+            "sort_order": 11,
             "nutrients_per_dose": {"omega3_epa_dha_mg": 1800, "vit_e_mg": 12},
-            "notes": "1200 mg EPA + 600 mg DHA"
+            "notes": "Aktuell leer (ersetzt durch Vetain Algenöl) • 1200 mg EPA + 600 mg DHA"
         },
         {
             "name": "Kreatin Monohydrat",
