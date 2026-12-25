@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-25T20:51:40.290Z",
+  "updated_at": "2026-12-25T20:51:52.857Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7244492": "confirmed",
     "wa-7244518": "confirmed",
     "champ-dm-halle-2027": "goal",
     "wa-7204665": "goal",
-    "wa-7244484": "feasible",
+    "wa-7244484": "hidden",
     "wa-7238588": "watchlist",
     "wa-7240482": "watchlist",
     "wa-7244475": "watchlist",
