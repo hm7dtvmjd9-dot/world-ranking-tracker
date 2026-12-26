@@ -566,11 +566,11 @@ function renderReviewPanel() {
       totP += sc.protein_g;
       return `
       <div class="meal-row">
-        <div style="flex:1">
+        <div style="flex:1;min-width:0">
           <div style="font-size:13px;font-weight:600">${f ? f.name : it.name_de}
-            <span class="pill-tag" style="font-size:10px;padding:2px 6px;margin-left:4px">${Math.round((it.confidence || 0.85) * 100)}% Konfidenz</span>
+            <span class="pill-tag ${f ? "" : "warn"}" style="font-size:10px;padding:2px 6px;margin-left:4px">${f ? `${Math.round((it.confidence || 0.85) * 100)}% Konfidenz` : "Kein DB-Treffer"}</span>
           </div>
-          <div class="meal-meta">${Math.round(sc.kcal)} kcal · P ${sc.protein_g}g · C ${sc.carbs_g}g · F ${sc.fat_g}g</div>
+          <div class="meal-meta">${f ? `${Math.round(sc.kcal)} kcal · P ${sc.protein_g}g · C ${sc.carbs_g}g · F ${sc.fat_g}g` : `<button class="btn-pill sm" data-rev-search="${i}" style="margin-top:4px;height:26px;font-size:11px">🔍 In Produktsuche suchen</button>`}</div>
         </div>
         <input type="number" min="5" step="5" value="${it.estimated_grams}" data-rev-grams="${i}" class="input-field" style="width:82px;padding:6px 8px;text-align:right" />
         <span style="font-size:12px;color:var(--text-muted)">g</span>
@@ -591,6 +591,18 @@ function renderReviewPanel() {
     btn.addEventListener("click", () => {
       pendingReview.items.splice(Number(btn.dataset.revDel), 1);
       renderReviewPanel();
+    });
+  });
+  box.querySelectorAll("[data-rev-search]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const it = pendingReview.items[Number(btn.dataset.revSearch)];
+      if (!it) return;
+      document.querySelector('.food-mode-btn[data-fmode="search"]')?.click();
+      const inp = document.getElementById("universalProductInput");
+      if (inp) {
+        inp.value = it.name_de || it.usda_query_en || "";
+        document.getElementById("universalSearchBtn")?.click();
+      }
     });
   });
 }
@@ -1199,40 +1211,59 @@ function wireEvents() {
     st.textContent = `Suche live nach "${q}" in Favoriten, Open Food Facts DE & USDA...`;
     box.innerHTML = "";
     const results = [];
+    const seenKeys = new Set();
+    const addUnique = (food, tag) => {
+      if (!food || !food.name) return;
+      const k = `${(food.external_id || "").toLowerCase()}|${food.name.toLowerCase()}`;
+      if (seenKeys.has(k)) return;
+      seenKeys.add(k);
+      results.push({ food, tag });
+    };
 
-    // 1. Local favorites match
+    // 1. Local favorites & cached foods match
     const localHits = getAllFoods().filter(
       (f) => f.name.toLowerCase().includes(q.toLowerCase()) || (f.brand || "").toLowerCase().includes(q.toLowerCase()) || f.external_id === q
     );
-    localHits.forEach((f) => results.push({ food: f, tag: "Favorit / Cache" }));
+    localHits.forEach((f) => addUnique(f, "Favorit / Cache"));
 
     try {
       const isBarcode = /^[0-9]{8,14}$/.test(q);
       if (isBarcode) {
-        const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${q}.json`);
-        const j = await r.json();
-        if (j.status === 1 && j.product) {
-          results.push({ food: mapOffProductToFood(j.product), tag: "Open Food Facts Barcode" });
+        let foundViaServer = false;
+        if (sb.isConnected()) {
+          const sbRes = await sb.invokeFunction("analyze-meal", {}, { method: "GET", query: `barcode=${encodeURIComponent(q)}` }).catch(() => null);
+          if (sbRes?.product) {
+            addUnique(sbRes.product, "Open Food Facts Barcode ✓");
+            foundViaServer = true;
+          }
+        }
+        if (!foundViaServer) {
+          const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(q)}.json`);
+          const j = await r.json();
+          if (j.status === 1 && j.product) {
+            addUnique(mapOffProductToFood(j.product), "Open Food Facts Barcode ✓");
+          }
         }
       } else {
-        // 2. Parallel live search: Open Food Facts DE + (if logged in) USDA Foundation
-        const promises = [
-          fetch(
-            `https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=10`
-          ).then((r) => r.json()).catch(() => ({ products: [] })),
-        ];
+        // 2. Server-side combined Open Food Facts DE + USDA search (zero CORS errors on iPhone Safari!)
         if (sb.isConnected()) {
-          promises.push(
-            sb.invokeFunction("analyze-meal", {}, { method: "GET", query: `search=${encodeURIComponent(q)}` }).catch(() => ({ foods: [] }))
-          );
-        }
-        const [offData, usdaData] = await Promise.all(promises);
-        for (const uf of usdaData?.foods || []) {
-          results.push({ food: uf, tag: "USDA Mikros ✓" });
-        }
-        for (const p of offData?.products || []) {
-          if (p.product_name || p.product_name_de) {
-            results.push({ food: mapOffProductToFood(p), tag: "Open Food Facts DE (Mikros n.d.)" });
+          const sbData = await sb.invokeFunction("analyze-meal", {}, { method: "GET", query: `search=${encodeURIComponent(q)}` }).catch(() => null);
+          const serverItems = sbData?.results || sbData?.foods || [];
+          for (const item of serverItems) {
+            const tag = item.source === "open_food_facts"
+              ? "Open Food Facts DE (Mikros n.d.)"
+              : (item.micro_completeness === "full" ? "USDA Mikros ✓" : "USDA ✓");
+            addUnique(item, tag);
+          }
+        } else {
+          // Offline / Logged-out browser fallback
+          const offData = await fetch(
+            `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&cc=de&lc=de&search_simple=1&action=process&json=1&page_size=10`
+          ).then((r) => r.json()).catch(() => ({ products: [] }));
+          for (const p of offData?.products || []) {
+            if (p.product_name || p.product_name_de) {
+              addUnique(mapOffProductToFood(p), "Open Food Facts DE (Mikros n.d.)");
+            }
           }
         }
       }
@@ -1247,7 +1278,7 @@ function wireEvents() {
 
     st.textContent = `${results.length} Treffer gefunden — Grammzahl anpassen und mit 1 Klick loggen:`;
     box.innerHTML = results
-      .slice(0, 12)
+      .slice(0, 14)
       .map(
         (r, i) => `
       <div class="meal-row" style="flex-wrap:wrap">
@@ -1292,6 +1323,65 @@ function wireEvents() {
   document.getElementById("universalProductInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") runUniversalProductSearch();
   });
+
+  // LIVE CAMERA BARCODE SCANNER (EAN-13 / EAN-8 / UPC — works on iOS Safari & Desktop!)
+  let html5QrScanner = null;
+  async function stopBarcodeScanner() {
+    const wrap = document.getElementById("barcodeScannerWrap");
+    if (html5QrScanner) {
+      try {
+        await html5QrScanner.stop();
+        html5QrScanner.clear();
+      } catch (_) {}
+      html5QrScanner = null;
+    }
+    if (wrap) wrap.style.display = "none";
+  }
+
+  document.getElementById("scanBarcodeBtn")?.addEventListener("click", async () => {
+    const wrap = document.getElementById("barcodeScannerWrap");
+    if (html5QrScanner) {
+      await stopBarcodeScanner();
+      return;
+    }
+    if (!window.Html5Qrcode) {
+      showToast("Barcode-Scanner lädt noch — bitte 2 Sek. warten oder EAN eintippen.");
+      return;
+    }
+    wrap.style.display = "block";
+    const st = document.getElementById("universalSearchStatus");
+    st.textContent = "Kamera startet — Barcode ins Bild halten...";
+    try {
+      html5QrScanner = new window.Html5Qrcode("barcodeReader");
+      const formats = window.Html5QrcodeSupportedFormats
+        ? [
+            window.Html5QrcodeSupportedFormats.EAN_13,
+            window.Html5QrcodeSupportedFormats.EAN_8,
+            window.Html5QrcodeSupportedFormats.UPC_A,
+            window.Html5QrcodeSupportedFormats.UPC_E,
+            window.Html5QrcodeSupportedFormats.CODE_128,
+          ]
+        : undefined;
+      await html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 130 }, formatsToSupport: formats },
+        async (decodedText) => {
+          const cleanCode = String(decodedText || "").trim();
+          if (!cleanCode) return;
+          await stopBarcodeScanner();
+          document.getElementById("universalProductInput").value = cleanCode;
+          showToast(`Barcode erkannt: ${cleanCode}`);
+          runUniversalProductSearch();
+        },
+        () => {}
+      );
+    } catch (err) {
+      await stopBarcodeScanner();
+      st.textContent = `Kamera-Hinweis: ${err?.message || err}. Bitte Kamera-Zugriff in Safari erlauben oder EAN direkt eintippen.`;
+      showToast("Kamera konnte nicht gestartet werden.");
+    }
+  });
+  document.getElementById("stopBarcodeBtn")?.addEventListener("click", stopBarcodeScanner);
 
   // Add custom supplement directly in Mikros & Supplements tab
   document.getElementById("toggleNewSuppBtn").addEventListener("click", () => {
