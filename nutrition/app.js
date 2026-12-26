@@ -1324,7 +1324,7 @@ function wireEvents() {
     if (e.key === "Enter") runUniversalProductSearch();
   });
 
-  // LIVE CAMERA BARCODE SCANNER (EAN-13 / EAN-8 / UPC — works on iOS Safari & Desktop!)
+  // LIVE CAMERA BARCODE SCANNER (EAN-13 / EAN-8 / UPC — tuned for iOS Safari 1D barcode autofocus!)
   let html5QrScanner = null;
   async function stopBarcodeScanner() {
     const wrap = document.getElementById("barcodeScannerWrap");
@@ -1336,6 +1336,15 @@ function wireEvents() {
       html5QrScanner = null;
     }
     if (wrap) wrap.style.display = "none";
+  }
+
+  async function onBarcodeDetected(rawCode) {
+    const cleanCode = String(rawCode || "").replace(/[^0-9A-Za-z]/g, "").trim();
+    if (!cleanCode) return;
+    await stopBarcodeScanner();
+    document.getElementById("universalProductInput").value = cleanCode;
+    showToast(`Barcode erkannt: ${cleanCode}`);
+    runUniversalProductSearch();
   }
 
   document.getElementById("scanBarcodeBtn")?.addEventListener("click", async () => {
@@ -1350,29 +1359,36 @@ function wireEvents() {
     }
     wrap.style.display = "block";
     const st = document.getElementById("universalSearchStatus");
-    st.textContent = "Kamera startet — Barcode ins Bild halten...";
+    st.textContent = "Kamera startet (HD-Autofokus) — Barcode waagerecht ins Feld halten...";
     try {
-      html5QrScanner = new window.Html5Qrcode("barcodeReader");
-      const formats = window.Html5QrcodeSupportedFormats
-        ? [
-            window.Html5QrcodeSupportedFormats.EAN_13,
-            window.Html5QrcodeSupportedFormats.EAN_8,
-            window.Html5QrcodeSupportedFormats.UPC_A,
-            window.Html5QrcodeSupportedFormats.UPC_E,
-            window.Html5QrcodeSupportedFormats.CODE_128,
-          ]
+      const F = window.Html5QrcodeSupportedFormats;
+      const formats = F
+        ? [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF]
         : undefined;
+      // CRITICAL: formatsToSupport & experimentalFeatures MUST be passed in the constructor!
+      html5QrScanner = new window.Html5Qrcode("barcodeReader", {
+        formatsToSupport: formats,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        verbose: false,
+      });
       await html5QrScanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 250, height: 130 }, formatsToSupport: formats },
-        async (decodedText) => {
-          const cleanCode = String(decodedText || "").trim();
-          if (!cleanCode) return;
-          await stopBarcodeScanner();
-          document.getElementById("universalProductInput").value = cleanCode;
-          showToast(`Barcode erkannt: ${cleanCode}`);
-          runUniversalProductSearch();
+        {
+          fps: 15,
+          aspectRatio: 1.777,
+          disableFlip: false,
+          qrbox: (vw, vh) => ({
+            width: Math.max(200, Math.floor(vw * 0.88)),
+            height: Math.max(100, Math.floor(Math.min(vh * 0.48, 170))),
+          }),
+          videoConstraints: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            focusMode: "continuous",
+          },
         },
+        (decodedText) => onBarcodeDetected(decodedText),
         () => {}
       );
     } catch (err) {
@@ -1381,6 +1397,57 @@ function wireEvents() {
       showToast("Kamera konnte nicht gestartet werden.");
     }
   });
+
+  // Manual high-res single-frame capture & decode button ("⚡ Jetzt lesen") if autofocus took a moment
+  document.getElementById("snapBarcodeFrameBtn")?.addEventListener("click", async () => {
+    const vid = document.querySelector("#barcodeReader video");
+    const st = document.getElementById("universalSearchStatus");
+    if (!vid || !vid.videoWidth) return showToast("Kamera ist noch nicht bereit.");
+    st.textContent = "Scanne aktuelles HD-Kamerabild...";
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = vid.videoWidth;
+      canvas.height = vid.videoHeight;
+      canvas.getContext("2d").drawImage(vid, 0, 0, canvas.width, canvas.height);
+
+      // 1. Try native BarcodeDetector on full HD frame if supported
+      if ("BarcodeDetector" in window) {
+        try {
+          const det = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
+          const found = await det.detect(canvas);
+          if (found && found[0]?.rawValue) {
+            return onBarcodeDetected(found[0].rawValue);
+          }
+        } catch (_) {}
+      }
+
+      // 2. Try html5-qrcode scanFile on full HD snapshot
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+      if (blob && window.Html5Qrcode) {
+        const file = new File([blob], "barcode.jpg", { type: "image/jpeg" });
+        const F = window.Html5QrcodeSupportedFormats;
+        const tempId = "barcodeReader";
+        await stopBarcodeScanner();
+        const reader = new window.Html5Qrcode(tempId, {
+          formatsToSupport: F ? [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128] : undefined,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false,
+        });
+        try {
+          const decoded = await reader.scanFile(file, false);
+          if (decoded) return onBarcodeDetected(decoded);
+        } catch (_) {
+          st.textContent = "Barcode war im Bild noch nicht scharf genug — näher/heller halten oder EAN eintippen.";
+          showToast("Kein Barcode im Bild erkannt — bitte etwas schärfer/heller halten.");
+        } finally {
+          try { reader.clear(); } catch (_) {}
+        }
+      }
+    } catch (err) {
+      st.textContent = `Scan-Hinweis: ${err.message}`;
+    }
+  });
+
   document.getElementById("stopBarcodeBtn")?.addEventListener("click", stopBarcodeScanner);
 
   // Add custom supplement directly in Mikros & Supplements tab

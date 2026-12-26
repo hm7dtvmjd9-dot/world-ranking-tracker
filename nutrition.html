@@ -273,11 +273,15 @@
                 <button class="btn-pill" id="scanBarcodeBtn" type="button">📷 Scannen</button>
               </div>
               <div id="barcodeScannerWrap" style="display:none;padding:10px;border-radius:16px;background:var(--bg-input);border:1px solid var(--border-card)">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                  <span style="font-size:12px;font-weight:700">📷 Halte den Barcode vor die Kamera</span>
-                  <button class="btn-pill sm" id="stopBarcodeBtn" type="button">✕ Schließen</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+                  <span style="font-size:12px;font-weight:700">📷 Barcode waagerecht &amp; scharf ins Feld halten</span>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn-pill sm primary" id="snapBarcodeFrameBtn" type="button">⚡ Jetzt lesen</button>
+                    <button class="btn-pill sm" id="stopBarcodeBtn" type="button">✕ Schließen</button>
+                  </div>
                 </div>
                 <div id="barcodeReader" style="width:100%;border-radius:12px;overflow:hidden"></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:6px">Tipp: 15–25 cm Abstand für scharfen Autofokus (EAN-13 / EAN-8 / UPC).</div>
               </div>
               <div id="universalSearchStatus" style="font-size:12px;color:var(--text-muted)">
                 Durchsucht live <strong>Open Food Facts Deutschland</strong>, <strong>USDA Foundation</strong> &amp; deine Favoriten. Fehlende EU-Mikronährstoffe werden transparent als <code>nicht deklariert</code> markiert.
@@ -653,6 +657,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.5.0"></script>
+  <script type="module" src="./nutrition/app.js?v=1.6.0"></script>
 </body>
 </html>
