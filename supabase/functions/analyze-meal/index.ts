@@ -1,5 +1,6 @@
-// Supabase Edge Function: analyze-meal (v3)
+// Supabase Edge Function: analyze-meal (v4)
 // - Uses current Gemini Interactions API (/v1/interactions) with `gemini-helium`
+// - Sets `generation_config.thinking_level` ("low" for vision, "minimal" for text) so responses finish in ~2-5s instead of hitting high-thinking timeouts!
 // - Server-side Open Food Facts DE + Barcode + 2-Stage USDA (Foundation/SR -> FNDDS/Branded)
 // - Strict timeouts on all external calls so slow APIs never crash requests
 // - NEVER fabricates nutrition facts; preserves NULL for undeclared EU micronutrients
@@ -157,10 +158,13 @@ REGELN:
         system_instruction: systemInstruction,
         input: inputBlocks,
         store: false,
+        generation_config: {
+          thinking_level: imageBase64 ? "low" : "minimal",
+        },
         response_format: { type: "text", mime_type: "application/json", schema: MEAL_SCHEMA },
       }),
     },
-    28000
+    50000
   );
   if (!resp.ok) {
     const errText = await resp.text();
@@ -411,7 +415,7 @@ Deno.serve(async (req) => {
               "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")!,
               "Api-Revision": "2026-05-20",
             },
-            body: JSON.stringify({ model: MEAL_MODEL, input: "Antworte mit OK.", store: false }),
+            body: JSON.stringify({ model: MEAL_MODEL, input: "Antworte mit OK.", store: false, generation_config: { thinking_level: "minimal" } }),
           },
           8000
         ).catch(() => null);
