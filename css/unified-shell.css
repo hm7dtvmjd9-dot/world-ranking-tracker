@@ -77,6 +77,192 @@ html[data-theme] body {
   color: var(--u-text) !important;
   padding-bottom: var(--sab) !important;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100vw;
+  touch-action: pan-y;
+}
+
+/* ---------- LIGHT MODE CONTRAST AUDIT (NO INVISIBLE WHITE TEXT ANYWHERE) ---------- */
+html[data-theme="olympic-light"] .text-white,
+html[data-theme="olympic-light"] .text-slate-50,
+html[data-theme="olympic-light"] .text-slate-100,
+html[data-theme="olympic-light"] .text-slate-200 {
+  color: #0f172a !important;
+}
+html[data-theme="olympic-light"] .text-slate-300 {
+  color: #1e293b !important;
+}
+html[data-theme="olympic-light"] .text-slate-400,
+html[data-theme="olympic-light"] .text-slate-500 {
+  color: #475569 !important;
+}
+html[data-theme="olympic-light"] .text-cyan-200,
+html[data-theme="olympic-light"] .text-cyan-300,
+html[data-theme="olympic-light"] .text-cyan-400,
+html[data-theme="olympic-light"] .text-sky-200,
+html[data-theme="olympic-light"] .text-sky-300,
+html[data-theme="olympic-light"] .text-sky-400 {
+  color: #0369a1 !important;
+}
+html[data-theme="olympic-light"] .text-emerald-200,
+html[data-theme="olympic-light"] .text-emerald-300,
+html[data-theme="olympic-light"] .text-emerald-400,
+html[data-theme="olympic-light"] .text-green-300,
+html[data-theme="olympic-light"] .text-green-400 {
+  color: #047857 !important;
+}
+html[data-theme="olympic-light"] .text-amber-200,
+html[data-theme="olympic-light"] .text-amber-300,
+html[data-theme="olympic-light"] .text-amber-400,
+html[data-theme="olympic-light"] .text-yellow-300,
+html[data-theme="olympic-light"] .text-yellow-400 {
+  color: #b45309 !important;
+}
+html[data-theme="olympic-light"] .text-rose-200,
+html[data-theme="olympic-light"] .text-rose-300,
+html[data-theme="olympic-light"] .text-rose-400,
+html[data-theme="olympic-light"] .text-red-300,
+html[data-theme="olympic-light"] .text-red-400 {
+  color: #be123c !important;
+}
+html[data-theme="olympic-light"] .text-purple-200,
+html[data-theme="olympic-light"] .text-purple-300,
+html[data-theme="olympic-light"] .text-purple-400,
+html[data-theme="olympic-light"] .text-indigo-200,
+html[data-theme="olympic-light"] .text-indigo-300,
+html[data-theme="olympic-light"] .text-indigo-400,
+html[data-theme="olympic-light"] .text-fuchsia-300 {
+  color: #6d28d9 !important;
+}
+html[data-theme="olympic-light"] .text-blue-200,
+html[data-theme="olympic-light"] .text-blue-300,
+html[data-theme="olympic-light"] .text-blue-400 {
+  color: #1d4ed8 !important;
+}
+/* Keep white text strictly on solid dark/colored active buttons */
+html[data-theme="olympic-light"] .bg-purple-600,
+html[data-theme="olympic-light"] .bg-purple-600 *,
+html[data-theme="olympic-light"] .bg-cyan-600,
+html[data-theme="olympic-light"] .bg-cyan-600 *,
+html[data-theme="olympic-light"] .bg-emerald-600,
+html[data-theme="olympic-light"] .bg-emerald-600 *,
+html[data-theme="olympic-light"] .bg-blue-600,
+html[data-theme="olympic-light"] .bg-blue-600 *,
+html[data-theme="olympic-light"] .bg-indigo-600,
+html[data-theme="olympic-light"] .bg-indigo-600 *,
+html[data-theme="olympic-light"] .bg-amber-600,
+html[data-theme="olympic-light"] .bg-amber-600 *,
+html[data-theme="olympic-light"] .bg-rose-600,
+html[data-theme="olympic-light"] .bg-rose-600 *,
+html[data-theme="olympic-light"] .bg-slate-700.text-white,
+html[data-theme="olympic-light"] .u-theme-pill.active,
+html[data-theme="olympic-light"] .u-mob-btn.active,
+html[data-theme="olympic-light"] .u-rail-btn.active,
+html[data-theme="olympic-light"] .u-brand-badge,
+html[data-theme="olympic-light"] .u-modal-btn.primary {
+  color: #ffffff !important;
+}
+html[data-theme="olympic-light"] .bg-slate-800,
+html[data-theme="olympic-light"] .bg-slate-800\/80,
+html[data-theme="olympic-light"] .bg-slate-800\/70,
+html[data-theme="olympic-light"] .bg-slate-800\/40 {
+  background-color: rgba(226, 232, 240, 0.85) !important;
+  color: #0f172a !important;
+}
+html[data-theme="olympic-light"] .bg-blue-950,
+html[data-theme="olympic-light"] .bg-blue-950\/50,
+html[data-theme="olympic-light"] .bg-blue-950\/60,
+html[data-theme="olympic-light"] .bg-blue-950\/70,
+html[data-theme="olympic-light"] .bg-blue-900\/40 {
+  background-color: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+html[data-theme="olympic-light"] .bg-indigo-950,
+html[data-theme="olympic-light"] .bg-indigo-950\/60 {
+  background-color: #e0e7ff !important;
+  border-color: #a5b4fc !important;
+  color: #4338ca !important;
+}
+html[data-theme="olympic-light"] .bg-emerald-950\/40,
+html[data-theme="olympic-light"] .bg-emerald-950\/50,
+html[data-theme="olympic-light"] .bg-emerald-950\/60,
+html[data-theme="olympic-light"] .bg-emerald-900\/40,
+html[data-theme="olympic-light"] .bg-emerald-500\/15,
+html[data-theme="olympic-light"] .bg-emerald-500\/20 {
+  background-color: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #047857 !important;
+}
+html[data-theme="olympic-light"] .bg-amber-950\/40,
+html[data-theme="olympic-light"] .bg-amber-950\/50,
+html[data-theme="olympic-light"] .bg-amber-500\/15,
+html[data-theme="olympic-light"] .bg-amber-500\/20 {
+  background-color: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+html[data-theme="olympic-light"] .bg-cyan-950\/40,
+html[data-theme="olympic-light"] .bg-cyan-950\/50,
+html[data-theme="olympic-light"] .bg-cyan-500\/15,
+html[data-theme="olympic-light"] .bg-cyan-500\/20 {
+  background-color: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+html[data-theme="olympic-light"] .bg-rose-950\/40,
+html[data-theme="olympic-light"] .bg-rose-950\/50,
+html[data-theme="olympic-light"] .bg-rose-500\/15,
+html[data-theme="olympic-light"] .bg-rose-500\/20 {
+  background-color: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #be123c !important;
+}
+html[data-theme="olympic-light"] .bg-purple-950\/40,
+html[data-theme="olympic-light"] .bg-purple-950\/50,
+html[data-theme="olympic-light"] .bg-purple-500\/15,
+html[data-theme="olympic-light"] .bg-purple-500\/20 {
+  background-color: #ede9fe !important;
+  border-color: #c4b5fd !important;
+  color: #6d28d9 !important;
+}
+
+/* ---------- COLLAPSIBLE CARDS (DEFAULT COLLAPSED, CLEAN MANUAL EXPAND) ---------- */
+details.u-collapse-card {
+  background: var(--u-card);
+  backdrop-filter: var(--u-blur);
+  -webkit-backdrop-filter: var(--u-blur);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius);
+  box-shadow: var(--u-shadow);
+  overflow: hidden;
+}
+details.u-collapse-card > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--u-text);
+  user-select: none;
+}
+details.u-collapse-card > summary::-webkit-details-marker { display: none; }
+details.u-collapse-card > summary::after {
+  content: "▸";
+  font-size: 13px;
+  color: var(--u-text-sub);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+details.u-collapse-card[open] > summary::after {
+  transform: rotate(90deg);
+}
+details.u-collapse-card > .u-collapse-body {
+  padding: 0 18px 16px 18px;
 }
 
 /* ---------- WHITE OLYMPIC RINGS BACKDROP + 50s SLOW BREATH + WASH ---------- */
@@ -221,30 +407,71 @@ html[data-theme] .u-olympic-backdrop::after {
 .u-topbar-inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 10px 22px;
+  padding: 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
-.u-title-wrap { display: flex; align-items: center; gap: 10px; }
+.u-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
 .u-app-title {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--u-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .u-active-tab-pill {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 4px 11px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: rgba(107, 147, 255, 0.16);
   border: 1px solid rgba(107, 147, 255, 0.36);
   color: var(--u-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
+.u-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.u-settings-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--u-card-deep);
+  border: 1px solid var(--u-border);
+  color: var(--u-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.u-settings-icon-btn:hover { border-color: var(--u-accent); }
+.u-settings-icon-btn .u-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FBBF24;
+  flex-shrink: 0;
+}
+.u-settings-icon-btn.connected .u-dot { background: #3EE08F; }
 
 .u-theme-switcher {
   display: inline-flex;
@@ -463,20 +690,83 @@ html[data-theme] #masterDataFreshnessBox {
   border-color: transparent;
 }
 
-/* ---------- MOBILE BOTTOM TAB BAR ---------- */
+/* ---------- MOBILE BOTTOM TAB BAR & VIEWPORT LOCK (NO DRIFT, NO LIFTING BAR) ---------- */
 .u-mobile-dock { display: none; }
 
 @media (max-width: 767px) {
+  html, body {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: pan-y !important;
+  }
   .u-sidebar { display: none !important; }
-  .u-topbar, .u-main-wrap { margin-left: 0 !important; }
-  .u-topbar-inner { padding: 8px 12px; }
-  .u-main-wrap { padding-bottom: calc(74px + var(--sab)); }
-  .u-embed-frame { height: calc(100vh - 118px); min-height: 620px; }
+  .u-topbar {
+    position: relative !important;
+    top: auto !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    z-index: 50 !important;
+  }
+  .u-topbar-inner { padding: 7px 10px; gap: 6px; }
+  .u-app-title { display: none; }
+  .u-active-tab-pill {
+    font-size: 12.5px;
+    padding: 4px 10px;
+    max-width: 44vw;
+  }
+  .u-theme-pill { padding: 5px 9px; font-size: 11px; }
+  .u-settings-icon-btn { padding: 0 9px; height: 30px; }
+  .u-settings-label { display: none; }
+
+  .u-main-wrap {
+    margin-left: 0 !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: none !important;
+    touch-action: pan-y !important;
+    padding-bottom: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .u-main-wrap.u-embed-mode {
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+  }
+  .u-main-wrap > main {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  #tabContentDaily,
+  #tabContentReadiness,
+  #tabContentNutrition {
+    height: 100%;
+  }
+  .u-embed-frame {
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
 
   .u-mobile-dock {
     display: flex;
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
+    position: relative !important;
+    flex-shrink: 0 !important;
+    width: 100%;
     z-index: 60;
     background: var(--u-rail);
     backdrop-filter: var(--u-blur);
@@ -485,9 +775,12 @@ html[data-theme] #masterDataFreshnessBox {
     padding: 6px 8px calc(6px + var(--sab)) 8px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
     justify-content: flex-start;
     gap: 4px;
     scrollbar-width: none;
+    transform: translateZ(0);
   }
   .u-mobile-dock::-webkit-scrollbar { display: none; }
   .u-mob-btn {
@@ -496,7 +789,7 @@ html[data-theme] #masterDataFreshnessBox {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 60px;
+    min-width: 58px;
     flex: 0 0 auto;
     padding: 5px 6px;
     border-radius: 12px;

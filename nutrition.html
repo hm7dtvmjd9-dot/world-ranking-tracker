@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./nutrition/styles.css?v=1.3.0" />
+  <link rel="stylesheet" href="./nutrition/styles.css?v=1.7.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
@@ -53,12 +53,12 @@
         <button class="rail-btn" data-screen="coach" data-tooltip="Check-in & Gemini Coach" aria-label="Coach">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
         </button>
-        <button class="rail-btn" data-screen="sync" data-tooltip="Supabase, Notion & HealthKit" aria-label="Sync und Setup">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 20v-4h4"/><path d="M21 4v4h-4"/></svg>
-        </button>
       </nav>
 
       <div class="rail-bottom">
+        <button class="rail-btn" data-screen="sync" data-tooltip="Einstellungen: Sync & Setup" aria-label="Einstellungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
         <a href="./daily.html" class="rail-btn" data-tooltip="Daily Training Hub" aria-label="Daily Hub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </a>
@@ -70,14 +70,14 @@
 
     <!-- Main Stage -->
     <main class="main-stage">
-      <!-- Compact Sub-Navigation (shown only when embedded inside unified index.html) -->
-      <div class="embed-subnav" role="tablist" aria-label="Nutrition Bereiche">
-        <button class="embed-sub-btn active" data-screen="today">Heute &amp; Fueling</button>
-        <button class="embed-sub-btn" data-screen="log">Food-Log (Foto &amp; Barcode)</button>
-        <button class="embed-sub-btn" data-screen="micros">Mikros &amp; Supplements</button>
+      <!-- Compact Sub-Navigation (Sync & Setup tucked cleanly into ⚙ icon) -->
+      <div class="embed-subnav" role="tablist" aria-label="Nutrition Bereiche" style="align-items:center">
+        <button class="embed-sub-btn active" data-screen="today">Heute &amp; Timeline</button>
+        <button class="embed-sub-btn" data-screen="log">Food-Log &amp; Supps</button>
+        <button class="embed-sub-btn" data-screen="micros">Mikros &amp; Stack</button>
         <button class="embed-sub-btn" data-screen="tdee">TDEE &amp; Gewicht</button>
-        <button class="embed-sub-btn" data-screen="coach">Coach &amp; Check-in</button>
-        <button class="embed-sub-btn" data-screen="sync">Sync &amp; Setup</button>
+        <button class="embed-sub-btn" data-screen="coach">Coach</button>
+        <button class="embed-sub-btn" data-screen="sync" style="margin-left:auto" title="Einstellungen: Sync &amp; Setup">⚙</button>
       </div>
 
       <!-- Top Bar: Hub Navigation + 3 Theme Presets -->
@@ -158,46 +158,40 @@
             </div>
           </article>
 
-          <!-- Today's Logged Meals -->
+          <!-- Today's Logged Meals: MacroFactor-Style Hourly Timeline (06:00 – 23:00) -->
           <article class="card span-2">
             <div class="card-head">
-              <span class="card-title">Geloggte Mahlzeiten heute</span>
-              <span id="mealCountPill" class="pill-tag">0 Einträge</span>
+              <span class="card-title">🕒 Tages-Timeline (06:00 – 23:00)</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button class="btn-pill sm" id="toggleTimelineCompactBtn" style="height:26px;font-size:11px;padding:0 10px">Alle Stunden</button>
+                <span id="mealCountPill" class="pill-tag">0 Einträge</span>
+              </div>
             </div>
-            <div id="todayMealsList" class="list-stack"></div>
+            <div id="todayMealsList" class="mf-timeline"></div>
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Quick-Add &amp; Verifizierte DB</span>
+              <span class="source-badge"><span class="source-dot"></span>MacroFactor-Stil · Klick auf Stunde loggt direkt</span>
               <span id="todayUndeclaredNote">0 Produkte ohne Mikronährstoff-Angabe</span>
             </div>
           </article>
 
-          <!-- Daily Non-Negotiables Checklist -->
-          <article class="card">
-            <div class="card-head">
-              <span class="card-title">Daily Non-Negotiables</span>
-              <span id="checklistScorePill" class="pill-tag ok">0 / 5</span>
-            </div>
-            <div id="dailyChecklist" class="list-stack"></div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Tages-Routine</span>
-              <span>Auto-Save</span>
-            </div>
-          </article>
-
-          <!-- Strength 28-Day Body Map (from Tarin Spec, powered by Luka's real sessions!) -->
-          <article class="card">
-            <div class="card-head">
-              <span class="card-title">Kraft-Belastung (28 Tage)</span>
-              <span class="pill-tag accent">Body-Map</span>
-            </div>
-            <div class="bodymap-wrap">
-              <svg class="bodymap-svg" viewBox="0 0 180 230" id="bodyMapSvg" aria-label="Muskelbelastung 28 Tage"></svg>
-              <div id="bodyMapLegend" class="list-stack" style="font-size:11px;gap:5px"></div>
-            </div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Trainings-Log (28d harte Sätze)</span>
-              <span>FCT · Sprint</span>
-            </div>
+          <!-- Daily Non-Negotiables Checklist (Span-2 since Kraft-Belastung Body-Map moved to Training!) -->
+          <article class="card span-2">
+            <details class="n-collapse">
+              <summary>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="card-title">Daily Non-Negotiables</span>
+                  <span id="checklistScorePill" class="pill-tag ok">0 / 5</span>
+                </div>
+                <span class="n-chev">▸</span>
+              </summary>
+              <div class="n-collapse-body">
+                <div id="dailyChecklist" class="list-stack"></div>
+                <div class="card-footer">
+                  <span class="source-badge"><span class="source-dot"></span>Tages-Routine</span>
+                  <span>Auto-Save</span>
+                </div>
+              </div>
+            </details>
           </article>
         </div>
       </section>
@@ -221,14 +215,17 @@
           <article class="card span-2">
             <div class="card-head">
               <span class="card-title">Mahlzeit oder Produkt erfassen</span>
-              <select id="mealSlotSelect" class="select-field" style="width:auto;padding:5px 10px;font-size:12px">
-                <option value="breakfast">Frühstück</option>
-                <option value="pre_workout">Pre-Workout</option>
-                <option value="lunch" selected>Mittagessen</option>
-                <option value="post_workout">Post-Workout</option>
-                <option value="dinner">Abendessen</option>
-                <option value="snack">Snack</option>
-              </select>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <input id="mealTimeInput" type="time" class="input-field" style="width:auto;padding:5px 8px;font-size:12px" title="Uhrzeit der Mahlzeit" />
+                <select id="mealSlotSelect" class="select-field" style="width:auto;padding:5px 10px;font-size:12px">
+                  <option value="breakfast">Frühstück</option>
+                  <option value="pre_workout">Pre-Workout</option>
+                  <option value="lunch" selected>Mittagessen</option>
+                  <option value="post_workout">Post-Workout</option>
+                  <option value="dinner">Abendessen</option>
+                  <option value="snack">Snack</option>
+                </select>
+              </div>
             </div>
 
             <!-- Unified Mode Tabs inside ONE single card -->
@@ -336,6 +333,22 @@
             <div class="card-footer">
               <span class="source-badge"><span class="source-dot"></span>Snapshot-Speicherung (historientreu)</span>
               <span id="reviewTotalsLabel">—</span>
+            </div>
+          </article>
+
+          <!-- QUICK SUPPLEMENTS CHECKLIST CARD RIGHT ON FOOD-LOGGING PAGE -->
+          <article class="card span-4">
+            <div class="card-head">
+              <span class="card-title">💊 Supplements heute (1-Klick Abhaken statt Suchen)</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <span id="logSuppsCountPill" class="pill-tag ok">0 / 10</span>
+                <button class="btn-pill sm primary" id="logCheckAllSuppsBtn">Basis-Stack abhaken</button>
+              </div>
+            </div>
+            <div id="logQuickSuppsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
+            <div class="card-footer">
+              <span class="source-badge"><span class="source-dot"></span>Addiert automatisch auf Mikronährstoffe &amp; synchronisiert im Account</span>
+              <span>Kein manuelles Suchen nötig</span>
             </div>
           </article>
         </div>
@@ -479,16 +492,30 @@
             </div>
           </article>
 
-          <!-- Weight Chart -->
+          <!-- Weight Chart with Interactive Time-Range Presets & Pan Shift -->
           <article class="card span-2">
             <div class="card-head">
-              <span class="card-title">Waage vs. EWMA Trend-Gewicht (90 Tage)</span>
+              <span class="card-title">Waage vs. EWMA Trend-Gewicht</span>
               <span class="pill-tag ok">Korridor 79–82 kg</span>
+            </div>
+            <div class="weight-ctrl-bar">
+              <div class="weight-range-group" role="group" aria-label="Zeitraum">
+                <button class="range-pill" data-wrange="30">30 T</button>
+                <button class="range-pill active" data-wrange="90">3 M</button>
+                <button class="range-pill" data-wrange="180">6 M</button>
+                <button class="range-pill" data-wrange="365">1 J</button>
+                <button class="range-pill" data-wrange="all">Alle</button>
+              </div>
+              <div class="weight-pan-group">
+                <button class="btn-pill sm" id="weightPanPrevBtn" style="height:26px;padding:0 9px;font-size:11px" title="Zeitraum früher">◀</button>
+                <span id="weightWindowLabel" style="font-variant-numeric:tabular-nums">Letzte 90 Tage</span>
+                <button class="btn-pill sm" id="weightPanNextBtn" style="height:26px;padding:0 9px;font-size:11px" title="Zeitraum später">▶</button>
+              </div>
             </div>
             <div class="chart-box tall"><canvas id="weightChart"></canvas></div>
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>MacroFactor + Tages-Log</span>
-              <span>Hover für Tageswerte</span>
+              <span class="source-badge"><span class="source-dot"></span>Apple Health · MacroFactor · Tages-Log</span>
+              <span id="weightHistoryCountSpan">Hover für Tageswerte</span>
             </div>
           </article>
 
@@ -657,6 +684,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.6.0"></script>
+  <script type="module" src="./nutrition/app.js?v=1.7.0"></script>
 </body>
 </html>

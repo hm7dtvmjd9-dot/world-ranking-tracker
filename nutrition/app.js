@@ -24,12 +24,52 @@ const healthBridge = new HealthBridge({ apiClient: sb });
 
 let bootstrap = null;
 let tdeeSeries = [];
+let cloudWeightsByDate = {};
+let weightRangeDays = 90; // 30 | 90 | 180 | 365 | 'all'
+let weightPanOffsetDays = 0; // 0 = ends at latest date; >0 shifts earlier
+let timelineCompactMode = false; // false = show MacroFactor hourly 06-23 ruler
 let weightChartInst = null;
 let tdeeChartInst = null;
 let activeMicroCategory = "all";
 let pendingReview = null;
 let pendingPhotoBase64 = null;
 let pendingPhotoMime = "image/jpeg";
+
+function currentHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function getMealTimeStr(item) {
+  if (item?.logged_time && /^\d{1,2}:\d{2}/.test(item.logged_time)) {
+    const [h, m] = item.logged_time.split(":");
+    return `${String(Number(h)).padStart(2, "0")}:${String(Number(m)).padStart(2, "0")}`;
+  }
+  if (item?.logged_at) {
+    const d = new Date(item.logged_at);
+    if (!Number.isNaN(d.getTime())) {
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+  }
+  const slotDefaults = { breakfast: "08:00", pre_workout: "10:30", lunch: "13:00", post_workout: "16:30", dinner: "19:30", snack: "15:00" };
+  return slotDefaults[item?.meal_slot] || "12:00";
+}
+
+async function pullFullWeightHistoryFromCloud() {
+  if (!sb.isConnected()) return;
+  try {
+    const rows = await sb.rest("biometrics_daily?scale_weight_kg=not.is.null&select=log_date,scale_weight_kg&order=log_date.asc&limit=3000");
+    if (!Array.isArray(rows) || !rows.length) return;
+    const map = {};
+    rows.forEach((r) => {
+      if (r.log_date && r.scale_weight_kg != null) map[r.log_date] = Number(r.scale_weight_kg);
+    });
+    cloudWeightsByDate = map;
+    renderAll();
+  } catch (err) {
+    console.warn("Weight history cloud pull skipped:", err.message);
+  }
+}
 
 // Local interactive state (persisted in localStorage, synced to Supabase when connected)
 function loadLocalState() {
@@ -197,8 +237,13 @@ function switchScreen(screenId) {
 // ---------- COMPUTE LIVE TIMELINE + TDEE ----------
 function recomputeTdee() {
   const combined = [...(bootstrap.timeline || [])];
-  // Merge any local weights or logged days on top of timeline
+  // Merge cloud Apple Health / historical weights + local weights + logged days on top of timeline
   const byDate = new Map(combined.map((r) => [r.date, { ...r }]));
+  for (const [dt, wKg] of Object.entries(cloudWeightsByDate || {})) {
+    const existing = byDate.get(dt) || { date: dt, kcal: null, tracking_status: "partial_exclude_tdee" };
+    if (existing.scale_weight_kg == null) existing.scale_weight_kg = wKg;
+    byDate.set(dt, existing);
+  }
   const today = state.selectedDate;
   if (!byDate.has(today)) {
     const agg = getTodayAggregation();
@@ -206,7 +251,7 @@ function recomputeTdee() {
       date: today,
       kcal: agg.macros.kcal > 0 ? agg.macros.kcal : null,
       tracking_status: state.trackingStatusByDate[today] || (agg.macros.kcal > 0 ? "complete" : "partial_exclude_tdee"),
-      scale_weight_kg: state.customWeightsByDate[today]?.weight ?? null,
+      scale_weight_kg: state.customWeightsByDate[today]?.weight ?? cloudWeightsByDate[today] ?? null,
     });
   }
   for (const [dt, wObj] of Object.entries(state.customWeightsByDate || {})) {
@@ -348,37 +393,82 @@ function renderToday() {
     ? "Defizit-Sperre aktiv (Wettkampf/Tapering)"
     : `Zielrate: ${phase.target_rate_kg_per_week} kg/Woche`;
 
-  // Meals list
+  // MacroFactor-Style Hourly Timeline (06:00 – 23:00 with time markers!)
   const meals = getTodayMeals();
   document.getElementById("mealCountPill").textContent = `${meals.length} Einträge`;
   document.getElementById("todayUndeclaredNote").textContent =
     `${agg.macros.undeclared_macro_items} Produkte ohne Mikronährstoff-Angabe`;
   const mList = document.getElementById("todayMealsList");
-  if (!meals.length) {
-    mList.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:10px 0">Noch keine Mahlzeiten heute geloggt. Tippe oben auf <strong>„+ Mahlzeit“</strong> oder wähle einen Favoriten im Food-Log.</div>`;
-  } else {
-    mList.innerHTML = meals
-      .map(
-        (it, idx) => `
-      <div class="meal-row">
-        <div>
-          <div style="font-size:13px;font-weight:600">${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${it.grams} g)</span></div>
-          <div class="meal-meta">${Math.round(it.kcal)} kcal · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g ${it.micro_source === "undeclared" ? '· <span style="color:var(--c-warn)">Mikros n.d.</span>' : ""}</div>
-        </div>
-        <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen">✕</button>
-      </div>`
-      )
-      .join("");
-    mList.querySelectorAll("[data-del-meal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const list = getTodayMeals();
-        list.splice(Number(btn.dataset.delMeal), 1);
-        state.mealsByDate[dt] = list;
-        saveLocalState();
-        renderAll();
-      });
-    });
+  const byHour = new Map();
+  meals.forEach((it, idx) => {
+    const tStr = getMealTimeStr(it);
+    const hr = Math.max(0, Math.min(23, Number(tStr.split(":")[0]) || 12));
+    if (!byHour.has(hr)) byHour.set(hr, []);
+    byHour.get(hr).push({ it, idx, tStr });
+  });
+
+  const hoursToShow = [];
+  for (let h = 6; h <= 23; h++) {
+    if (!timelineCompactMode || byHour.has(h) || h === 8 || h === 13 || h === 19) hoursToShow.push(h);
   }
+  // Also include any logged meals before 06:00
+  for (const h of Array.from(byHour.keys()).sort((a, b) => a - b)) {
+    if (h < 6) hoursToShow.unshift(h);
+  }
+
+  mList.innerHTML = hoursToShow
+    .map((h) => {
+      const hh = `${String(h).padStart(2, "0")}:00`;
+      const bucket = byHour.get(h) || [];
+      if (!bucket.length) {
+        return `
+        <div class="mf-hour-row">
+          <span class="mf-hour-label">${hh}</span>
+          <span class="mf-hour-rail"><span class="mf-hour-dot"></span></span>
+          <div class="mf-hour-empty" data-log-hour="${hh}" title="Mahlzeit um ${hh} loggen">
+            <span class="mf-hour-add-hint">+ um ${hh} loggen</span>
+          </div>
+        </div>`;
+      }
+      const hourKcal = Math.round(bucket.reduce((s, b) => s + (Number(b.it.kcal) || 0), 0));
+      return `
+      <div class="mf-hour-row has-meals">
+        <span class="mf-hour-label">${hh}<div style="font-size:9px;color:var(--text-muted);font-weight:600">${hourKcal} kcal</div></span>
+        <span class="mf-hour-rail"><span class="mf-hour-dot"></span></span>
+        <div class="mf-hour-items">
+          ${bucket
+            .map(
+              ({ it, idx, tStr }) => `
+            <div class="mf-meal-chip">
+              <div style="min-width:0">
+                <div style="font-size:12.5px;font-weight:600"><span style="color:var(--accent);font-size:11px;margin-right:5px">${tStr}</span>${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${it.grams} g)</span></div>
+                <div class="meal-meta">${Math.round(it.kcal)} kcal · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g ${it.micro_source === "undeclared" ? '· <span style="color:var(--c-warn)">Mikros n.d.</span>' : ""}</div>
+              </div>
+              <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen" style="height:26px;padding:0 8px">✕</button>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  mList.querySelectorAll("[data-del-meal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const list = getTodayMeals();
+      list.splice(Number(btn.dataset.delMeal), 1);
+      state.mealsByDate[dt] = list;
+      saveLocalState();
+      renderAll();
+    });
+  });
+  mList.querySelectorAll("[data-log-hour]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const tInp = document.getElementById("mealTimeInput");
+      if (tInp) tInp.value = el.dataset.logHour;
+      switchScreen("log");
+    });
+  });
 
   // Daily Non-Negotiables Checklist
   const nonNegs = [
@@ -411,8 +501,6 @@ function renderToday() {
       renderToday();
     });
   });
-
-  renderBodyMap();
 }
 
 function renderBodyMap() {
@@ -582,9 +670,11 @@ function renderFavorites(filter = "") {
 function logFoodItem(food, grams, confidence = 1.0, portionText = null) {
   const scaled = scaleFoodToGrams(food, grams);
   const dt = state.selectedDate;
+  const timeVal = document.getElementById("mealTimeInput")?.value || currentHHMM();
   const entry = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     logged_at: new Date().toISOString(),
+    logged_time: timeVal,
     meal_slot: document.getElementById("mealSlotSelect")?.value || "lunch",
     item_name: portionText ? `${food.name} (${portionText})` : food.name,
     grams: Number(grams),
@@ -597,7 +687,7 @@ function logFoodItem(food, grams, confidence = 1.0, portionText = null) {
   saveLocalState();
   // Fire-and-forget Apple HealthKit write when running inside native Capacitor
   healthBridge.writeMealToAppleHealth(entry).catch(() => {});
-  showToast(`${food.name} (${portionText ? `${portionText} ≈ ` : ""}${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
+  showToast(`${food.name} um ${timeVal} (${portionText ? `${portionText} ≈ ` : ""}${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
   renderAll();
 }
 
@@ -776,18 +866,29 @@ function renderMicrosAndSupps() {
   document.getElementById("suppTakenSummary").textContent = `${takenCount} / ${supps.length} genommen`;
 
   const slotLabel = { morning: "Morgens", pre_workout: "Pre-Workout", post_workout: "Post-Workout", evening: "Abends" };
-  document.getElementById("supplementStackList").innerHTML = supps
-    .map(
-      (s) => `
-    <div class="check-item ${s.taken ? "checked" : ""}" data-supp-name="${s.name}">
-      <div>
-        <div style="font-size:13px;font-weight:600">${s.name} <span class="pill-tag" style="font-size:10px;padding:2px 7px;margin-left:4px">${slotLabel[s.timing_slot] || s.timing_slot}</span></div>
-        <div style="font-size:11px;color:var(--text-muted)">${s.default_dose_amount} ${s.default_dose_unit} · ${s.notes || ""}</div>
+  const renderSuppItemsHtml = (targetAttr) =>
+    supps
+      .map(
+        (s) => `
+    <div class="check-item ${s.taken ? "checked" : ""}" ${targetAttr}="${s.name}">
+      <div style="min-width:0">
+        <div style="font-size:12.5px;font-weight:600">${s.name} <span class="pill-tag" style="font-size:9.5px;padding:1px 6px;margin-left:3px">${slotLabel[s.timing_slot] || s.timing_slot}</span></div>
+        <div style="font-size:11px;color:var(--text-muted)">${s.default_dose_amount} ${s.default_dose_unit}</div>
       </div>
       <span class="check-box">${s.taken ? "✓" : ""}</span>
     </div>`
-    )
-    .join("");
+      )
+      .join("");
+
+  document.getElementById("supplementStackList").innerHTML = renderSuppItemsHtml("data-supp-name");
+
+  // Also populate Quick-Check Supplements Card directly on Food-Logging page!
+  const logSuppsGrid = document.getElementById("logQuickSuppsGrid");
+  const logSuppsPill = document.getElementById("logSuppsCountPill");
+  if (logSuppsPill) logSuppsPill.textContent = `${takenCount} / ${supps.length}`;
+  if (logSuppsGrid) {
+    logSuppsGrid.innerHTML = renderSuppItemsHtml("data-supp-name");
+  }
 
   document.querySelectorAll("[data-supp-name]").forEach((el) => {
     el.addEventListener("click", () => {
@@ -876,6 +977,24 @@ function renderTdeeScreen() {
 
 function renderCharts() {
   if (!window.Chart || !tdeeSeries.length) return;
+  const totalLen = tdeeSeries.length;
+  const winSize = weightRangeDays === "all" ? totalLen : Math.min(totalLen, Number(weightRangeDays) || 90);
+  const maxOffset = Math.max(0, totalLen - winSize);
+  weightPanOffsetDays = Math.max(0, Math.min(maxOffset, weightPanOffsetDays));
+  const endIdx = totalLen - weightPanOffsetDays;
+  const startIdx = Math.max(0, endIdx - winSize);
+  const weightSlice = tdeeSeries.slice(startIdx, endIdx);
+  const wLabels = weightSlice.map((r) => (winSize > 180 ? r.date.slice(2, 7) : r.date.slice(5)));
+
+  const winLbl = document.getElementById("weightWindowLabel");
+  if (winLbl && weightSlice.length) {
+    const fD = weightSlice[0].date;
+    const lD = weightSlice[weightSlice.length - 1].date;
+    winLbl.textContent = `${fD.slice(8)}.${fD.slice(5, 7)}.${fD.slice(2, 4)} – ${lD.slice(8)}.${lD.slice(5, 7)}.${lD.slice(2, 4)}`;
+  }
+  const cntSpan = document.getElementById("weightHistoryCountSpan");
+  if (cntSpan) cntSpan.textContent = `${weightSlice.filter((r) => r.scale_weight_kg != null).length} Waage-Werte im Fenster (${totalLen}d Historie)`;
+
   const slice = tdeeSeries.slice(-90);
   const labels = slice.map((r) => r.date.slice(5));
   const isLight = document.documentElement.getAttribute("data-theme") === "olympic-light";
@@ -888,11 +1007,11 @@ function renderCharts() {
     weightChartInst = new Chart(wCanvas, {
       type: "line",
       data: {
-        labels,
+        labels: wLabels,
         datasets: [
           {
             label: "EWMA Trend-Gewicht (kg)",
-            data: slice.map((r) => r.trend_weight_kg),
+            data: weightSlice.map((r) => r.trend_weight_kg),
             borderColor: "#2DD4BF",
             borderWidth: 2.5,
             pointRadius: 0,
@@ -900,15 +1019,15 @@ function renderCharts() {
           },
           {
             label: "Waage (kg)",
-            data: slice.map((r) => r.scale_weight_kg),
+            data: weightSlice.map((r) => r.scale_weight_kg),
             borderColor: "rgba(148,163,184,0.45)",
             backgroundColor: "rgba(148,163,184,0.65)",
             showLine: false,
-            pointRadius: 3,
+            pointRadius: winSize > 200 ? 1.5 : 3,
           },
           {
             label: "Korridor-Obergrenze (82,0 kg)",
-            data: slice.map(() => 82.0),
+            data: weightSlice.map(() => 82.0),
             borderColor: "rgba(62,224,143,0.55)",
             borderDash: [6, 5],
             borderWidth: 1.5,
@@ -1091,6 +1210,48 @@ function wireEvents() {
     b.addEventListener("click", () => switchScreen(b.dataset.screen));
   });
   document.getElementById("quickGoLogBtn").addEventListener("click", () => switchScreen("log"));
+
+  // Default meal time picker to current HH:MM
+  const mealTimeEl = document.getElementById("mealTimeInput");
+  if (mealTimeEl && !mealTimeEl.value) mealTimeEl.value = currentHHMM();
+
+  // Timeline compact vs full 06-23 toggle
+  const tlBtn = document.getElementById("toggleTimelineCompactBtn");
+  if (tlBtn) {
+    tlBtn.addEventListener("click", () => {
+      timelineCompactMode = !timelineCompactMode;
+      tlBtn.textContent = timelineCompactMode ? "Alle Stunden (06–23)" : "Kompakt";
+      renderToday();
+    });
+  }
+
+  // Quick Check All Basis Supplements directly from Food-Log page
+  const logAllSuppBtn = document.getElementById("logCheckAllSuppsBtn");
+  if (logAllSuppBtn) {
+    logAllSuppBtn.addEventListener("click", () => {
+      document.getElementById("checkAllSuppsBtn")?.click();
+    });
+  }
+
+  // Weight Graph Time-Range Presets (30 T, 3 M, 6 M, 1 J, Alle) + Pan Left/Right
+  document.querySelectorAll("[data-wrange]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      weightRangeDays = btn.dataset.wrange === "all" ? "all" : Number(btn.dataset.wrange);
+      weightPanOffsetDays = 0;
+      document.querySelectorAll("[data-wrange]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCharts();
+    });
+  });
+  document.getElementById("weightPanPrevBtn")?.addEventListener("click", () => {
+    const step = weightRangeDays === "all" ? 90 : Math.max(14, Math.round(Number(weightRangeDays) * 0.5));
+    weightPanOffsetDays += step;
+    renderCharts();
+  });
+  document.getElementById("weightPanNextBtn")?.addEventListener("click", () => {
+    const step = weightRangeDays === "all" ? 90 : Math.max(14, Math.round(Number(weightRangeDays) * 0.5));
+    weightPanOffsetDays = Math.max(0, weightPanOffsetDays - step);
+    renderCharts();
+  });
 
   // Sync theme, screen jumps, and cross-device auth/cloud sync when embedded inside unified index.html
   window.addEventListener("message", async (e) => {
@@ -1870,6 +2031,7 @@ async function init() {
   if (reqScreen) switchScreen(reqScreen);
   renderAll();
   await pullNutritionFromCloud(false);
+  await pullFullWeightHistoryFromCloud();
 }
 
 init();

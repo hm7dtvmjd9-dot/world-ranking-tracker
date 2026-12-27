@@ -589,11 +589,16 @@ const App = (() => {
 
     // Full-bleed padding tweak for embedded views vs padded Tailwind views
     const mainEl = document.getElementById('uMainViewport');
+    const wrapEl = document.querySelector('.u-main-wrap');
+    const isEmbed = tabId === 'daily' || tabId === 'readiness' || tabId === 'nutrition';
     if (mainEl) {
-      const isEmbed = tabId === 'daily' || tabId === 'readiness' || tabId === 'nutrition';
       mainEl.className = isEmbed
         ? 'flex-1 w-full mx-auto p-0'
         : 'flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-5 py-4 space-y-4';
+    }
+    if (wrapEl) {
+      wrapEl.classList.toggle('u-embed-mode', isEmbed);
+      wrapEl.scrollTop = 0;
     }
 
     // Re-sync current theme into embedded iframes
@@ -766,13 +771,17 @@ const App = (() => {
         state.periodMaxPerNation = 3;
         state.periodScope = 'global';
         state.periodMode = 'ranking';
-        state.periodStartDate = '2026-09-01';
+        state.periodStartDate = '2026-08-23';
+        state.periodEntryStandard = 8.25;
+        state.periodStandardStartDate = '2026-08-23';
 
         document.getElementById('periodFieldSizeInput').value = 36;
-        document.getElementById('periodStartDateInput').value = '2026-09-01';
-        document.getElementById('periodInfoRuleBadge').textContent = 'WA Beijing 2027 Modus aktiv (36 Plätze • 12M World Ranking Rolling)';
-        btnWm.className = 'px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-cyan-600 text-white shadow-sm';
-        btnHallenEm.className = 'px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700';
+        document.getElementById('periodStartDateInput').value = '2026-08-23';
+        document.getElementById('periodInfoRuleBadge').textContent = 'WA Beijing 2027 Modus aktiv (36 Plätze • Norm 8.25m • Fenster 23.08.26–22.08.27)';
+        btnWm.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-cyan-600 text-white shadow-sm flex items-center gap-1';
+        btnHallenEm.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1';
+        const btnFisu = document.getElementById('presetFisu2027Btn');
+        if (btnFisu) btnFisu.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1';
         updatePeriodButtonStates();
         QualificationModule.render(state);
       };

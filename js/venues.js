@@ -155,13 +155,41 @@ const VenuesModule = (() => {
     }
   }
 
+  const CAT_D_OR_ABOVE = new Set(['OW', 'GL', 'GW', 'DF', 'A', 'B', 'C', 'D']);
+
+  function getMeetingBestHistMark(m) {
+    if (!m) return 0;
+    const histEds = m.historicalEditions || [];
+    const fromHist = histEds.length > 0 ? Math.max(...histEds.map(h => Number(h.best_mark || 0))) : 0;
+    return Math.max(fromHist, Number(m.best_mark || 0));
+  }
+
+  function isBelowDSuggestion(m) {
+    if (!m) return false;
+    const cat = String(m.category || '').toUpperCase().trim();
+    if (CAT_D_OR_ABOVE.has(cat)) return false;
+    return getMeetingBestHistMark(m) > 8.00;
+  }
+
   function getEffectiveStatus(m, statuses) {
     if (!statuses) statuses = getUserStatuses();
     if (!m) return 'none';
     const saved = statuses[m.id];
     if (saved) return saved;
     if (isDefaultGoalChampionship(m)) return 'goal';
-    return 'none';
+
+    const cat = String(m.category || '').toUpperCase().trim();
+    const bestHist = getMeetingBestHistMark(m);
+
+    // Regel: Alles ab Kat. D automatisch "Interessant" ('feasible'),
+    // AUSSER es gibt keine Historie > 7.70m -> 'hidden' (Irrelevant).
+    if (CAT_D_OR_ABOVE.has(cat)) {
+      if (bestHist > 7.70) return 'feasible';
+      return 'hidden';
+    }
+    // Regel: Alles unter Kat. D (E/F/...) nur auf Vorschlag "Interessant", wenn Historie > 8.00m.
+    if (bestHist > 8.00) return 'feasible';
+    return 'hidden';
   }
 
   function getMeetingStatus(id) {
@@ -559,13 +587,15 @@ const VenuesModule = (() => {
 
   function renderTriageButtonsHtml(meetingId, curStatus, compact = false) {
     const pad = compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-1.5 py-0.5 text-[9.5px]';
+    const isLight = document.documentElement.getAttribute('data-theme') === 'olympic-light';
+    const inactiveCol = (darkHex, lightHex) => `color:${isLight ? lightHex : darkHex}`;
     return `
       <div class="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 flex-wrap">
-        <button title="Ziel & Rahmen (WM/EM/DM)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'goal')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'goal' ? 'background:#ffffff;color:#0f172a;font-weight:900' : 'color:#cbd5e1'}">⚪ Ziel</button>
-        <button title="Sicherer Start (Grün)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'confirmed')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'confirmed' ? 'background:#10b981;color:#0f172a;font-weight:900' : 'color:#34d399'}">🟢 Sicher</button>
-        <button title="Option / Anfrage stellen (Gelb)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'watchlist')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'watchlist' ? 'background:#eab308;color:#0f172a;font-weight:900' : 'color:#fde047'}">🟡 Option</button>
-        <button title="Machbar / Geografisch nah (Blau)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'feasible')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'feasible' ? 'background:#38bdf8;color:#0f172a;font-weight:900' : 'color:#7dd3fc'}">🔵 Machbar</button>
-        <button title="Irrelevant / Ausblenden (Rot)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'hidden')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'hidden' ? 'background:#ef4444;color:#ffffff;font-weight:900' : 'color:#f87171'}">🔴 Irrelevant</button>
+        <button title="Ziel & Rahmen (WM/EM/DM)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'goal')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'goal' ? (isLight ? 'background:#0f172a;color:#ffffff;font-weight:900' : 'background:#ffffff;color:#0f172a;font-weight:900') : inactiveCol('#cbd5e1', '#334155')}">⚪ Ziel</button>
+        <button title="Sicherer Start (Grün)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'confirmed')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'confirmed' ? 'background:#10b981;color:#0f172a;font-weight:900' : inactiveCol('#34d399', '#047857')}">🟢 Sicher</button>
+        <button title="Option / Anfrage stellen (Gelb)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'watchlist')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'watchlist' ? 'background:#eab308;color:#0f172a;font-weight:900' : inactiveCol('#fde047', '#b45309')}">🟡 Option</button>
+        <button title="Interessant (ab Kat. D mit >7,70m oder <D Vorschlag >8,00m)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'feasible')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'feasible' ? 'background:#38bdf8;color:#0f172a;font-weight:900' : inactiveCol('#7dd3fc', '#0369a1')}">🔵 Interessant</button>
+        <button title="Irrelevant / Ausblenden (Rot)" onclick="VenuesModule.toggleMeetingStatus('${meetingId}', 'hidden')" class="${pad} rounded font-bold font-mono transition-all" style="${curStatus === 'hidden' ? 'background:#ef4444;color:#ffffff;font-weight:900' : inactiveCol('#f87171', '#be123c')}">🔴 Irrelevant</button>
       </div>
     `;
   }
@@ -843,7 +873,7 @@ const VenuesModule = (() => {
               <span class="px-2 py-0.5 rounded text-[10px] font-black bg-white text-slate-950">⚪ ${goalMeets.length} ZIEL</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500 text-slate-950">🟢 ${confirmedMeets.length} SICHER</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-black bg-yellow-400 text-slate-950">🟡 ${watchlistMeets.length} OPTION</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-black bg-sky-400 text-slate-950">🔵 ${feasibleMeets.length} MACHBAR</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-black bg-sky-400 text-slate-950">🔵 ${feasibleMeets.length} INTERESSANT</span>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="event.stopPropagation(); VenuesModule.copySeasonPlanText()" class="px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-black text-[10px] rounded-lg">
@@ -862,9 +892,10 @@ const VenuesModule = (() => {
                 stLabel = '🟡 OPTION';
               } else if (st === 'feasible') {
                 cardStyle = 'border:#38bdf8;background:rgba(56,189,248,0.15);color:#bae6fd';
-                stLabel = '🔵 MACHBAR';
+                stLabel = '🔵 INTERESSANT';
               } else if (st === 'goal') {
-                cardStyle = 'border:#ffffff;background:rgba(255,255,255,0.14);color:#ffffff';
+                const isL = document.documentElement.getAttribute('data-theme') === 'olympic-light';
+                cardStyle = isL ? 'border:#0f172a;background:rgba(15,23,42,0.08);color:#0f172a' : 'border:#ffffff;background:rgba(255,255,255,0.14);color:#ffffff';
                 stLabel = '⚪ ZIEL';
               }
               return `
@@ -944,7 +975,7 @@ const VenuesModule = (() => {
 
     planned.forEach((m, i) => {
       const st = getEffectiveStatus(m, statuses);
-      const statusIcon = st === 'confirmed' ? '🟢 [SICHER]' : (st === 'goal' ? '⚪ [ZIEL]' : (st === 'feasible' ? '🔵 [MACHBAR]' : '🟡 [OPTION]'));
+      const statusIcon = st === 'confirmed' ? '🟢 [SICHER]' : (st === 'goal' ? '⚪ [ZIEL]' : (st === 'feasible' ? '🔵 [INTERESSANT]' : '🟡 [OPTION]'));
       text += `${i + 1}. ${m.displayDate || m.date}: ${m.name}\n`;
       text += `   ${statusIcon} • ${m.city} (${m.country}) • Kat. ${m.category} (${m.tier})\n\n`;
     });
@@ -1040,7 +1071,7 @@ const VenuesModule = (() => {
                 <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
                   <th class="py-2 px-2.5 whitespace-nowrap">Datum</th>
                   <th class="py-2 px-2.5">Meeting & Ort</th>
-                  <th class="py-2 px-2 text-center whitespace-nowrap">Triage (Ziel / Sicher / Option / Machbar / Irrel.)</th>
+                  <th class="py-2 px-2 text-center whitespace-nowrap">Triage (Ziel / Sicher / Option / Interessant / Irrel.)</th>
                   <th class="py-2 px-2 text-center whitespace-nowrap">Kategorie</th>
                   <th class="py-2 px-2 whitespace-nowrap">Historie (2023–2026) & Anlage</th>
                   <th class="py-2 px-2.5 text-right whitespace-nowrap">Details</th>
@@ -1070,9 +1101,10 @@ const VenuesModule = (() => {
     const histEds = m.historicalEditions || [];
     const bestHistMark = histEds.length > 0 ? Math.max(...histEds.map(h => Number(h.best_mark || 0))) : 0;
 
-    // Exact Season Planning Status Visuals (Ziel=Weiß, Sicher=Grün, Option=Gelb, Machbar=Blau, Irrelevant=Rot)
+    // Exact Season Planning Status Visuals (Ziel=Weiß, Sicher=Grün, Option=Gelb, Interessant=Blau, Irrelevant=Rot)
     let rowStatusStyle = '';
     let statusPillHtml = '';
+    const isLightTheme = document.documentElement.getAttribute('data-theme') === 'olympic-light';
 
     if (isConfirmed) {
       rowStatusStyle = 'border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.12);';
@@ -1082,12 +1114,15 @@ const VenuesModule = (() => {
       statusPillHtml = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#eab308;color:#0f172a">🟡 OPTION</span>';
     } else if (isFeasible) {
       rowStatusStyle = 'border-left: 4px solid #38bdf8; background: rgba(56, 189, 248, 0.10);';
-      statusPillHtml = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#38bdf8;color:#0f172a">🔵 MACHBAR</span>';
+      const sug = (!statuses[m.id] && isBelowDSuggestion(m)) ? ' 💡 >8m' : '';
+      statusPillHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#38bdf8;color:#0f172a">🔵 INTERESSANT${sug}</span>`;
     } else if (isGoal) {
-      rowStatusStyle = 'border-left: 4px solid #ffffff; background: rgba(255, 255, 255, 0.08);';
-      statusPillHtml = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#ffffff;color:#0f172a">⚪ ZIEL</span>';
+      rowStatusStyle = isLightTheme ? 'border-left: 4px solid #0f172a; background: rgba(15, 23, 42, 0.06);' : 'border-left: 4px solid #ffffff; background: rgba(255, 255, 255, 0.08);';
+      statusPillHtml = isLightTheme
+        ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#0f172a;color:#ffffff">⚪ ZIEL</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#ffffff;color:#0f172a">⚪ ZIEL</span>';
     } else if (isHidden) {
-      rowStatusStyle = 'border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.08); opacity: 0.45;';
+      rowStatusStyle = 'border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.08); opacity: 0.55;';
       statusPillHtml = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#ef4444;color:#ffffff">🔴 IRRELEVANT</span>';
     }
 
@@ -1192,8 +1227,37 @@ const VenuesModule = (() => {
   function renderHistoricalResultsUniversalView(state, container) {
     const db = state.competitionsDatabase;
     const allComps = (db && db.competitions) ? db.competitions : [];
+    const calendarMeets = (state.calendarData && state.calendarData.meetings) || [];
+    const statuses = getUserStatuses();
+
+    // Map competition names to user-triaged meeting status if matched
+    const statusByName = new Map();
+    calendarMeets.forEach(m => {
+      const st = getEffectiveStatus(m, statuses);
+      if (m.name) statusByName.set(m.name.toLowerCase().trim(), st);
+      (m.historicalEditions || []).forEach(h => {
+        if (h.name) statusByName.set(h.name.toLowerCase().trim(), st);
+      });
+    });
+
+    const classifyComp = (c) => {
+      const mapped = statusByName.get((c.name || '').toLowerCase().trim());
+      if (mapped) return mapped;
+      const cat = String(c.category || '').toUpperCase().trim();
+      const mark = Number(c.best_mark || 0);
+      if (CAT_D_OR_ABOVE.has(cat)) return mark > 7.70 ? 'feasible' : 'hidden';
+      return mark > 8.00 ? 'feasible' : 'hidden';
+    };
 
     let list = allComps.filter(c => {
+      const effSt = classifyComp(c);
+      const mark = Number(c.best_mark || 0);
+      const isStandoutFromIrrelevant = effSt === 'hidden' && mark >= 8.00;
+      const isInterestingOrHigher = effSt === 'goal' || effSt === 'confirmed' || effSt === 'watchlist' || effSt === 'feasible';
+      if (!isInterestingOrHigher && !isStandoutFromIrrelevant) return false;
+      c._effStatus = effSt;
+      c._isStandoutIrrelevant = isStandoutFromIrrelevant;
+
       if (histCategoryFilter !== 'ALL') {
         if (histCategoryFilter === 'WM_OLY' && c.category !== 'OW') return false;
         if (histCategoryFilter === 'EM' && c.category !== 'GL') return false;
@@ -1225,10 +1289,10 @@ const VenuesModule = (() => {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800 font-mono">
           <div>
             <h3 class="text-xs sm:text-sm font-black text-white uppercase">
-              🏆 BEREINIGTES ERGEBNIS-ARCHIV 2023–2026 (${list.length} RELEVANTE WETTKÄMPFE ≥ 7,70M)
+              🏆 ERGEBNIS-ARCHIV AB „INTERESSANT“ + HIGHLIGHTS ≥ 8,00 M (${list.length} WETTKÄMPFE)
             </h3>
             <p class="text-[11px] text-slate-400">
-              Alle irrelevanten Kat.-E/F-Wettkämpfe wurden entfernt • Nur World Tour / Meisterschaften mit Top-100-Startern & Siegerweite ≥ 7,70 m
+              Zeigt alle Ergebnisse ab Kategorie <strong>🔵 Interessant</strong> (ab Kat. D &gt; 7,70 m / unter D &gt; 8,00 m) <strong>+ herausragende ≥ 8,00 m Highlights</strong> aus Irrelevant
             </p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
@@ -1283,6 +1347,7 @@ const VenuesModule = (() => {
                       <div class="font-bold text-white font-sans text-xs flex items-center gap-1.5 flex-wrap">
                         <span>${c.name}</span>
                         ${hasLuka ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500 text-slate-950 font-black text-[9px] font-mono">MIT LUKA</span>' : ''}
+                        ${c._isStandoutIrrelevant ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-[9px] font-mono">🔥 ≥8m HIGHLIGHT</span>' : ''}
                       </div>
                       <div class="text-[10px] text-slate-400">📍 ${c.venue || '-'}</div>
                     </td>
@@ -1356,15 +1421,15 @@ const VenuesModule = (() => {
           <div>
             <span class="text-[10px] uppercase font-bold text-slate-400 font-mono block">Meeting-Triage:</span>
             <span class="text-xs font-black font-mono text-white">
-              ${isConfirmed ? '🟢 SICHER (GRÜN)' : isWatchlist ? '🟡 OPTION / ANFRAGE (GELB)' : isFeasible ? '🔵 MACHBAR (BLAU)' : isGoal ? '⚪ ZIEL (WEISS)' : isHidden ? '🔴 IRRELEVANT (ROT)' : '📥 UNSORTIERT'}
+              ${isConfirmed ? '🟢 SICHER (GRÜN)' : isWatchlist ? '🟡 OPTION / ANFRAGE (GELB)' : isFeasible ? '🔵 INTERESSANT (BLAU)' : isGoal ? '⚪ ZIEL (WEISS)' : isHidden ? '🔴 IRRELEVANT (ROT)' : '📥 UNSORTIERT'}
             </span>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap font-mono text-xs">
-            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'goal')" class="px-2 py-1 rounded-lg font-bold" style="${isGoal ? 'background:#ffffff;color:#0f172a;font-weight:900' : 'background:#0f172a;color:#ffffff;border:1px solid #ffffff'}">⚪ Ziel</button>
-            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'confirmed')" class="px-2 py-1 rounded-lg font-bold" style="${isConfirmed ? 'background:#10b981;color:#0f172a;font-weight:900' : 'background:#0f172a;color:#10b981;border:1px solid #10b981'}">🟢 Sicher</button>
-            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'watchlist')" class="px-2 py-1 rounded-lg font-bold" style="${isWatchlist ? 'background:#eab308;color:#0f172a;font-weight:900' : 'background:#0f172a;color:#eab308;border:1px solid #eab308'}">🟡 Option</button>
-            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'feasible')" class="px-2 py-1 rounded-lg font-bold" style="${isFeasible ? 'background:#38bdf8;color:#0f172a;font-weight:900' : 'background:#0f172a;color:#38bdf8;border:1px solid #38bdf8'}">🔵 Machbar</button>
-            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'hidden')" class="px-2 py-1 rounded-lg font-bold" style="${isHidden ? 'background:#ef4444;color:#ffffff;font-weight:900' : 'background:#0f172a;color:#ef4444;border:1px solid #ef4444'}">🔴 Irrelevant</button>
+            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'goal')" class="px-2 py-1 rounded-lg font-bold" style="${isGoal ? 'background:#0f172a;color:#ffffff;font-weight:900;border:1px solid #94a3b8' : 'background:transparent;color:var(--u-text);border:1px solid var(--u-border)'}">⚪ Ziel</button>
+            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'confirmed')" class="px-2 py-1 rounded-lg font-bold" style="${isConfirmed ? 'background:#10b981;color:#0f172a;font-weight:900' : 'background:transparent;color:#059669;border:1px solid #10b981'}">🟢 Sicher</button>
+            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'watchlist')" class="px-2 py-1 rounded-lg font-bold" style="${isWatchlist ? 'background:#eab308;color:#0f172a;font-weight:900' : 'background:transparent;color:#ca8a04;border:1px solid #eab308'}">🟡 Option</button>
+            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'feasible')" class="px-2 py-1 rounded-lg font-bold" style="${isFeasible ? 'background:#38bdf8;color:#0f172a;font-weight:900' : 'background:transparent;color:#0284c7;border:1px solid #38bdf8'}">🔵 Interessant</button>
+            <button onclick="VenuesModule.setMeetingStatusAndRefreshModal('${m.id}', 'hidden')" class="px-2 py-1 rounded-lg font-bold" style="${isHidden ? 'background:#ef4444;color:#ffffff;font-weight:900' : 'background:transparent;color:#dc2626;border:1px solid #ef4444'}">🔴 Irrelevant</button>
           </div>
         </div>
       `;

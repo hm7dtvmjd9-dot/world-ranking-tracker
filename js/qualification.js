@@ -64,6 +64,17 @@ const QualificationModule = (() => {
       accent: 'border-amber-500/60 bg-amber-950/20 text-amber-300'
     },
     {
+      id: 'FISU_2027',
+      preset: 'FISU',
+      code: 'FISU WUG',
+      title: 'FISU World University Games 2027',
+      date: '01.–12.08.2027',
+      city: 'Chungcheong 🇰🇷',
+      cat: 'Kat. B / adh (18–28 J.)',
+      norm: 'Alter 1999–2009 ✓ • GER #1–#2',
+      accent: 'border-cyan-500/60 bg-cyan-950/25 text-cyan-300'
+    },
+    {
       id: 'BEIJING_WM',
       preset: 'WM',
       code: 'WM Peking',
@@ -71,7 +82,7 @@ const QualificationModule = (() => {
       date: '11.–19.09.2027',
       city: 'Peking 🇨🇳',
       cat: 'Kat. OW/GL',
-      norm: 'Norm 8.27m • 36 Pl. (Max 3/GER)',
+      norm: 'Norm 8.25m • 36 Pl. (23.08.26–22.08.27)',
       accent: 'border-rose-500/60 bg-rose-950/25 text-rose-300'
     }
   ];
@@ -110,9 +121,10 @@ const QualificationModule = (() => {
     const ruleBadge = document.getElementById('periodInfoRuleBadge');
     const emBtn = document.getElementById('presetHallenEmBtn');
     const wmBtn = document.getElementById('presetWm2027Btn');
+    const fisuBtn = document.getElementById('presetFisu2027Btn');
     const teamBtn = document.getElementById('presetTeamEmBtn');
 
-    [emBtn, wmBtn, teamBtn].forEach(b => {
+    [emBtn, wmBtn, fisuBtn, teamBtn].forEach(b => {
       if (b) b.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-1 shadow-sm';
     });
 
@@ -126,18 +138,29 @@ const QualificationModule = (() => {
       state.periodEntryStandard = 8.17;
       state.isHallenEmPreset = true;
       if (emBtn) emBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-purple-600 text-white shadow-sm flex items-center gap-1';
-      if (ruleBadge) ruleBadge.textContent = 'EA Valencia 2027 Modus (04.–07.03.27 • Norm 8.17m • 18 Plätze Europa)';
+      if (ruleBadge) ruleBadge.textContent = 'EA Valencia 2027 Modus (04.–07.03.27 • Norm 8.17m ab 22.02.26 • 18 Plätze Europa)';
     } else if (presetKey === 'WM') {
       state.periodFieldSize = 36;
       state.periodMaxPerNation = 3;
       state.periodScope = 'global';
       state.periodMode = 'ranking';
-      state.periodStartDate = '2026-08-25';
-      state.periodStandardStartDate = '2026-08-01';
-      state.periodEntryStandard = 8.27;
+      state.periodStartDate = '2026-08-23';
+      state.periodStandardStartDate = '2026-08-23';
+      state.periodEntryStandard = 8.25;
       state.isHallenEmPreset = false;
-      if (wmBtn) wmBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-cyan-600 text-slate-950 font-black shadow-sm flex items-center gap-1';
-      if (ruleBadge) ruleBadge.textContent = 'WM Peking 2027 Modus (11.–19.09.27 • Norm 8.27m • 36 Plätze Weltweit)';
+      if (wmBtn) wmBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-cyan-600 text-white font-black shadow-sm flex items-center gap-1';
+      if (ruleBadge) ruleBadge.textContent = 'WM Peking 2027 Modus (11.–19.09.27 • Norm 8.25m • Fenster 23.08.26–22.08.27 • 36 Plätze)';
+    } else if (presetKey === 'FISU') {
+      state.periodFieldSize = 2;
+      state.periodMaxPerNation = 2;
+      state.periodScope = 'germany';
+      state.periodMode = 'toplist';
+      state.periodStartDate = '2026-05-01';
+      state.periodStandardStartDate = '2026-05-01';
+      state.periodEntryStandard = 7.80;
+      state.isHallenEmPreset = false;
+      if (fisuBtn) fisuBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-cyan-600 text-white font-black shadow-sm flex items-center gap-1';
+      if (ruleBadge) ruleBadge.textContent = 'FISU World University Games Chungcheong 2027 (01.–12.08.27 • Alter 18–28 / Jg. 1999–2009 ✓ • GER #1–#2)';
     } else if (presetKey === 'TEAM_EM') {
       state.periodFieldSize = 2;
       state.periodMaxPerNation = 2;
@@ -413,7 +436,7 @@ const QualificationModule = (() => {
 
       let statusBadge = '';
       if (ath.quotaStatus === 'standard_qualified') {
-        statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded bg-purple-600 text-white text-[9px] font-black tracking-wide">NORM (8.17m Kat. C+)</span>';
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded bg-purple-600 text-white text-[9px] font-black tracking-wide">NORM (${(state.periodEntryStandard || 8.17).toFixed(2)}m)</span>`;
       } else if (ath.quotaStatus === 'qualified') {
         statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold">QUALIFIED</span>';
       } else if (ath.quotaStatus === 'bubble') {
@@ -489,31 +512,44 @@ const QualificationModule = (() => {
         tbody.appendChild(cutTr);
       }
 
-      // Expanded Meetings Breakdown
-      if (isExpanded && ath.periodMeetings.length > 0) {
+      // Expanded Meetings Breakdown (ALWAYS expandable — even in Valencia preset with 0 indoor meets since 01.11.26!)
+      if (isExpanded) {
         const accTr = document.createElement('tr');
         accTr.className = 'bg-slate-950/90 border-b border-slate-800';
 
-        const mHtml = ath.periodMeetings.map(m => `
+        const shownMeetings = (ath.periodMeetings && ath.periodMeetings.length > 0)
+          ? ath.periodMeetings
+          : (ath.countingMeetings || []);
+        const isFallbackRef = !(ath.periodMeetings && ath.periodMeetings.length > 0);
+        const headerSubtitle = isFallbackRef
+          ? `0 WK seit ${state.periodStartDate || '01.11.2026'} — Referenz-Wettkämpfe aus Norm-/WA-Fenster (ab ${state.periodStandardStartDate || '22.02.2026'})`
+          : `Gezählte Wertungs-Meetings im Zeitraum ab ${state.periodStartDate || '01.11.2026'} (${displayValue})`;
+
+        const mHtml = shownMeetings.length > 0 ? shownMeetings.map(m => {
+          const mv = parseFloat(m.mark);
+          const meetsNorm = !isNaN(mv) && mv >= (state.periodEntryStandard || 8.17);
+          return `
           <tr class="hover:bg-slate-900/50">
             <td class="py-1.5 px-2 text-slate-400 whitespace-nowrap">${m.date || '-'}</td>
             <td class="py-1.5 px-2 font-sans font-medium text-slate-200 text-xs">
               ${m.competition || '-'}
               ${m.isMajorProtected ? '<span class="ml-1 text-[8px] bg-purple-950 border border-purple-800 text-purple-300 px-1 py-0.2 rounded font-mono font-bold">WA 2.8 PROTECTED (' + m.category + ')</span>' : ''}
+              ${meetsNorm ? `<span class="ml-1 text-[8px] bg-purple-600 text-white px-1.5 py-0.2 rounded font-mono font-bold">≥ NORM ${(state.periodEntryStandard || 8.17).toFixed(2)}m</span>` : ''}
             </td>
             <td class="py-1.5 px-2 text-center"><span class="px-1.5 py-0.5 rounded border text-[8px] font-bold bg-slate-800 border-slate-700 text-cyan-300">${m.category || '-'}</span></td>
             <td class="py-1.5 px-2 text-right font-bold text-cyan-400 text-xs">${m.mark}m</td>
-            <td class="py-1.5 px-2 text-right text-slate-400">${m.wind ? m.wind + ' m/s' : '-'}</td>
+            <td class="py-1.5 px-2 text-right text-slate-400">${m.wind || '-'}</td>
             <td class="py-1.5 px-2 text-center text-slate-300">${m.place || '-'}</td>
             <td class="py-1.5 px-2 text-right font-black text-amber-400 text-xs">${m.performance_score} Pkt</td>
           </tr>
-        `).join('');
+        `;
+        }).join('') : `<tr><td colspan="7" class="py-3 px-2 text-center text-slate-400 italic">Noch keine Wettkämpfe im WA-Datensatz für diesen Athleten.</td></tr>`;
 
         accTr.innerHTML = `
           <td colspan="8" class="p-3">
             <div class="bg-slate-900 rounded-lg border border-slate-800 p-3 shadow-md">
               <h4 class="font-bold text-white text-xs uppercase tracking-wider font-sans mb-2">
-                Gezählte Wertungs-Meetings für ${ath.name} (${displayValue})
+                ${ath.name} • ${headerSubtitle}
               </h4>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[10px] font-mono">

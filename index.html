@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=9.9.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=10.4.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -251,7 +251,7 @@
     </div>
   </aside>
 
-  <!-- ================= UNIFIED TOP UTILITY HEADER ================= -->
+  <!-- ================= UNIFIED TOP UTILITY HEADER (1 SINGLE CRISP ROW ON MOBILE) ================= -->
   <header class="u-topbar">
     <div class="u-topbar-inner">
       <div class="u-title-wrap">
@@ -259,29 +259,19 @@
         <span id="uActiveTabPill" class="u-active-tab-pill">Heute</span>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap justify-end">
-        <!-- Single Master Data Freshness Box (Opens Refresh Hub) -->
-        <div id="masterDataFreshnessBox" onclick="App.openRefreshModal()" class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/70 border border-slate-800 text-[11px] font-mono cursor-pointer hover:border-cyan-500 transition-all shadow-sm" title="Klicke für Scraper & Refresh Hub">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-slate-400">WA: <strong id="masterWaDate" class="text-emerald-300">15.12.</strong></span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Tour: <strong id="masterTourDate" class="text-cyan-300">23.12.</strong></span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Sheet: <strong id="masterSheetDate" class="text-emerald-300">24.12.</strong></span>
-          <span class="text-slate-500 ml-0.5 text-xs">🔄</span>
-        </div>
-
-        <!-- Global Cross-Device Account / Cloud-Sync Pill -->
-        <button id="uAccountSyncBtn" class="u-account-pill" onclick="App.openAccountModal()" title="Account & Geräte-Sync (Mac ↔ iPhone)">
-          <span class="u-dot"></span>
-          <span id="uAccountSyncLabel">Login</span>
-        </button>
-
-        <!-- Olympic Glass Dark / Light Toggle (White Rings vs Black Rings) -->
+      <div class="u-topbar-actions">
+        <!-- Olympic Glass Dark / Light Toggle directly in the top row -->
         <div class="u-theme-switcher" role="group" aria-label="Design Modus">
-          <button class="u-theme-pill active" data-set-theme="olympic-dark">Dunkel</button>
-          <button class="u-theme-pill" data-set-theme="olympic-light">Hell</button>
+          <button class="u-theme-pill active" data-set-theme="olympic-dark" title="Dunkel">🌙 Dunkel</button>
+          <button class="u-theme-pill" data-set-theme="olympic-light" title="Hell">☀️ Hell</button>
         </div>
+
+        <!-- Unified Settings & Sync Gear Button (hides Sync, Setup, Login & Data Refresh cleanly) -->
+        <button id="uAccountSyncBtn" class="u-settings-icon-btn" onclick="App.openAccountModal()" title="Einstellungen, Sync & Setup">
+          <span class="u-dot"></span>
+          <span>⚙</span>
+          <span id="uAccountSyncLabel" class="u-settings-label">Sync</span>
+        </button>
       </div>
     </div>
   </header>
@@ -1354,13 +1344,20 @@
               🇪🇺 Hallen-EM Valencia (04.–07.03.27 • 18 Pl.)
             </button>
             <button id="presetWm2027Btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-1 shadow-sm">
-              🌍 WM Peking (11.–19.09.27 • 36 Pl.)
+              🌍 WM Peking (11.–19.09.27 • 36 Pl. • 8.25m)
+            </button>
+            <button id="presetFisu2027Btn" onclick="QualificationModule.applyChampionshipPreset('FISU')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-1 shadow-sm">
+              🎓 FISU University Games (01.–12.08.27 • Korea)
             </button>
             <button id="presetTeamEmBtn" onclick="QualificationModule.applyChampionshipPreset('TEAM_EM')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-1 shadow-sm">
               🛡️ Team-EM & CISM 2027 (GER #1 / Sportsoldaten)
             </button>
           </div>
-          <span id="periodInfoRuleBadge" class="text-[10px] text-purple-400 font-mono font-bold">EA Valencia 2027 Modus aktiv (Norm 8.17m ab 22.02.26 + Toplist ab 01.11.26)</span>
+          <div class="flex items-center flex-wrap gap-2">
+            <span id="periodInfoRuleBadge" class="text-[10px] text-purple-400 font-mono font-bold">EA Valencia 2027 Modus aktiv (Norm 8.17m ab 22.02.26 + Toplist ab 01.11.26)</span>
+            <a href="https://www.european-athletics.com/competitions/european-athletics-indoor-championships/overview" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-950/60 border border-purple-700/60 text-purple-300 hover:underline">🔗 Road to Valencia 27</a>
+            <a href="https://www.worldathletics.org/stats-zone/road-to-beijing-27" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-950/60 border border-cyan-700/60 text-cyan-300 hover:underline">🔗 Road to Beijing 27</a>
+          </div>
         </div>
 
         <!-- Championship Calendar Quick-Overview Strip -->
@@ -1513,7 +1510,7 @@
           </div>
         </div>
 
-        <!-- Row 2: Saison-Planungsfilter (Lukas Markierungen: Ziel=Weiß, Sicher=Grün, Option=Gelb, Machbar=Blau, Irrelevant=Rot) -->
+        <!-- Row 2: Saison-Planungsfilter (Lukas Markierungen: Ziel=Weiß, Sicher=Grün, Option=Gelb, Interessant=Blau, Irrelevant=Rot) -->
         <div class="flex items-center gap-1.5 font-mono text-xs flex-wrap">
           <span class="text-[10px] text-slate-400 font-bold uppercase mr-1 flex items-center gap-1">
             <span>🎯</span> Triage-Filter:
@@ -1534,7 +1531,7 @@
             🟡 Option (<span id="statusCountWatchlist">0</span>)
           </button>
           <button onclick="VenuesModule.setStatusFilter('FEASIBLE')" data-status-filter="FEASIBLE" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-sky-300 border border-sky-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            🔵 Machbar (<span id="statusCountFeasible">0</span>)
+            🔵 Interessant (<span id="statusCountFeasible">0</span>)
           </button>
           <button onclick="VenuesModule.setStatusFilter('UNSORTED')" data-status-filter="UNSORTED" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-slate-300 border border-slate-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
             📥 Unsortiert (<span id="statusCountUnsorted">0</span>)
@@ -2480,15 +2477,15 @@
   </main>
   </div> <!-- /.u-main-wrap -->
 
-  <!-- ================= GLOBAL ACCOUNT & CLOUD-SYNC MODAL (MAC <-> IPHONE) ================= -->
+  <!-- ================= GLOBAL SETTINGS, SYNC & SETUP MODAL (MAC <-> IPHONE) ================= -->
   <div id="uAccountModal" class="u-modal-backdrop" onclick="if(event.target===this) App.closeAccountModal()">
-    <div class="u-modal-card">
+    <div class="u-modal-card" style="max-width:440px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong style="font-size:16px">☁️ Account &amp; Geräte-Sync</strong>
+        <strong style="font-size:16px">⚙ Einstellungen, Sync &amp; Setup</strong>
         <button onclick="App.closeAccountModal()" style="background:none;border:none;color:var(--u-text-sub);font-size:18px;cursor:pointer;padding:4px 8px">✕</button>
       </div>
       <div id="uAccountStatusText" style="font-size:12.5px;color:var(--u-text-sub);line-height:1.45">
-        Einmalig einloggen: Synchronisiert Food-Log, Supplements, Checkliste, Notizen, Meetings &amp; Design automatisch zwischen Laptop und iPhone.
+        Einmalig einloggen: Synchronisiert Food-Log, Supplements, Checkliste, Notizen, Meetings, Kalibrierung &amp; Design automatisch zwischen Laptop und iPhone.
       </div>
       <div id="uAccountLoginForm" style="display:flex;flex-direction:column;gap:8px">
         <input id="uModalEmail" type="email" autocomplete="email" class="u-modal-input" placeholder="E-Mail-Adresse" />
@@ -2499,7 +2496,21 @@
         <button class="u-modal-btn primary" onclick="App.forceCloudSyncAll()">🔄 Jetzt alle Geräte synchronisieren</button>
         <button class="u-modal-btn" onclick="App.logoutAccount()">Abmelden</button>
       </div>
-      <div id="uAccountFeedback" style="font-size:12px;color:var(--u-accent);min-height:16px"></div>
+      <div id="uAccountFeedback" style="font-size:12px;color:var(--u-accent);min-height:14px"></div>
+
+      <!-- Data Freshness & Scraper Refresh tucked cleanly inside Settings -->
+      <div style="border-top:1px solid var(--u-border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--u-text-sub)">
+          <span style="font-weight:700;color:var(--u-text)">📡 Datenstand &amp; Scraper</span>
+          <span id="masterDataFreshnessBox" style="font-size:11px">
+            WA: <strong id="masterWaDate">15.12.</strong> · Tour: <strong id="masterTourDate">23.12.</strong> · Sheet: <strong id="masterSheetDate">24.12.</strong>
+          </span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="u-modal-btn" style="flex:1;font-size:12px;height:36px" onclick="App.closeAccountModal(); App.openRefreshModal()">🔄 Scraper-Hub</button>
+          <button class="u-modal-btn" style="flex:1;font-size:12px;height:36px" onclick="App.hardReloadApp()">🚀 Cache neu laden</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2543,16 +2554,16 @@
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v9.9) -->
-  <script src="js/cloud_sync.js?v=1.1.0"></script>
+  <!-- Load Modular Application Logic (with Cache-Buster v10.4) -->
+  <script src="js/cloud_sync.js?v=1.2.0"></script>
   <script src="js/next_session.js?v=9.1.0"></script>
   <script src="js/rankings.js?v=9.1.0"></script>
   <script src="js/analytics.js?v=9.1.0"></script>
-  <script src="js/qualification.js?v=9.1.0"></script>
-  <script src="js/venues.js?v=9.9.0"></script>
-  <script src="js/training_plan.js?v=9.1.0"></script>
-  <script src="js/video_biomechanics.js?v=9.4.0"></script>
-  <script src="js/app.js?v=9.9.0"></script>
+  <script src="js/qualification.js?v=10.4.0"></script>
+  <script src="js/venues.js?v=10.4.0"></script>
+  <script src="js/training_plan.js?v=10.4.0"></script>
+  <script src="js/video_biomechanics.js?v=10.4.0"></script>
+  <script src="js/app.js?v=10.4.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">

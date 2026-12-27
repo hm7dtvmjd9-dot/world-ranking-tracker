@@ -862,11 +862,22 @@ const VideoBiomechanicsModule = (() => {
     const updatedPairs = [...pairMap.values()];
     if (updatedPairs.length > 0) saveCalibrationPairs(updatedPairs);
 
-    // 3. Refresh all archived summaries with latest calibrated model
+    // 3. Refresh ALL archived summaries with latest continuously evolving model (never re-analyze old jumps!)
     for (const item of items) {
+      let newRaw = item.rawSummary || null;
+      let newSum = null;
       if (item.phaseMarks && (item.phaseMarks.TD || item.phaseMarks.TO)) {
-        const newRaw = computeRawSummaryFromState(item.phaseMarks, item.angleHistory || [], item.scaleInfo || null);
-        const newSum = computeSummaryFromState(item.phaseMarks, item.angleHistory || [], item.scaleInfo || null);
+        newRaw = computeRawSummaryFromState(item.phaseMarks, item.angleHistory || [], item.scaleInfo || null);
+        newSum = computeSummaryFromState(item.phaseMarks, item.angleHistory || [], item.scaleInfo || null);
+      } else if (newRaw) {
+        newSum = { ...newRaw };
+        CALIBRATABLE_KEYS.forEach(k => {
+          if (newRaw[k] !== null && newRaw[k] !== undefined) {
+            newSum[k] = applyCalibrationToScalar(k, newRaw[k]);
+          }
+        });
+      }
+      if (newSum) {
         const matched = matchTrialForAnalysis(item);
         const changed = (item.modelVersion || 1) < CAL_MODEL_VERSION || JSON.stringify(item.summary) !== JSON.stringify(newSum);
         if (changed) {
@@ -884,7 +895,7 @@ const VideoBiomechanicsModule = (() => {
     return upgradedCount;
   }
 
-  function saveCalibrationPairFromCurrent() {
+  async function saveCalibrationPairFromCurrent() {
     const bm = getSelectedBenchmark();
     if (!bm) return;
     const marks = runtime.getPhaseMarks ? runtime.getPhaseMarks() : {};
@@ -909,20 +920,24 @@ const VideoBiomechanicsModule = (() => {
     }
 
     upsertCalibrationPair(bm, marks, hist, scaleInfo, currentVideoFilename);
+    await retroactivelyUpgradeDatabase();
     updateComparisonTable(marks, hist);
     if (runtime.onCalibrationChange) runtime.onCalibrationChange(getActiveOffsets());
     renderCalibrationModelPanel();
+    await refreshArchiveList();
     scheduleVideoAutoPush();
   }
 
-  function removeCalibrationPair(trialId) {
+  async function removeCalibrationPair(trialId) {
     const pairs = getCalibrationPairs().filter(p => p.trialId !== trialId);
     saveCalibrationPairs(pairs);
+    await retroactivelyUpgradeDatabase();
     const marks = runtime.getPhaseMarks ? runtime.getPhaseMarks() : {};
     const hist = runtime.getAngleHistory ? runtime.getAngleHistory() : [];
     updateComparisonTable(marks, hist);
     if (runtime.onCalibrationChange) runtime.onCalibrationChange(getActiveOffsets());
     renderCalibrationModelPanel();
+    await refreshArchiveList();
     scheduleVideoAutoPush();
   }
 
@@ -1596,6 +1611,19 @@ const VideoBiomechanicsModule = (() => {
 
   async function syncVideoBioFromCloud(forceAlert = false) {
     let remote = null;
+    // 1. Supabase Account Cloud Sync first (continuous cross-device calibration evolution!)
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      try {
+        const sbRec = await CloudSync.pull('__sync_videobio_v1__');
+        if (sbRec && sbRec.payload && sbRec.payload.data) {
+          remote = {
+            ...sbRec.payload.data,
+            updated_at: sbRec.updated_at || sbRec.payload.updated_at || ''
+          };
+        }
+      } catch (_) {}
+    }
+    // 2. Fallback / merge with GitHub raw & static file
     for (const u of [VIDEO_SYNC_RAW + '?t=' + Date.now(), './data/video_biomechanics_sync.json?t=' + Date.now()]) {
       try {
         const res = await fetch(u, { cache: 'no-store' });
@@ -1717,6 +1745,24 @@ const VideoBiomechanicsModule = (() => {
   }
 
   function scheduleVideoAutoPush() {
+    // 1. Immediate debounced push to Supabase Account Cloud Sync (works without GitHub PAT!)
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      dbGetAll().then(allLocal => {
+        const sbPayload = {
+          updated_at: new Date().toISOString(),
+          deleted_ids: getDeletedIds(),
+          calibration_pairs: getCalibrationPairs(),
+          analyses: allLocal.map(r => {
+            const c = compactRecordForCloud(r);
+            return { ...c, thumbnail: c.thumbnail ? String(c.thumbnail).slice(0, 60000) : null };
+          })
+        };
+        CloudSync.pushDebounced('__sync_videobio_v1__', sbPayload, 1500);
+        lastVideoSyncNote = '☁️ Supabase-Sync geplant';
+        renderVideoSyncStatusBar();
+      }).catch(() => {});
+    }
+    // 2. Optional GitHub PAT backup push if configured
     if ((localStorage.getItem(GH_SYNC_TOKEN_KEY) || '').trim()) {
       clearTimeout(videoAutoPushTimer);
       lastVideoSyncNote = '⏳ Auto-Push gebündelt (25s)...';
