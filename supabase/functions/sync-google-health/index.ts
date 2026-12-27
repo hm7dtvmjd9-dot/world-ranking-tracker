@@ -273,58 +273,59 @@ async function runGoogleHealthSync(supabaseAdmin: any, env: ReturnType<typeof ge
   const nowIso = new Date().toISOString();
 
   if (allDates.length > 0) {
-    // Batch-fetch all existing rows in date range (1 query instead of 550!)
-    const { data: existingRows, error: selErr } = await supabaseAdmin
-      .from("biometrics_daily")
-      .select("*")
-      .eq("user_id", env.ownerUserId)
-      .gte("log_date", allDates[0])
-      .lte("log_date", allDates[allDates.length - 1]);
-    if (selErr) throw new Error(`Select existing: ${selErr.message}`);
-
-    const existingByDate = new Map<string, any>();
-    for (const r of existingRows || []) existingByDate.set(r.log_date, r);
-
-    const rowsToUpsert: any[] = [];
-    for (const dt of allDates) {
-      const gh = dayMap.get(dt)!;
-      if (Object.keys(gh).length === 0) continue;
-      const existing = existingByDate.get(dt) || null;
-      const existingFlags = (existing && existing.source_flags) || {};
-
-      const merged: Record<string, any> = {
-        user_id: env.ownerUserId,
-        log_date: dt,
-        scale_weight_kg: existing?.scale_weight_kg ?? null,
-        trend_weight_kg: existing?.trend_weight_kg ?? null,
-        body_fat_pct: existing?.body_fat_pct ?? null,
-        steps: existing?.steps ?? null,
-        active_kcal: existing?.active_kcal ?? null,
-        basal_kcal: existing?.basal_kcal ?? null,
-        sleep_hours: existing?.sleep_hours ?? gh.fitbit_sleep_hours ?? null,
-        sleep_perf_pct: existing?.sleep_perf_pct ?? null,
-        rhr_bpm: existing?.rhr_bpm ?? gh.fitbit_rhr_bpm ?? null,
-        hrv_ms: existingFlags.whoop_hrv
-          ? existing.hrv_ms
-          : (gh.fitbit_rmssd_ms ?? existing?.hrv_ms ?? null),
-        whoop_recovery_pct: existing?.whoop_recovery_pct ?? null,
-        whoop_strain: existing?.whoop_strain ?? null,
-        source_flags: {
-          ...existingFlags,
-          google_health: { ...gh, synced_at: nowIso },
-          ...(gh.fitbit_rmssd_ms != null ? { fitbit_rmssd_hrv: true } : {}),
-        },
-        updated_at: nowIso,
-      };
-      rowsToUpsert.push(merged);
-    }
-
-    for (let i = 0; i < rowsToUpsert.length; i += 100) {
-      const chunk = rowsToUpsert.slice(i, i + 100);
-      const { error } = await supabaseAdmin
+    // Chunked by 100 dates so we NEVER hit PostgREST's 1000-row default SELECT cap!
+    for (let i = 0; i < allDates.length; i += 100) {
+      const dateChunk = allDates.slice(i, i + 100);
+      const { data: existingRows, error: selErr } = await supabaseAdmin
         .from("biometrics_daily")
-        .upsert(chunk, { onConflict: "user_id,log_date" });
-      if (error) throw new Error(`Batch upsert chunk ${i}: ${error.message}`);
+        .select("*")
+        .eq("user_id", env.ownerUserId)
+        .in("log_date", dateChunk);
+      if (selErr) throw new Error(`Select existing chunk ${i}: ${selErr.message}`);
+
+      const existingByDate = new Map<string, any>();
+      for (const r of existingRows || []) existingByDate.set(r.log_date, r);
+
+      const rowsToUpsert: any[] = [];
+      for (const dt of dateChunk) {
+        const gh = dayMap.get(dt)!;
+        if (Object.keys(gh).length === 0) continue;
+        const existing = existingByDate.get(dt) || null;
+        const existingFlags = (existing && existing.source_flags) || {};
+
+        const merged: Record<string, any> = {
+          user_id: env.ownerUserId,
+          log_date: dt,
+          scale_weight_kg: existing?.scale_weight_kg ?? null,
+          trend_weight_kg: existing?.trend_weight_kg ?? null,
+          body_fat_pct: existing?.body_fat_pct ?? null,
+          steps: existing?.steps ?? null,
+          active_kcal: existing?.active_kcal ?? null,
+          basal_kcal: existing?.basal_kcal ?? null,
+          sleep_hours: existing?.sleep_hours ?? gh.fitbit_sleep_hours ?? null,
+          sleep_perf_pct: existing?.sleep_perf_pct ?? null,
+          rhr_bpm: existing?.rhr_bpm ?? gh.fitbit_rhr_bpm ?? null,
+          hrv_ms: existingFlags.whoop_hrv
+            ? existing.hrv_ms
+            : (gh.fitbit_rmssd_ms ?? existing?.hrv_ms ?? null),
+          whoop_recovery_pct: existing?.whoop_recovery_pct ?? null,
+          whoop_strain: existing?.whoop_strain ?? null,
+          source_flags: {
+            ...existingFlags,
+            google_health: { ...gh, synced_at: nowIso },
+            ...(gh.fitbit_rmssd_ms != null ? { fitbit_rmssd_hrv: true } : {}),
+          },
+          updated_at: nowIso,
+        };
+        rowsToUpsert.push(merged);
+      }
+
+      if (rowsToUpsert.length > 0) {
+        const { error } = await supabaseAdmin
+          .from("biometrics_daily")
+          .upsert(rowsToUpsert, { onConflict: "user_id,log_date" });
+        if (error) throw new Error(`Batch upsert chunk ${i}: ${error.message}`);
+      }
     }
   }
 
