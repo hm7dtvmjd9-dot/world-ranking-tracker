@@ -170,10 +170,33 @@ Deno.serve(async (req) => {
       savedRecords.push(await mergeUpsertBiometrics(supabaseAdmin, ownerUserId, yDate, yPatch, yFlags));
     }
 
+    // Auto-chain WHOOP API v2 & Google Health (Fitbit) daily sync so ONE 09:00 shortcut syncs all 3 ecosystems!
+    const fnBase = `${Deno.env.get("SUPABASE_URL")}/functions/v1`;
+    const chainedSync: Record<string, unknown> = {};
+    await Promise.all(
+      ["sync-whoop", "sync-google-health"].map(async (fn) => {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 9000);
+          const r = await fetch(`${fnBase}/${fn}?action=sync&days=7`, {
+            method: "POST",
+            headers: { "x-health-webhook-secret": expectedSecret },
+            signal: ctrl.signal,
+          });
+          clearTimeout(t);
+          const j = await r.json().catch(() => ({}));
+          chainedSync[fn] = r.ok ? { ok: true, days_synced: j.days_synced ?? null } : { ok: false, status: r.status };
+        } catch (e) {
+          chainedSync[fn] = { ok: false, error: String(e).slice(0, 120) };
+        }
+      })
+    );
+
     return jsonResponse({
       ok: true,
       synced_dates: savedRecords.map((r: any) => r.log_date),
       records: savedRecords,
+      chained_wearables: chainedSync,
     });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);

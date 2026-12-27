@@ -161,6 +161,8 @@ async function runWhoopSync(supabaseAdmin: any, env: ReturnType<typeof getEnv>, 
   ]);
 
   const cycleDateById = new Map<number, string>();
+  const sleepDateById = new Map<string, string>();
+  const sleepDateByCycleId = new Map<number, string>();
   const dayMap = new Map<string, Record<string, any>>();
 
   const ensureDay = (dt: string) => {
@@ -168,23 +170,14 @@ async function runWhoopSync(supabaseAdmin: any, env: ReturnType<typeof getEnv>, 
     return dayMap.get(dt)!;
   };
 
-  for (const c of cycles) {
-    const dt = isoToBerlinDate(c.start || c.created_at);
-    if (!dt) continue;
-    if (c.id != null) cycleDateById.set(Number(c.id), dt);
-    const row = ensureDay(dt);
-    if (c.score_state === "SCORED" && c.score) {
-      if (c.score.strain != null) row.whoop_strain = Math.round(Number(c.score.strain) * 10) / 10;
-      if (c.score.kilojoule != null) {
-        row.source_flags.whoop_kcal = Math.round(Number(c.score.kilojoule) / 4.184);
-      }
-    }
-  }
-
+  // 1) Process sleeps FIRST: in WHOOP, a cycle starts at bedtime (often before midnight!),
+  //    so the true calendar day shown in the WHOOP app is the main sleep's WAKE-UP date (`s.end`).
   for (const s of sleeps) {
     if (s.nap) continue;
     const dt = isoToBerlinDate(s.end || s.start);
     if (!dt) continue;
+    if (s.id) sleepDateById.set(String(s.id), dt);
+    if (s.cycle_id != null) sleepDateByCycleId.set(Number(s.cycle_id), dt);
     const row = ensureDay(dt);
     if (s.score_state === "SCORED" && s.score) {
       if (s.score.sleep_performance_percentage != null) {
@@ -204,8 +197,29 @@ async function runWhoopSync(supabaseAdmin: any, env: ReturnType<typeof getEnv>, 
     }
   }
 
+  // 2) Map cycles to their wake-up date (matching WHOOP app & CSV export 100%)
+  for (const c of cycles) {
+    const fallbackMs = c.start ? new Date(c.start).getTime() + 6 * 3_600_000 : NaN;
+    const dt =
+      (c.id != null ? sleepDateByCycleId.get(Number(c.id)) : null) ||
+      (!Number.isNaN(fallbackMs) ? isoToBerlinDate(new Date(fallbackMs).toISOString()) : isoToBerlinDate(c.created_at));
+    if (!dt) continue;
+    if (c.id != null) cycleDateById.set(Number(c.id), dt);
+    const row = ensureDay(dt);
+    if (c.score_state === "SCORED" && c.score) {
+      if (c.score.strain != null) row.whoop_strain = Math.round(Number(c.score.strain) * 10) / 10;
+      if (c.score.kilojoule != null) {
+        row.source_flags.whoop_kcal = Math.round(Number(c.score.kilojoule) / 4.184);
+      }
+    }
+  }
+
+  // 3) Map recoveries via sleep_id -> cycle_id -> created_at
   for (const r of recoveries) {
-    const dt = cycleDateById.get(Number(r.cycle_id)) || isoToBerlinDate(r.created_at);
+    const dt =
+      (r.sleep_id ? sleepDateById.get(String(r.sleep_id)) : null) ||
+      cycleDateById.get(Number(r.cycle_id)) ||
+      isoToBerlinDate(r.created_at);
     if (!dt) continue;
     const row = ensureDay(dt);
     if (r.score_state === "SCORED" && r.score) {
@@ -378,6 +392,22 @@ Deno.serve(async (req) => {
         return jsonResp({ error: "Unauthorized — x-health-webhook-secret oder Supabase Bearer Token erforderlich" }, 401);
       }
       const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days") || 14)));
+      const result = await runWhoopSync(supabaseAdmin, env, days);
+      return jsonResp(result);
+    }
+
+    // 5) Rate-limited safe sync trigger (returns only counts, no private data, 3-min cooldown)
+    if (url.searchParams.get("action") === "refresh") {
+      const { data: conn } = await supabaseAdmin
+        .from("oauth_connections")
+        .select("last_synced_at")
+        .eq("user_id", env.ownerUserId)
+        .eq("provider", "whoop")
+        .maybeSingle();
+      if (!conn) return jsonResp({ ok: false, error: "Not connected" }, 400);
+      const ageMs = conn.last_synced_at ? Date.now() - new Date(conn.last_synced_at).getTime() : 999_999;
+      if (ageMs < 180_000) return jsonResp({ ok: true, skipped: "cooldown", age_sec: Math.round(ageMs / 1000) });
+      const days = Math.min(35, Math.max(1, Number(url.searchParams.get("days") || 30)));
       const result = await runWhoopSync(supabaseAdmin, env, days);
       return jsonResp(result);
     }

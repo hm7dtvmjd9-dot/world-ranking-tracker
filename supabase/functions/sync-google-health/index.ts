@@ -147,27 +147,43 @@ function extractDateFromDataPoint(dp: any): string | null {
   return null;
 }
 
-async function fetchGoogleHealthDataType(accessToken: string, dataType: string, startIso: string, endIso: string) {
+async function fetchGoogleHealthDataType(accessToken: string, dataType: string, startIso: string, endIso: string, maxPages = 15) {
   const endpoints = [
-    `${GOOGLE_HEALTH_BASE}/users/me/dataTypes/${dataType}/dataPoints:reconcile?pageSize=100`,
-    `${GOOGLE_HEALTH_BASE}/users/me/dataTypes/${dataType}/dataPoints?pageSize=100`,
+    `${GOOGLE_HEALTH_BASE}/users/me/dataTypes/${dataType}/dataPoints:reconcile`,
+    `${GOOGLE_HEALTH_BASE}/users/me/dataTypes/${dataType}/dataPoints`,
   ];
   let lastStatus = 0;
   let lastErr = "";
   for (const base of endpoints) {
-    const url = `${base}&filter=${encodeURIComponent(`physical_time >= "${startIso}" AND physical_time <= "${endIso}"`)}`;
-    let res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (res.status === 400) {
-      // Fallback without filter param in case this dataType uses civil_date or unfiltered pagination
-      res = await fetch(base, { headers: { Authorization: `Bearer ${accessToken}` } });
-    }
-    lastStatus = res.status;
-    if (res.ok) {
+    const allPoints: any[] = [];
+    let pageToken: string | null = null;
+    let useFilter = true;
+    let ok = false;
+    for (let page = 0; page < maxPages; page++) {
+      const u = new URL(base);
+      u.searchParams.set("pageSize", "100");
+      if (useFilter) u.searchParams.set("filter", `physical_time >= "${startIso}" AND physical_time <= "${endIso}"`);
+      if (pageToken) u.searchParams.set("pageToken", pageToken);
+      let res = await fetch(u.toString(), { headers: { Authorization: `Bearer ${accessToken}` } });
+      if (res.status === 400 && useFilter && page === 0) {
+        useFilter = false;
+        u.searchParams.delete("filter");
+        res = await fetch(u.toString(), { headers: { Authorization: `Bearer ${accessToken}` } });
+      }
+      lastStatus = res.status;
+      if (!res.ok) {
+        lastErr = (await res.text()).slice(0, 220);
+        ok = false;
+        break;
+      }
+      ok = true;
       const json = await res.json();
       const pts = json.dataPoints || json.reconciledDataPoints || [];
-      return { ok: true, dataType, points: Array.isArray(pts) ? pts : [], status: res.status };
+      if (Array.isArray(pts)) allPoints.push(...pts);
+      pageToken = json.nextPageToken || null;
+      if (!pageToken) break;
     }
-    lastErr = (await res.text()).slice(0, 220);
+    if (ok) return { ok: true, dataType, points: allPoints, status: lastStatus };
   }
   return { ok: false, dataType, points: [], status: lastStatus, error: lastErr };
 }
@@ -384,7 +400,7 @@ Deno.serve(async (req) => {
         updated_at: nowIso,
       }, { onConflict: "user_id,provider" });
 
-      const syncSummary = await runGoogleHealthSync(supabaseAdmin, env, 30);
+      const syncSummary = await runGoogleHealthSync(supabaseAdmin, env, 1500);
       return htmlResp(
         "Google Health / Fitbit erfolgreich verbunden ✓",
         `<p class="ok"><strong>Verbunden & synchronisiert!</strong> Deine nächtliche Fitbit-RMSSD-HRV, RHR & Schlafdaten sind jetzt in Supabase verknüpft (inkl. 1:1-Abgleich mit WHOOP).</p>
@@ -398,7 +414,7 @@ Deno.serve(async (req) => {
       if (!(await isAuthorizedSync(req, env))) {
         return jsonResp({ error: "Unauthorized — x-health-webhook-secret oder Supabase Bearer Token erforderlich" }, 401);
       }
-      const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days") || 14)));
+      const days = Math.min(2000, Math.max(1, Number(url.searchParams.get("days") || 14)));
       const result = await runGoogleHealthSync(supabaseAdmin, env, days);
       return jsonResp(result);
     }
