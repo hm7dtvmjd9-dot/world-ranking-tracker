@@ -1,7 +1,8 @@
-// Supabase Edge Function: health-webhook (v3)
+// Supabase Edge Function: health-webhook (v4)
 // Secure Bridge for iOS Shortcuts (Apple Health -> Supabase biometrics_daily)
-// - Newline-safe parser (multi-sample lists are summed for steps/kcal instead of gluing digits!)
-// - Supports BOTH today's morning biometrics AND yesterday's completed steps/active_kcal/basal_kcal in ONE single 09:00 shortcut!
+// - Non-destructive per-date merge (never wipes yesterday's weight/HRV/RHR or nocturnal WHOOP HRV!)
+// - Guards against Apple Watch + WHOOP 2x Basal Energy double-counting (>3200 kcal)
+// - Supports BOTH today's morning biometrics AND yesterday's completed steps/active_kcal/basal_kcal in ONE 09:00 shortcut!
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -36,7 +37,7 @@ function parseSingleNumber(token: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function parseShortcutMetric(val: unknown, mode: "sum" | "first" = "first"): number | null {
+function parseShortcutMetric(val: unknown, mode: "sum" | "first" | "avg" = "first"): number | null {
   if (val === undefined || val === null || val === "") return null;
   if (typeof val === "number") return Number.isFinite(val) ? val : null;
   const parts = Array.isArray(val)
@@ -45,6 +46,7 @@ function parseShortcutMetric(val: unknown, mode: "sum" | "first" = "first"): num
   const nums = parts.map(parseSingleNumber).filter((n): n is number => n !== null);
   if (nums.length === 0) return null;
   if (mode === "sum") return Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100;
+  if (mode === "avg") return Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100;
   return nums[0];
 }
 
@@ -52,6 +54,46 @@ function shiftIsoDate(isoDate: string, deltaDays: number): string {
   const dt = new Date(isoDate + "T12:00:00Z");
   dt.setUTCDate(dt.getUTCDate() + deltaDays);
   return dt.toISOString().slice(0, 10);
+}
+
+async function mergeUpsertBiometrics(
+  supabaseAdmin: any,
+  ownerUserId: string,
+  logDate: string,
+  patch: Record<string, unknown>,
+  flagPatch: Record<string, unknown>
+) {
+  const { data: existing } = await supabaseAdmin
+    .from("biometrics_daily")
+    .select("*")
+    .eq("user_id", ownerUserId)
+    .eq("log_date", logDate)
+    .maybeSingle();
+
+  const merged: Record<string, unknown> = {
+    ...(existing || {}),
+    ...patch,
+    user_id: ownerUserId,
+    log_date: logDate,
+    source_flags: {
+      ...((existing && existing.source_flags) || {}),
+      ...flagPatch,
+    },
+    updated_at: new Date().toISOString(),
+  };
+
+  if (existing && existing.hrv_ms != null && existing.source_flags?.whoop_hrv && patch.hrv_ms != null && !flagPatch.whoop_hrv) {
+    merged.hrv_ms = existing.hrv_ms;
+    (merged.source_flags as Record<string, unknown>).apple_watch_hrv_ms = patch.hrv_ms;
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from("biometrics_daily")
+    .upsert(merged, { onConflict: "user_id,log_date" })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 Deno.serve(async (req) => {
@@ -81,65 +123,58 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const rowsToUpsert: Record<string, unknown>[] = [];
+    const savedRecords: unknown[] = [];
 
-    const todayFields: Record<string, unknown> = {
-      user_id: ownerUserId,
-      log_date: logDate,
-      updated_at: nowIso,
-      source_flags: {
-        ...(payload.source_flags || {}),
-        apple_health_webhook: nowIso,
-      },
-    };
+    const todayPatch: Record<string, unknown> = {};
+    const todayFlags: Record<string, unknown> = { ...(payload.source_flags || {}), apple_health_webhook: nowIso };
     const pointKeys = ["scale_weight_kg", "body_fat_pct", "sleep_hours", "rhr_bpm", "hrv_ms", "whoop_recovery_pct", "whoop_strain"];
-    const sumKeys = ["steps", "active_kcal", "basal_kcal"];
-
-    let hasTodayMetric = false;
     for (const k of pointKeys) {
       const parsed = parseShortcutMetric(payload[k], "first");
-      if (parsed !== null) {
-        todayFields[k] = parsed;
-        hasTodayMetric = true;
-      }
+      if (parsed !== null) todayPatch[k] = parsed;
     }
-    for (const k of sumKeys) {
-      const parsed = parseShortcutMetric(payload[k], "sum");
-      if (parsed !== null) {
-        todayFields[k] = k === "steps" ? Math.round(parsed) : parsed;
-        hasTodayMetric = true;
+    const todaySteps = parseShortcutMetric(payload.steps, "sum");
+    if (todaySteps !== null) todayPatch.steps = Math.round(todaySteps);
+    const todayActive = parseShortcutMetric(payload.active_kcal, "sum");
+    if (todayActive !== null) todayPatch.active_kcal = todayActive;
+    let todayBasal = parseShortcutMetric(payload.basal_kcal, "avg");
+    if (todayBasal !== null) {
+      if (todayBasal > 3200) {
+        todayFlags.basal_kcal_raw_2x = todayBasal;
+        todayBasal = Math.round((todayBasal / 2) * 10) / 10;
       }
+      todayPatch.basal_kcal = todayBasal;
     }
-    if (hasTodayMetric) rowsToUpsert.push(todayFields);
+
+    if (Object.keys(todayPatch).length > 0) {
+      savedRecords.push(await mergeUpsertBiometrics(supabaseAdmin, ownerUserId, logDate, todayPatch, todayFlags));
+    }
 
     const yDate = String(payload.yesterday_date || shiftIsoDate(logDate, -1)).slice(0, 10);
+    const yPatch: Record<string, unknown> = {};
+    const yFlags: Record<string, unknown> = { apple_health_webhook_yesterday: nowIso };
+
     const ySteps = parseShortcutMetric(payload.yesterday_steps, "sum");
+    if (ySteps !== null) yPatch.steps = Math.round(ySteps);
     const yActive = parseShortcutMetric(payload.yesterday_active_kcal, "sum");
-    const yBasal = parseShortcutMetric(payload.yesterday_basal_kcal, "sum");
-    if (ySteps !== null || yActive !== null || yBasal !== null) {
-      const yFields: Record<string, unknown> = {
-        user_id: ownerUserId,
-        log_date: yDate,
-        updated_at: nowIso,
-        source_flags: { apple_health_webhook_yesterday: nowIso },
-      };
-      if (ySteps !== null) yFields.steps = Math.round(ySteps);
-      if (yActive !== null) yFields.active_kcal = yActive;
-      if (yBasal !== null) yFields.basal_kcal = yBasal;
-      rowsToUpsert.push(yFields);
+    if (yActive !== null) yPatch.active_kcal = yActive;
+    let yBasal = parseShortcutMetric(payload.yesterday_basal_kcal, "avg");
+    if (yBasal !== null) {
+      if (yBasal > 3200) {
+        yFlags.basal_kcal_raw_2x = yBasal;
+        yBasal = Math.round((yBasal / 2) * 10) / 10;
+      }
+      yPatch.basal_kcal = yBasal;
     }
 
-    if (rowsToUpsert.length === 0) {
-      return jsonResponse({ ok: true, message: "Keine numerischen Health-Werte im Payload gefunden.", log_date: logDate });
+    if (Object.keys(yPatch).length > 0) {
+      savedRecords.push(await mergeUpsertBiometrics(supabaseAdmin, ownerUserId, yDate, yPatch, yFlags));
     }
 
-    const { data, error } = await supabaseAdmin
-      .from("biometrics_daily")
-      .upsert(rowsToUpsert, { onConflict: "user_id,log_date" })
-      .select();
-
-    if (error) return jsonResponse({ error: error.message }, 400);
-    return jsonResponse({ ok: true, synced_dates: rowsToUpsert.map((r) => r.log_date), records: data });
+    return jsonResponse({
+      ok: true,
+      synced_dates: savedRecords.map((r: any) => r.log_date),
+      records: savedRecords,
+    });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
   }
