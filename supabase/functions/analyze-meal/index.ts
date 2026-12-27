@@ -1,9 +1,13 @@
-// Supabase Edge Function: analyze-meal (v4)
-// - Uses current Gemini Interactions API (/v1/interactions) with `gemini-helium`
-// - Sets `generation_config.thinking_level` ("low" for vision, "minimal" for text) so responses finish in ~2-5s instead of hitting high-thinking timeouts!
-// - Server-side Open Food Facts DE + Barcode + 2-Stage USDA (Foundation/SR -> FNDDS/Branded)
-// - Strict timeouts on all external calls so slow APIs never crash requests
-// - NEVER fabricates nutrition facts; preserves NULL for undeclared EU micronutrients
+// Supabase Edge Function: analyze-meal (v5)
+// - German-First, AI-First Food Logging Pipeline for Luka (Frankfurt / DACH market)
+// - Gemini Helium (`thinking_level: "low"` for Vision, `"minimal"` for Text/Query) ALWAYS analyzes first:
+//     * Classifies unprocessed whole foods vs. German/EU supermarket & bakery items
+//     * Generates prioritized German search queries (`de_search_queries`)
+//     * Suggests natural household units (`g`, `ml`, `TL`, `EL`, `Scheibe`, `Stück`, `Cup`, `Handvoll`, `Portion`)
+// - Uses fast Open Food Facts Search-a-licious DACH API (`countries:("en:germany" OR "en:austria" OR "en:switzerland")`)
+//   instead of overloaded `/cgi/search.pl`, with macro-vs-kcal sanity validation!
+// - USDA Foundation/SR Legacy ONLY for true unprocessed whole foods (or clean fallback), actively filtering out
+//   US-fortified / enriched / vitamin-C-added products!
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -34,6 +38,8 @@ const USDA_NUTRIENT_MAP: Record<number, string> = {
   1278: "omega3_epa_mg", 1272: "omega3_dha_mg",
 };
 
+const VALID_UNITS = ["g", "ml", "TL", "EL", "Scheibe", "Stück", "Cup", "Handvoll", "Portion"];
+
 const MEAL_SCHEMA = {
   type: "object",
   properties: {
@@ -44,13 +50,28 @@ const MEAL_SCHEMA = {
         type: "object",
         properties: {
           name_de: { type: "string" },
+          de_search_queries: { type: "array", items: { type: "string" } },
           usda_query_en: { type: "string" },
+          is_unprocessed_whole_food: { type: "boolean" },
+          unit: { type: "string" },
+          unit_amount: { type: "number" },
+          grams_per_unit: { type: "number" },
           estimated_grams: { type: "number" },
           portion_label: { type: "string" },
           confidence: { type: "number" },
-          is_packaged_guess: { type: "boolean" },
         },
-        required: ["name_de", "usda_query_en", "estimated_grams", "portion_label", "confidence"],
+        required: [
+          "name_de",
+          "de_search_queries",
+          "usda_query_en",
+          "is_unprocessed_whole_food",
+          "unit",
+          "unit_amount",
+          "grams_per_unit",
+          "estimated_grams",
+          "portion_label",
+          "confidence",
+        ],
       },
     },
     followup_questions: {
@@ -64,7 +85,12 @@ const MEAL_SCHEMA = {
             type: "object",
             properties: {
               name_de: { type: "string" },
+              de_search_queries: { type: "array", items: { type: "string" } },
               usda_query_en: { type: "string" },
+              is_unprocessed_whole_food: { type: "boolean" },
+              unit: { type: "string" },
+              unit_amount: { type: "number" },
+              grams_per_unit: { type: "number" },
               estimated_grams: { type: "number" },
               portion_label: { type: "string" },
             },
@@ -78,16 +104,34 @@ const MEAL_SCHEMA = {
   required: ["meal_title", "items", "followup_questions"],
 };
 
+const SEARCH_INTENT_SCHEMA = {
+  type: "object",
+  properties: {
+    name_de: { type: "string" },
+    de_search_queries: { type: "array", items: { type: "string" } },
+    usda_query_en: { type: "string" },
+    is_unprocessed_whole_food: { type: "boolean" },
+    suggested_unit: { type: "string" },
+    suggested_amount: { type: "number" },
+    grams_per_unit: { type: "number" },
+  },
+  required: ["name_de", "de_search_queries", "usda_query_en", "is_unprocessed_whole_food"],
+};
+
 interface DecomposedItem {
   name_de: string;
+  de_search_queries?: string[];
   usda_query_en: string;
+  is_unprocessed_whole_food?: boolean;
+  unit?: string;
+  unit_amount?: number;
+  grams_per_unit?: number;
   estimated_grams: number;
   portion_label: string;
   confidence: number;
-  is_packaged_guess?: boolean;
 }
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 5000) {
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 5500) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -123,17 +167,24 @@ async function callGeminiDecomposer(imageBase64: string | null, mimeType: string
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) throw new Error("GEMINI_API_KEY secret missing in Supabase");
 
-  const systemInstruction = `Du bist ein präziser Lebensmittel-Zerleger für einen Spitzenleichtathleten in Deutschland.
+  const systemInstruction = `Du bist ein präziser Lebensmittel-Analyst für einen Spitzenleichtathleten in Deutschland (Frankfurt am Main).
 REGELN:
-1. Erfinde NIEMALS Nährwerte! Deine einzige Aufgabe ist es, die beschriebene oder fotografierte Mahlzeit in einzelne unverarbeitete oder verpackte Zutaten zu zerlegen, Grammzahlen realistisch zu schätzen, einfache präzise englische USDA-Suchbegriffe zu liefern und bei typischen Kalorienfallen (Bratöl, Butter, Soßen, Dressings, Milch/Getränke, Käse) kurz nachzufragen.
-2. WICHTIG für usda_query_en: Nutze klare 1-3 Wörter auf Englisch, die in USDA FoodData Central sicher gefunden werden (z.B. "spiced biscuit cookie" für Spekulatius, "cooked jasmine rice", "chicken breast roasted", "cappuccino coffee milk", "potatoes boiled").
-3. Markiere deutsche Markenprodukte oder verpackte Snacks (z.B. Spekulatius, Skyr, Algenöl, Proteinriegel) mit is_packaged_guess: true.
-4. Wenn der Athlet nur Text ohne Foto schickt, zerlege die Textbeschreibung präzise mit realistischen Portionsgrößen.
-5. Antworte ausschließlich mit validem JSON gemäß Schema.`;
+1. Erfinde NIEMALS Nährwerte! Deine Aufgabe ist es, die Mahlzeit sauber in einzelne Zutaten zu zerlegen, realistische Haushaltsmaße & Grammzahlen zu bestimmen und optimale Suchbegriffe für deutsche Supermarkt-Datenbanken (Open Food Facts DACH) sowie ggf. USDA zu liefern.
+2. DEUTSCHER MARKT ZUERST — Klassifikation von is_unprocessed_whole_food:
+   - Setze is_unprocessed_whole_food = TRUE **NUR** für echte, unverarbeitete Naturprodukte mit weltweit identischer Zusammensetzung (z.B. frische Banane, Apfel, Ei, reine Haferflocken, Hähnchenbrust, Lachs, Kartoffel, Basmatireis, Brokkoli, Spinat, Olivenöl, Mandeln, Walnüsse, Milch).
+   - Setze is_unprocessed_whole_food = FALSE für **ALLES**, was verarbeitet, gebacken oder regional unterschiedlich ist — insbesondere Brot/Brötchen (Mischbrot, Vollkornbrot, Laugenbrötchen), Skyr, Magerquark, körniger Frischkäse, Joghurt, Apfelmark/Apfelmus, Käse, Wurst, Aufstriche, Müsli, Spekulatius, Proteinriegel, REWE/Aldi/Lidl/dm/Alnatura-Produkte! (US-Produkte wie angereichertes Brot oder Apfelmus mit Vitamin-C-Zusatz verfälschen die Werte!)
+3. de_search_queries: Liefere 2–3 kurze, treffsichere deutsche Suchbegriffe für Open Food Facts Deutschland — erst spezifisch (ohne unnötige Füllwörter), dann etwas allgemeiner. Beispiel für "REWE Apfelmark mit Banane": ["apfelmark banane", "apfelmark", "rewe bio apfelmark"]. Beispiel für "körniger Frischkäse": ["körniger frischkäse", "hüttenkäse"]. Beispiel für "Skyr": ["skyr natur", "skyr"].
+4. usda_query_en: Kurze, klare 1–3 englische Wörter OHNE Zusätze/Anreicherung (z.B. "banana raw", "oats rolled raw", "applesauce unsweetened", "cottage cheese lowfat", "rye bread").
+5. HAUSHALTSMASSE (unit, unit_amount, grams_per_unit, estimated_grams):
+   - Wähle eine greifbare Einheit aus exakt dieser Liste: "g", "ml", "TL", "EL", "Scheibe", "Stück", "Cup", "Handvoll", "Portion".
+   - Nutze Haushaltsmaße immer, wenn der Athlet sie nennt oder sie im Alltag greifbarer sind (z.B. "1 EL körniger Frischkäse" -> unit="EL", unit_amount=1, grams_per_unit=25, estimated_grams=25; "2 Scheiben Mischbrot" -> unit="Scheibe", unit_amount=2, grams_per_unit=50, estimated_grams=100; "1 EL Olivenöl" -> unit="EL", unit_amount=1, grams_per_unit=10, estimated_grams=10; "250 g Skyr" -> unit="g", unit_amount=250, grams_per_unit=1, estimated_grams=250).
+   - estimated_grams muss immer ungefähr unit_amount * grams_per_unit entsprechen!
+6. Bei typischen Kalorienfallen (Bratöl, Butter, Soßen, Dressing, Milch im Kaffee) füge max. 1–2 kurze followup_questions hinzu.
+7. Antworte ausschließlich mit validem JSON gemäß Schema.`;
 
   const promptText = imageBase64
-    ? `Zerlege die auf dem Foto sichtbare Mahlzeit in einzelne Zutaten mit realistischer Grammschätzung.\nNotiz des Athleten: "${userNote || "Keine Zusatznotiz"}"`
-    : `Zerlege diese Textbeschreibung einer Mahlzeit/eines Snacks in einzelne Zutaten mit realistischer Grammschätzung:\n"${userNote}"`;
+    ? `Zerlege die auf dem Foto sichtbare Mahlzeit in einzelne Zutaten (deutscher Markt, realistische Haushaltsmaße & Grammzahlen).\nNotiz des Athleten: "${userNote || "Keine Zusatznotiz"}"`
+    : `Zerlege diese Beschreibung einer Mahlzeit/eines Snacks (deutscher Markt, realistische Haushaltsmaße & Grammzahlen):\n"${userNote}"`;
 
   const inputBlocks: unknown[] = [{ type: "text", text: promptText }];
   if (imageBase64) {
@@ -174,6 +225,44 @@ REGELN:
   return parseJsonSafely(extractInteractionText(interaction) || "{}");
 }
 
+async function analyzeSearchQueryWithGemini(rawQuery: string) {
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return null;
+  try {
+    const resp = await fetchWithTimeout(
+      "https://generativelanguage.googleapis.com/v1/interactions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+          "Api-Revision": "2026-05-20",
+        },
+        body: JSON.stringify({
+          model: MEAL_MODEL,
+          system_instruction: `Du optimierst eine deutsche Lebensmittel-Suchanfrage für Open Food Facts DACH (Deutschland/Österreich/Schweiz) und USDA.
+- Setze is_unprocessed_whole_food = true NUR für echte Naturprodukte (Obst, Gemüse, Ei, Fisch, Fleisch, Haferflocken, Reis, Nüsse, Öl).
+- Für deutsche Supermarktprodukte/Brot/Milchprodukte (Skyr, Quark, körniger Frischkäse, Apfelmark, Mischbrot, REWE/Aldi/dm-Artikel): is_unprocessed_whole_food = false!
+- de_search_queries: 2–3 kurze Suchstrings für Open Food Facts DE (z.B. für "REWE Apfelmark mit Banane" -> ["apfelmark banane", "rewe apfelmark", "apfelmark"]).
+- Falls eine Menge/Einheit im Text steht (z.B. "1 EL körniger Frischkäse"), extrahiere suggested_unit ("g"|"ml"|"TL"|"EL"|"Scheibe"|"Stück"|"Cup"|"Handvoll"|"Portion"), suggested_amount und grams_per_unit.`,
+          input: `Suchanfrage: "${rawQuery}"`,
+          store: false,
+          generation_config: { thinking_level: "minimal" },
+          response_format: { type: "text", mime_type: "application/json", schema: SEARCH_INTENT_SCHEMA },
+        }),
+      },
+      7500
+    );
+    if (!resp.ok) return null;
+    const interaction = await resp.json();
+    return parseJsonSafely(extractInteractionText(interaction) || "{}");
+  } catch {
+    return null;
+  }
+}
+
+const US_FORTIFIED_RE = /\b(fortified|enriched|vitamin\s*[a-z]\s*added|added\s*vitamin|with\s*added\s*(?:ascorbic|vitamin|calcium|iron)|ascorbic\s*acid\s*added|sweetened)\b/i;
+
 function parseUsdaFood(food: any) {
   const micros: Record<string, number | null> = {};
   let kcal = 0, protein_g = 0, carbs_g = 0, fat_g = 0;
@@ -205,10 +294,12 @@ function parseUsdaFood(food: any) {
 
   return {
     source: src,
+    region: "US",
     external_id: String(food.fdcId),
     name: food.description,
-    brand: food.brandName || food.brandOwner || null,
+    brand: food.brandName || food.brandOwner || "USDA Naturprodukt",
     is_verified: true,
+    is_fortified: US_FORTIFIED_RE.test(String(food.description || "")),
     serving_default_g: Number(food.servingSize) > 0 && food.servingSizeUnit === "g" ? Number(food.servingSize) : 100,
     serving_label: "100 g",
     kcal_per_100g: Math.round(kcal * 10) / 10,
@@ -233,15 +324,19 @@ async function queryUsdaTypes(query: string, dataType: string[], pageSize: numbe
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, dataType, pageSize }),
+        body: JSON.stringify({ query, dataType, pageSize: Math.max(pageSize, 8) }),
       },
       5500
     );
     if (!resp.ok) return [];
     const json = await resp.json();
-    return (json?.foods || [])
+    const parsed = (json?.foods || [])
       .map(parseUsdaFood)
       .filter((f: any) => f.kcal_per_100g > 0 || f.protein_g > 0 || f.carbs_g > 0 || f.fat_g > 0);
+    // Prioritize unfortified, non-enriched foods first!
+    const clean = parsed.filter((f: any) => !f.is_fortified);
+    const fortified = parsed.filter((f: any) => f.is_fortified);
+    return [...clean, ...fortified].slice(0, pageSize);
   } catch {
     return [];
   }
@@ -250,13 +345,10 @@ async function queryUsdaTypes(query: string, dataType: string[], pageSize: numbe
 async function searchUsdaFoods(query: string, pageSize = 6) {
   const clean = query.trim();
   if (!clean) return [];
-  // Stage 1: Foundation + SR Legacy (best micronutrient depth)
   let hits = await queryUsdaTypes(clean, ["Foundation", "SR Legacy"], pageSize);
-  // Stage 2: Survey (FNDDS) covers prepared meals, baked goods, snacks, drinks!
   if (hits.length === 0) {
-    hits = await queryUsdaTypes(clean, ["Survey (FNDDS)", "Branded"], pageSize);
+    hits = await queryUsdaTypes(clean, ["Survey (FNDDS)"], pageSize);
   }
-  // Stage 3: Simplified first 2 words fallback if multi-word query was too specific
   if (hits.length === 0 && clean.split(/\s+/).length > 2) {
     const shortQ = clean.split(/\s+/).slice(0, 2).join(" ");
     hits = await queryUsdaTypes(shortQ, ["Foundation", "SR Legacy", "Survey (FNDDS)"], pageSize);
@@ -265,7 +357,7 @@ async function searchUsdaFoods(query: string, pageSize = 6) {
 }
 
 async function lookupUsdaFood(query: string) {
-  const list = await searchUsdaFoods(query, 3);
+  const list = await searchUsdaFoods(query, 4);
   return list.length > 0 ? list[0] : null;
 }
 
@@ -273,6 +365,27 @@ function offNumOrNull(val: any): number | null {
   if (val === undefined || val === null || val === "") return null;
   const n = Number(val);
   return Number.isFinite(n) ? n : null;
+}
+
+function cleanOffName(p: any, fallbackId = ""): string {
+  if (typeof p?.product_name_de === "string" && p.product_name_de.trim()) return p.product_name_de.trim();
+  const pn = p?.product_name;
+  if (typeof pn === "string" && pn.trim()) return pn.trim();
+  if (pn && typeof pn === "object") {
+    const pick = pn.de || pn.main || Object.values(pn).find((v) => typeof v === "string" && v.trim());
+    if (typeof pick === "string" && pick.trim()) return pick.trim();
+  }
+  return `Produkt ${p?.code || fallbackId}`;
+}
+
+function cleanOffBrand(raw: any): string {
+  if (!raw) return "Open Food Facts DE";
+  const arr = Array.isArray(raw) ? raw : String(raw).split(",");
+  const cleaned = arr
+    .map((s) => String(s || "").replace(/^[a-z]{2}:/i, "").replace(/-/g, " ").trim())
+    .filter(Boolean)
+    .map((s) => s.replace(/\b\w/g, (c) => c.toUpperCase()));
+  return cleaned.slice(0, 2).join(", ") || "Open Food Facts DE";
 }
 
 function mapOffProduct(p: any, fallbackId = "") {
@@ -285,7 +398,18 @@ function mapOffProduct(p: any, fallbackId = "") {
   const prot = offNumOrNull(n["proteins_100g"]) ?? 0;
   const carbs = offNumOrNull(n["carbohydrates_100g"]) ?? 0;
   const fat = offNumOrNull(n["fat_100g"]) ?? 0;
-  if (kcal == null && prot === 0 && carbs === 0 && fat === 0) return null;
+  if (kcal == null || (kcal === 0 && prot === 0 && carbs === 0 && fat === 0)) return null;
+
+  // Macro vs. kcal sanity validation (catches kJ-as-kcal or per-serving typos in crowdsourced OFF entries!)
+  const macroKcal = prot * 4 + carbs * 4 + fat * 9;
+  if (macroKcal >= 25) {
+    if (kcal > macroKcal * 2.4 && Math.abs(kcal / 4.184 - macroKcal) < macroKcal * 0.35) {
+      kcal = Math.round((kcal / 4.184) * 10) / 10;
+    }
+    if (kcal < macroKcal * 0.58 || kcal > macroKcal * 1.55) {
+      return null; // Reject corrupted nutrition labels (e.g. 53 kcal for 13g P + 4.5g F)
+    }
+  }
 
   const saltG = offNumOrNull(n["salt_100g"]);
   const sodiumMg = offNumOrNull(n["sodium_100g"]) != null
@@ -311,14 +435,15 @@ function mapOffProduct(p: any, fallbackId = "") {
 
   return {
     source: "open_food_facts",
+    region: "DACH",
     external_id: String(p.code || fallbackId),
     barcode: p.code ? String(p.code) : null,
-    name: p.product_name_de || p.product_name || `Produkt ${p.code || fallbackId}`,
-    brand: p.brands || "Open Food Facts DE",
+    name: cleanOffName(p, fallbackId),
+    brand: cleanOffBrand(p.brands),
     is_verified: true,
     serving_default_g: offNumOrNull(p.serving_quantity) || 100,
     serving_label: p.serving_size || "100 g",
-    kcal_per_100g: Math.round((kcal ?? 0) * 10) / 10,
+    kcal_per_100g: Math.round(kcal * 10) / 10,
     protein_g: Math.round(prot * 10) / 10,
     carbs_g: Math.round(carbs * 10) / 10,
     fiber_g: offNumOrNull(n["fiber_100g"]),
@@ -339,7 +464,7 @@ async function lookupOffBarcode(ean: string) {
     const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json?fields=code,product_name,product_name_de,brands,serving_quantity,serving_size,nutriments`;
     const resp = await fetchWithTimeout(
       url,
-      { headers: { "User-Agent": "LukaPerformanceHub/3.0 (Single-User Nutrition Tracker)" } },
+      { headers: { "User-Agent": "LukaPerformanceHub/5.0 (Single-User Nutrition Tracker)" } },
       5500
     );
     if (!resp.ok) return null;
@@ -351,34 +476,54 @@ async function lookupOffBarcode(ean: string) {
   }
 }
 
-async function searchOffDeFoods(query: string, pageSize = 8) {
-  const urls = [
-    `https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=${pageSize}&fields=code,product_name,product_name_de,brands,serving_quantity,serving_size,nutriments`,
-    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&cc=de&lc=de&search_simple=1&action=process&json=1&page_size=${pageSize}&fields=code,product_name,product_name_de,brands,serving_quantity,serving_size,nutriments`,
-  ];
-  for (const url of urls) {
-    try {
-      const resp = await fetchWithTimeout(
-        url,
-        { headers: { "User-Agent": "LukaPerformanceHub/3.0 (Single-User Nutrition Tracker)" } },
-        4500
-      );
-      if (!resp.ok) continue;
-      const json = await resp.json();
-      const mapped = (json?.products || [])
-        .map((p: any) => mapOffProduct(p, query))
-        .filter(Boolean);
-      if (mapped.length > 0) return mapped;
-    } catch {
-      continue;
+// Fast, reliable Open Food Facts Search-a-licious DACH API (zero 503s, German supermarket priority!)
+async function searchOffDachFoods(query: string, pageSize = 8) {
+  const cleanQ = query.replace(/["'():]/g, " ").replace(/\s+/g, " ").trim();
+  if (!cleanQ) return [];
+  const params = new URLSearchParams({
+    q: `${cleanQ} countries:("en:germany" OR "en:austria" OR "en:switzerland")`,
+    page_size: String(Math.max(pageSize * 2, 14)),
+    langs: "de",
+    sort_by: "-unique_scans_n",
+    fields: "code,product_name,brands,serving_size,serving_quantity,nutriments",
+  });
+  try {
+    const resp = await fetchWithTimeout(
+      `https://search.openfoodfacts.org/search?${params.toString()}`,
+      { headers: { "User-Agent": "LukaPerformanceHub/5.0 (Single-User Nutrition Tracker)" } },
+      4500
+    );
+    if (!resp.ok) return [];
+    const json = await resp.json();
+    const mapped = (json?.hits || [])
+      .map((p: any) => mapOffProduct(p, cleanQ))
+      .filter(Boolean);
+    // Deduplicate identical name + brand + kcal rows
+    const seen = new Set<string>();
+    const unique: any[] = [];
+    for (const m of mapped) {
+      const key = `${m.name.toLowerCase()}|${m.brand.toLowerCase()}|${Math.round(m.kcal_per_100g)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(m);
+      if (unique.length >= pageSize) break;
     }
+    return unique;
+  } catch {
+    return [];
   }
-  return [];
 }
 
-async function lookupOffDeFood(query: string) {
-  const list = await searchOffDeFoods(query, 5);
-  return list.length > 0 ? list[0] : null;
+async function lookupOffDachCascade(queries: string[]) {
+  const tried = new Set<string>();
+  for (const raw of queries) {
+    const q = String(raw || "").trim();
+    if (!q || tried.has(q.toLowerCase())) continue;
+    tried.add(q.toLowerCase());
+    const list = await searchOffDachFoods(q, 5);
+    if (list.length > 0) return { best: list[0], alternatives: list.slice(1, 4), matched_query: q };
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -404,6 +549,7 @@ Deno.serve(async (req) => {
 
       let usdaOk = false;
       if (hasUsda) usdaOk = Boolean(await lookupUsdaFood("oats rolled raw").catch(() => null));
+      let offDachOk = (await searchOffDachFoods("apfelmark banane", 2)).length > 0;
       let geminiOk = false;
       if (hasGemini) {
         const gRes = await fetchWithTimeout(
@@ -425,6 +571,7 @@ Deno.serve(async (req) => {
       return jsonResponse({
         ok: true,
         model: MEAL_MODEL,
+        off_dach_ok: offDachOk,
         secrets: {
           GEMINI_API_KEY: { set: hasGemini, reachable: geminiOk },
           USDA_FDC_API_KEY: { set: hasUsda, reachable: usdaOk },
@@ -435,32 +582,68 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 2) Server-side EAN Barcode Lookup (?barcode=<ean>) — zero browser CORS issues!
+    // 2) Server-side EAN Barcode Lookup (?barcode=<ean>)
     const barcode = (url.searchParams.get("barcode") || "").trim();
     if (barcode) {
       const product = await lookupOffBarcode(barcode);
       return jsonResponse({ ok: Boolean(product), barcode, product, results: product ? [product] : [] });
     }
 
-    // 3) Server-side Combined Live Product Search (?search=<q>) -> Open Food Facts DE + USDA in parallel!
+    // 3) AI-FIRST GERMAN-PRIORITY LIVE PRODUCT SEARCH (?search=<q>)
     const searchQuery = (url.searchParams.get("search") || "").trim();
     if (searchQuery) {
-      const [offResults, usdaResults] = await Promise.all([
-        searchOffDeFoods(searchQuery, 8),
-        searchUsdaFoods(searchQuery, 6),
+      // Step 1: Gemini interprets the search intent FIRST + direct DACH search in parallel!
+      const [intent, directDach] = await Promise.all([
+        analyzeSearchQueryWithGemini(searchQuery),
+        searchOffDachFoods(searchQuery, 8),
       ]);
-      const combined = [...offResults, ...usdaResults];
+
+      const deQueries: string[] = [];
+      if (intent?.de_search_queries?.length) deQueries.push(...intent.de_search_queries);
+      if (intent?.name_de) deQueries.push(intent.name_de);
+
+      // Step 2: If direct DACH search had few hits (e.g. "REWE Apfelmark mit Banane"), run Gemini's clean DACH queries!
+      let extraDach: any[] = [];
+      if (directDach.length < 4 && deQueries.length > 0) {
+        const extraLists = await Promise.all(
+          deQueries.slice(0, 2).map((q) => searchOffDachFoods(q, 6))
+        );
+        extraDach = extraLists.flat();
+      }
+
+      // Step 3: USDA ONLY when it's an unprocessed whole food OR as fallback if DACH had < 2 hits!
+      const isWholeFood = intent?.is_unprocessed_whole_food === true;
+      let usdaResults: any[] = [];
+      if (isWholeFood || (directDach.length + extraDach.length) < 2) {
+        usdaResults = await searchUsdaFoods(intent?.usda_query_en || searchQuery, isWholeFood ? 5 : 3);
+      }
+
+      // Deduplicate & order: Whole foods -> USDA clean + DACH; Supermarket/Regional -> DACH FIRST, USDA only fallback!
+      const ordered = isWholeFood
+        ? [...directDach.slice(0, 4), ...usdaResults, ...extraDach]
+        : [...directDach, ...extraDach, ...usdaResults];
+
+      const seen = new Set<string>();
+      const combined: any[] = [];
+      for (const item of ordered) {
+        const k = `${item.source}|${item.external_id}|${item.name.toLowerCase()}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        combined.push(item);
+      }
+
       return jsonResponse({
         ok: true,
         query: searchQuery,
-        results: combined,
-        foods: combined,
-        off_count: offResults.length,
+        ai_intent: intent,
+        results: combined.slice(0, 14),
+        foods: combined.slice(0, 14),
+        dach_count: directDach.length + extraDach.length,
         usda_count: usdaResults.length,
       });
     }
 
-    // 4) Real Photo + Note OR Text-Only Meal Analysis via Gemini Helium + Verified DB Cascade
+    // 4) AI-FIRST GERMAN-PRIORITY MEAL ANALYSIS (Foto + Notiz ODER Freitext)
     const { image_base64 = null, mime_type = "image/jpeg", user_note = "" } = await req.json();
     if (!image_base64 && !String(user_note || "").trim()) {
       return jsonResponse({ error: "Bitte ein Foto aufnehmen oder eine Mahlzeit beschreiben." }, 400);
@@ -470,27 +653,72 @@ Deno.serve(async (req) => {
 
     const resolvedItems = await Promise.all(
       (decomposed.items || []).map(async (item: DecomposedItem) => {
+        const unit = VALID_UNITS.includes(String(item.unit || "")) ? String(item.unit) : "g";
+        const unitAmount = Number(item.unit_amount) > 0 ? Number(item.unit_amount) : Number(item.estimated_grams || 100);
+        const gramsPerUnit = Number(item.grams_per_unit) > 0
+          ? Number(item.grams_per_unit)
+          : (unit === "g" ? 1 : Math.round((Number(item.estimated_grams || 100) / unitAmount) * 10) / 10);
+        const estGrams = Math.max(1, Math.round(Number(item.estimated_grams) || unitAmount * gramsPerUnit));
+
+        const baseItem = {
+          ...item,
+          unit,
+          unit_amount: unitAmount,
+          grams_per_unit: gramsPerUnit,
+          estimated_grams: estGrams,
+        };
+
+        // 1. User's own cached / favorite foods first
         try {
           const { data: cached } = await supabase
             .from("food_items").select("*").eq("user_id", user.id)
             .ilike("name", `%${item.name_de}%`).order("use_count", { ascending: false }).limit(1);
-          if (cached && cached.length > 0) return { ...item, matched_food: cached[0], match_source: "user_cache" };
+          if (cached && cached.length > 0) {
+            return { ...baseItem, matched_food: cached[0], match_source: "user_cache", alternatives: [] };
+          }
         } catch {
-          // Non-fatal if cache lookup fails
+          // Non-fatal
         }
 
-        if (item.is_packaged_guess) {
-          const offMatch = await lookupOffDeFood(item.name_de);
-          if (offMatch) return { ...item, matched_food: offMatch, match_source: "open_food_facts" };
-          const usdaFallback = await lookupUsdaFood(item.usda_query_en || item.name_de);
-          if (usdaFallback) return { ...item, matched_food: usdaFallback, match_source: usdaFallback.source };
-        } else {
+        const deQueries = [
+          ...(Array.isArray(item.de_search_queries) ? item.de_search_queries : []),
+          item.name_de,
+        ];
+
+        // 2. TRUE UNPROCESSED WHOLE FOOD -> USDA Foundation/SR (clean unfortified) first, DACH fallback
+        if (item.is_unprocessed_whole_food === true) {
           const usdaMatch = await lookupUsdaFood(item.usda_query_en || item.name_de);
-          if (usdaMatch) return { ...item, matched_food: usdaMatch, match_source: usdaMatch.source };
-          const offFallback = await lookupOffDeFood(item.name_de);
-          if (offFallback) return { ...item, matched_food: offFallback, match_source: "open_food_facts" };
+          if (usdaMatch && !usdaMatch.is_fortified) {
+            return { ...baseItem, matched_food: usdaMatch, match_source: usdaMatch.source, alternatives: [] };
+          }
+          const dachHit = await lookupOffDachCascade(deQueries);
+          if (dachHit) {
+            return { ...baseItem, matched_food: dachHit.best, match_source: "open_food_facts_dach", alternatives: dachHit.alternatives };
+          }
+          if (usdaMatch) {
+            return { ...baseItem, matched_food: usdaMatch, match_source: usdaMatch.source, alternatives: [] };
+          }
+          return { ...baseItem, matched_food: null, match_source: "unmatched", alternatives: [] };
         }
-        return { ...item, matched_food: null, match_source: "unmatched" };
+
+        // 3. GERMAN / REGIONAL / SUPERMARKET PRODUCT -> Open Food Facts DACH ALWAYS FIRST!
+        const dachHit = await lookupOffDachCascade(deQueries);
+        if (dachHit) {
+          return {
+            ...baseItem,
+            matched_food: dachHit.best,
+            match_source: "open_food_facts_dach",
+            alternatives: dachHit.alternatives,
+          };
+        }
+
+        // Fallback to unfortified USDA ONLY if no DACH entry exists
+        const usdaFallback = await lookupUsdaFood(item.usda_query_en || item.name_de);
+        if (usdaFallback) {
+          return { ...baseItem, matched_food: usdaFallback, match_source: usdaFallback.source, alternatives: [] };
+        }
+
+        return { ...baseItem, matched_food: null, match_source: "unmatched", alternatives: [] };
       })
     );
 

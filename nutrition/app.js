@@ -454,6 +454,87 @@ function renderBodyMap() {
     .join("");
 }
 
+// ---------- HOUSEHOLD UNITS (g, ml, TL, EL, Scheibe, Stück, Cup, Handvoll, Portion) ----------
+const HOUSEHOLD_UNITS = [
+  { id: "g", label: "g" },
+  { id: "ml", label: "ml" },
+  { id: "TL", label: "TL" },
+  { id: "EL", label: "EL" },
+  { id: "Scheibe", label: "Scheibe" },
+  { id: "Stück", label: "Stück" },
+  { id: "Cup", label: "Cup" },
+  { id: "Handvoll", label: "Handvoll" },
+  { id: "Portion", label: "Portion" },
+];
+
+function estimateGramsPerUnit(foodName = "", unit = "g", food = null, aiUnit = null, aiGramsPerUnit = null) {
+  if (unit === "g") return 1;
+  if (aiUnit && unit === aiUnit && Number(aiGramsPerUnit) > 0) return Number(aiGramsPerUnit);
+  const n = `${foodName || ""} ${food?.name || ""}`.toLowerCase();
+  const defServ = Number(food?.serving_default_g) > 0 ? Number(food.serving_default_g) : 100;
+
+  if (unit === "ml") {
+    if (/öl|oil/.test(n)) return 0.92;
+    if (/honig|sirup|agave/.test(n)) return 1.4;
+    if (/milch|skyr|joghurt|kefir|buttermilch|sahne/.test(n)) return 1.03;
+    return 1.0;
+  }
+  if (unit === "TL") {
+    if (/öl|oil/.test(n)) return 4.5;
+    if (/honig|marmelade|konfitüre|nussmus|erdnuss|mandelmus|nutella|sirup/.test(n)) return 7;
+    if (/frischkäse|quark|skyr|joghurt|mark|mus|hummus|butter|margarine|pesto|senf|ketchup|soße|sauce/.test(n)) return 8;
+    if (/hafer|mehl|pulver|whey|protein|zucker|kakao|zimt|chiasamen|leinsamen/.test(n)) return 4;
+    return 5;
+  }
+  if (unit === "EL") {
+    if (/öl|oil/.test(n)) return 10;
+    if (/butter|margarine/.test(n)) return 12;
+    if (/frischkäse|hüttenkäse|cottage|quark|skyr|joghurt|apfelmark|apfelmus|mark|hummus|soße|sauce|passata|pesto/.test(n)) return 25;
+    if (/honig|marmelade|konfitüre|nussmus|erdnuss|mandelmus|nutella/.test(n)) return 20;
+    if (/hafer|flocken|müsli|mehl|pulver|whey|protein|samen|kerne|zucker|reis/.test(n)) return 10;
+    return 15;
+  }
+  if (unit === "Scheibe") {
+    if (/vollkornbrot|roggenbrot|pumpernickel/.test(n)) return 55;
+    if (/brot|toast|ciabatta|baguette/.test(n)) return 50;
+    if (/käse|gouda|emmentaler|cheddar|mozzarella|schinken|wurst|salami|putenbrust|lachs/.test(n)) return 25;
+    return 35;
+  }
+  if (unit === "Stück") {
+    if (/banane/.test(n)) return 120;
+    if (/apfel|birne|orange|pfirsich/.test(n)) return 150;
+    if (/\bei\b|eier|hühnerei/.test(n)) return 60;
+    if (/brötchen|semmel|brezel|croissant/.test(n)) return 65;
+    if (/spekulatius|keks|cookie|praline|dattel/.test(n)) return 10;
+    if (/riegel|bar/.test(n)) return 50;
+    if (/kartoffel/.test(n)) return 100;
+    return defServ;
+  }
+  if (unit === "Cup") {
+    if (/hafer|flocken|müsli|granola/.test(n)) return 90;
+    if (/reis|nudel|pasta|quinoa|couscous/.test(n)) return 160;
+    if (/beeren|obst|salat|spinat|gemüse/.test(n)) return 150;
+    return 240;
+  }
+  if (unit === "Handvoll") {
+    if (/nuss|nüsse|mandel|walnuss|cashew|beeren|rosinen|chips|snack/.test(n)) return 30;
+    return 35;
+  }
+  if (unit === "Portion") return defServ;
+  return 1;
+}
+
+function buildUnitOptionsHtml(selectedUnit = "g") {
+  return HOUSEHOLD_UNITS.map(
+    (u) => `<option value="${u.id}" ${u.id === selectedUnit ? "selected" : ""}>${u.label}</option>`
+  ).join("");
+}
+
+function defaultAmountForUnit(unit, fallbackGrams = 100) {
+  if (unit === "g" || unit === "ml") return Math.max(1, Math.round(fallbackGrams));
+  return 1;
+}
+
 // ---------- RENDER: SCREEN 2 (FOOD LOGGING) ----------
 function renderFavorites(filter = "") {
   const q = filter.trim().toLowerCase();
@@ -462,34 +543,50 @@ function renderFavorites(filter = "") {
   document.getElementById("favoritesList").innerHTML = foods
     .map(
       (f, idx) => `
-    <div class="meal-row">
-      <div>
+    <div class="meal-row" style="flex-wrap:wrap">
+      <div style="flex:1;min-width:170px">
         <div style="font-size:13px;font-weight:600">${f.name}
-          <span class="pill-tag" style="margin-left:4px;font-size:10px;padding:2px 7px">${f.micro_completeness === "full" ? "USDA Mikros ✓" : "EU-Etikett (Mikros n.d.)"}</span>
+          <span class="pill-tag" style="margin-left:4px;font-size:10px;padding:2px 7px">${f.source === "open_food_facts" ? "DE-Supermarkt ✓" : (f.micro_completeness === "full" ? "USDA Mikros ✓" : "EU-Etikett (Mikros n.d.)")}</span>
         </div>
         <div class="meal-meta">${f.serving_label || `${f.serving_default_g} g`} · ${Math.round((f.kcal_per_100g * f.serving_default_g) / 100)} kcal · P ${((f.protein_g * f.serving_default_g) / 100).toFixed(1)}g · C ${((f.carbs_g * f.serving_default_g) / 100).toFixed(1)}g</div>
       </div>
-      <button class="btn-pill sm primary" data-quick-add-food="${idx}">+ Loggen</button>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+        <input type="number" min="0.25" step="any" value="${Math.round(f.serving_default_g || 100)}" data-fav-amt="${idx}" class="input-field" style="width:66px;padding:5px 7px;text-align:right" />
+        <select data-fav-unit="${idx}" class="select-field" style="width:auto;padding:5px 7px;font-size:12px">${buildUnitOptionsHtml("g")}</select>
+        <button class="btn-pill sm primary" data-quick-add-food="${idx}">+ Loggen</button>
+      </div>
     </div>`
     )
     .join("");
 
+  document.querySelectorAll("[data-fav-unit]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const idx = Number(sel.dataset.favUnit);
+      const amtEl = document.querySelector(`[data-fav-amt="${idx}"]`);
+      if (amtEl) amtEl.value = String(defaultAmountForUnit(sel.value, foods[idx]?.serving_default_g || 100));
+    });
+  });
+
   document.querySelectorAll("[data-quick-add-food]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const food = foods[Number(btn.dataset.quickAddFood)];
-      logFoodItem(food, food.serving_default_g || 100, 1.0);
+      const idx = Number(btn.dataset.quickAddFood);
+      const food = foods[idx];
+      const amt = Math.max(0.1, Number(document.querySelector(`[data-fav-amt="${idx}"]`)?.value) || 1);
+      const unit = document.querySelector(`[data-fav-unit="${idx}"]`)?.value || "g";
+      const grams = Math.max(1, Math.round(amt * estimateGramsPerUnit(food.name, unit, food)));
+      logFoodItem(food, grams, 1.0, unit !== "g" ? `${amt} ${unit}` : null);
     });
   });
 }
 
-function logFoodItem(food, grams, confidence = 1.0) {
+function logFoodItem(food, grams, confidence = 1.0, portionText = null) {
   const scaled = scaleFoodToGrams(food, grams);
   const dt = state.selectedDate;
   const entry = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     logged_at: new Date().toISOString(),
     meal_slot: document.getElementById("mealSlotSelect")?.value || "lunch",
-    item_name: food.name,
+    item_name: portionText ? `${food.name} (${portionText})` : food.name,
     grams: Number(grams),
     confidence_score: confidence,
     micro_source: food.micro_completeness === "macros_only" ? "undeclared" : "direct",
@@ -500,7 +597,7 @@ function logFoodItem(food, grams, confidence = 1.0) {
   saveLocalState();
   // Fire-and-forget Apple HealthKit write when running inside native Capacitor
   healthBridge.writeMealToAppleHealth(entry).catch(() => {});
-  showToast(`${food.name} (${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
+  showToast(`${food.name} (${portionText ? `${portionText} ≈ ` : ""}${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
   renderAll();
 }
 
@@ -515,7 +612,7 @@ function renderReviewPanel() {
     fqBox.innerHTML = "";
     actRow.style.display = "none";
     document.getElementById("reviewTotalsLabel").textContent = "—";
-    box.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:12px 0">Lade ein Foto hoch oder nutze eine Textnotiz — hier erscheinen die erkannten Zutaten mit Grammzahlen zum 1-Klick-Bestätigen.</div>`;
+    box.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:12px 0">Lade ein Foto hoch oder nutze eine Textnotiz — hier erscheinen die erkannten Zutaten mit Grammzahlen &amp; Haushaltsmaßen (EL, TL, Scheibe, ml, Cup) zum 1-Klick-Bestätigen.</div>`;
     return;
   }
 
@@ -529,7 +626,7 @@ function renderReviewPanel() {
       (q, i) => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:12px">
       <span><strong>Rückfrage:</strong> ${q.question}</span>
-      <button class="btn-pill sm" data-add-trap="${i}">+ ${q.suggested_item.name_de} (${q.suggested_item.estimated_grams} g)</button>
+      <button class="btn-pill sm" data-add-trap="${i}">+ ${q.suggested_item.name_de} (${q.suggested_item.unit && q.suggested_item.unit !== "g" ? `${q.suggested_item.unit_amount || 1} ${q.suggested_item.unit} ≈ ` : ""}${q.suggested_item.estimated_grams} g)</button>
     </div>`
     )
     .join("");
@@ -548,9 +645,14 @@ function renderReviewPanel() {
       };
       pendingReview.items.push({
         name_de: oilFood.name,
-        estimated_grams: trap.suggested_item.estimated_grams,
+        unit: trap.suggested_item.unit || "EL",
+        unit_amount: trap.suggested_item.unit_amount || 1,
+        grams_per_unit: trap.suggested_item.grams_per_unit || trap.suggested_item.estimated_grams || 10,
+        estimated_grams: trap.suggested_item.estimated_grams || 10,
         confidence: 0.95,
         matched_food: oilFood,
+        match_source: "user_cache",
+        alternatives: [],
       });
       pendingReview.followup_questions.splice(Number(btn.dataset.addTrap), 1);
       renderReviewPanel();
@@ -561,29 +663,86 @@ function renderReviewPanel() {
   box.innerHTML = pendingReview.items
     .map((it, i) => {
       const f = it.matched_food;
+      if (!it.unit) it.unit = "g";
+      if (!it.unit_amount) it.unit_amount = it.estimated_grams || 100;
+      const gPerU = estimateGramsPerUnit(it.name_de, it.unit, f, it.ai_unit || it.unit, it.ai_grams_per_unit || it.grams_per_unit);
+      it.estimated_grams = Math.max(1, Math.round(Number(it.unit_amount) * gPerU));
       const sc = f ? scaleFoodToGrams(f, it.estimated_grams) : { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
       totKcal += sc.kcal;
       totP += sc.protein_g;
+
+      const srcBadge = !f
+        ? `<span class="pill-tag warn" style="font-size:10px;padding:2px 6px;margin-left:4px">Kein DB-Treffer</span>`
+        : it.match_source === "open_food_facts_dach" || f.source === "open_food_facts"
+          ? `<span class="pill-tag ok" style="font-size:10px;padding:2px 6px;margin-left:4px">DE-Supermarkt ✓</span>`
+          : it.match_source === "user_cache"
+            ? `<span class="pill-tag accent" style="font-size:10px;padding:2px 6px;margin-left:4px">Favorit ✓</span>`
+            : `<span class="pill-tag" style="font-size:10px;padding:2px 6px;margin-left:4px">USDA Naturprodukt ✓</span>`;
+
+      const alts = Array.isArray(it.alternatives) ? it.alternatives : [];
+      const altPicker = f && alts.length > 0
+        ? `<select data-rev-alt="${i}" class="select-field" style="margin-top:5px;padding:4px 8px;font-size:11px;max-width:290px">
+            <option value="-1">✓ ${f.name} (${f.brand || "DE"} · ${Math.round(f.kcal_per_100g)} kcal/100g)</option>
+            ${alts.map((a, ai) => `<option value="${ai}">Wechseln: ${a.name} (${a.brand || "DE"} · ${Math.round(a.kcal_per_100g)} kcal/100g)</option>`).join("")}
+           </select>`
+        : "";
+
       return `
-      <div class="meal-row">
-        <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:600">${f ? f.name : it.name_de}
-            <span class="pill-tag ${f ? "" : "warn"}" style="font-size:10px;padding:2px 6px;margin-left:4px">${f ? `${Math.round((it.confidence || 0.85) * 100)}% Konfidenz` : "Kein DB-Treffer"}</span>
-          </div>
-          <div class="meal-meta">${f ? `${Math.round(sc.kcal)} kcal · P ${sc.protein_g}g · C ${sc.carbs_g}g · F ${sc.fat_g}g` : `<button class="btn-pill sm" data-rev-search="${i}" style="margin-top:4px;height:26px;font-size:11px">🔍 In Produktsuche suchen</button>`}</div>
+      <div class="meal-row" style="flex-wrap:wrap;gap:8px">
+        <div style="flex:1;min-width:190px">
+          <div style="font-size:13px;font-weight:600">${f ? f.name : it.name_de} ${srcBadge}</div>
+          <div class="meal-meta">${f
+            ? `${f.brand ? `${f.brand} · ` : ""}${Math.round(sc.kcal)} kcal · P ${sc.protein_g}g · C ${sc.carbs_g}g · F ${sc.fat_g}g ${it.unit !== "g" ? `· <strong>≈ ${it.estimated_grams} g</strong>` : ""}`
+            : `<button class="btn-pill sm" data-rev-search="${i}" style="margin-top:4px;height:26px;font-size:11px">🔍 In DE-Produktsuche suchen</button>`}</div>
+          ${altPicker}
         </div>
-        <input type="number" min="5" step="5" value="${it.estimated_grams}" data-rev-grams="${i}" class="input-field" style="width:82px;padding:6px 8px;text-align:right" />
-        <span style="font-size:12px;color:var(--text-muted)">g</span>
-        <button class="btn-pill sm" data-rev-del="${i}">✕</button>
+        <div style="display:flex;align-items:center;gap:5px">
+          <input type="number" min="0.25" step="any" value="${it.unit_amount}" data-rev-amt="${i}" class="input-field" style="width:68px;padding:6px 8px;text-align:right" />
+          <select data-rev-unit="${i}" class="select-field" style="width:auto;padding:6px 7px;font-size:12px">${buildUnitOptionsHtml(it.unit)}</select>
+          <button class="btn-pill sm" data-rev-search="${i}" title="Anderes Produkt suchen" style="padding:0 8px">🔍</button>
+          <button class="btn-pill sm" data-rev-del="${i}">✕</button>
+        </div>
       </div>`;
     })
     .join("");
 
   document.getElementById("reviewTotalsLabel").textContent = `Gesamt: ${Math.round(totKcal)} kcal · ${totP.toFixed(1)} g Protein`;
 
-  box.querySelectorAll("[data-rev-grams]").forEach((inp) => {
+  box.querySelectorAll("[data-rev-amt]").forEach((inp) => {
     inp.addEventListener("change", () => {
-      pendingReview.items[Number(inp.dataset.revGrams)].estimated_grams = Math.max(1, Number(inp.value) || 0);
+      const it = pendingReview.items[Number(inp.dataset.revAmt)];
+      it.unit_amount = Math.max(0.1, Number(inp.value) || 0.5);
+      const gPerU = estimateGramsPerUnit(it.name_de, it.unit, it.matched_food, it.ai_unit, it.ai_grams_per_unit);
+      it.estimated_grams = Math.max(1, Math.round(it.unit_amount * gPerU));
+      renderReviewPanel();
+    });
+  });
+  box.querySelectorAll("[data-rev-unit]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const it = pendingReview.items[Number(sel.dataset.revUnit)];
+      if (!it.ai_unit) {
+        it.ai_unit = it.unit;
+        it.ai_grams_per_unit = it.grams_per_unit;
+      }
+      const prevGrams = it.estimated_grams || 100;
+      it.unit = sel.value;
+      const gPerU = estimateGramsPerUnit(it.name_de, it.unit, it.matched_food, it.ai_unit, it.ai_grams_per_unit);
+      it.unit_amount = it.unit === "g" || it.unit === "ml"
+        ? Math.max(1, Math.round(prevGrams / gPerU))
+        : Math.max(0.5, Math.round((prevGrams / gPerU) * 2) / 2);
+      it.estimated_grams = Math.max(1, Math.round(it.unit_amount * gPerU));
+      renderReviewPanel();
+    });
+  });
+  box.querySelectorAll("[data-rev-alt]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const idx = Number(sel.dataset.revAlt);
+      const altIdx = Number(sel.value);
+      if (altIdx < 0) return;
+      const it = pendingReview.items[idx];
+      const prevFood = it.matched_food;
+      it.matched_food = it.alternatives[altIdx];
+      it.alternatives[altIdx] = prevFood;
       renderReviewPanel();
     });
   });
@@ -1153,7 +1312,8 @@ function wireEvents() {
     let logged = 0;
     for (const it of pendingReview.items) {
       if (it.matched_food) {
-        logFoodItem(it.matched_food, it.estimated_grams, it.confidence);
+        const portionTxt = it.unit && it.unit !== "g" ? `${it.unit_amount} ${it.unit}` : null;
+        logFoodItem(it.matched_food, it.estimated_grams, it.confidence, portionTxt);
         logged++;
       }
     }
@@ -1208,10 +1368,11 @@ function wireEvents() {
     const box = document.getElementById("universalSearchResults");
     if (!q) return showToast("Bitte Produktname oder Barcode eingeben.");
 
-    st.textContent = `Suche live nach "${q}" in Favoriten, Open Food Facts DE & USDA...`;
+    st.textContent = `Gemini analysiert "${q}" & sucht zuerst im deutschen Markt (Open Food Facts DACH)...`;
     box.innerHTML = "";
     const results = [];
     const seenKeys = new Set();
+    let aiIntent = null;
     const addUnique = (food, tag) => {
       if (!food || !food.name) return;
       const k = `${(food.external_id || "").toLowerCase()}|${food.name.toLowerCase()}`;
@@ -1245,24 +1406,24 @@ function wireEvents() {
           }
         }
       } else {
-        // 2. Server-side combined Open Food Facts DE + USDA search (zero CORS errors on iPhone Safari!)
+        // 2. Server-side Gemini-First + Open Food Facts DACH + clean USDA fallback!
         if (sb.isConnected()) {
           const sbData = await sb.invokeFunction("analyze-meal", {}, { method: "GET", query: `search=${encodeURIComponent(q)}` }).catch(() => null);
+          aiIntent = sbData?.ai_intent || null;
           const serverItems = sbData?.results || sbData?.foods || [];
           for (const item of serverItems) {
             const tag = item.source === "open_food_facts"
-              ? "Open Food Facts DE (Mikros n.d.)"
-              : (item.micro_completeness === "full" ? "USDA Mikros ✓" : "USDA ✓");
+              ? "DE-Supermarkt ✓"
+              : (item.micro_completeness === "full" ? "USDA Naturprodukt ✓" : "USDA Fallback");
             addUnique(item, tag);
           }
         } else {
-          // Offline / Logged-out browser fallback
           const offData = await fetch(
-            `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&cc=de&lc=de&search_simple=1&action=process&json=1&page_size=10`
-          ).then((r) => r.json()).catch(() => ({ products: [] }));
-          for (const p of offData?.products || []) {
-            if (p.product_name || p.product_name_de) {
-              addUnique(mapOffProductToFood(p), "Open Food Facts DE (Mikros n.d.)");
+            `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q + ' countries:("en:germany" OR "en:austria" OR "en:switzerland")')}&page_size=10&langs=de&sort_by=-unique_scans_n`
+          ).then((r) => r.json()).catch(() => ({ hits: [] }));
+          for (const p of offData?.hits || []) {
+            if (p.product_name) {
+              addUnique(mapOffProductToFood(p), "DE-Supermarkt ✓");
             }
           }
         }
@@ -1276,33 +1437,67 @@ function wireEvents() {
       return;
     }
 
-    st.textContent = `${results.length} Treffer gefunden — Grammzahl anpassen und mit 1 Klick loggen:`;
+    const defUnit = aiIntent?.suggested_unit && HOUSEHOLD_UNITS.some((u) => u.id === aiIntent.suggested_unit)
+      ? aiIntent.suggested_unit
+      : "g";
+    const aiLabel = aiIntent?.name_de
+      ? `KI-Analyse: <strong>${aiIntent.name_de}</strong> (${aiIntent.is_unprocessed_whole_food ? "Naturprodukt" : "DE-Supermarkt-Priorität"}) · `
+      : "";
+    st.innerHTML = `${aiLabel}${results.length} Treffer — Menge &amp; Einheit (g, ml, TL, EL, Scheibe, Cup) wählen und loggen:`;
+
     box.innerHTML = results
       .slice(0, 14)
-      .map(
-        (r, i) => `
+      .map((r, i) => {
+        const initAmt = defUnit !== "g"
+          ? (Number(aiIntent?.suggested_amount) || 1)
+          : Math.round(r.food.serving_default_g || 100);
+        const initGrams = Math.max(
+          1,
+          Math.round(initAmt * estimateGramsPerUnit(r.food.name, defUnit, r.food, aiIntent?.suggested_unit, aiIntent?.grams_per_unit))
+        );
+        return `
       <div class="meal-row" style="flex-wrap:wrap">
         <div style="flex:1;min-width:180px">
           <div style="font-size:13px;font-weight:600">${r.food.name}
-            <span class="pill-tag" style="font-size:10px;padding:2px 7px;margin-left:4px">${r.tag}</span>
+            <span class="pill-tag ${r.tag.includes("DE-Supermarkt") ? "ok" : ""}" style="font-size:10px;padding:2px 7px;margin-left:4px">${r.tag}</span>
           </div>
-          <div class="meal-meta">${r.food.brand || ""} · ${Math.round(r.food.kcal_per_100g)} kcal/100g · P ${r.food.protein_g}g · C ${r.food.carbs_g}g · F ${r.food.fat_g}g</div>
+          <div class="meal-meta">${r.food.brand || ""} · ${Math.round(r.food.kcal_per_100g)} kcal/100g · P ${r.food.protein_g}g · C ${r.food.carbs_g}g · F ${r.food.fat_g}g <span data-srch-eq="${i}" style="color:var(--accent);font-weight:600">${defUnit !== "g" ? `· ≈ ${initGrams} g` : ""}</span></div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="number" min="1" step="5" value="${Math.round(r.food.serving_default_g || 100)}" data-srch-g="${i}" class="input-field" style="width:74px;padding:6px 8px;text-align:right" />
-          <span style="font-size:11.5px;color:var(--text-muted)">g</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <input type="number" min="0.25" step="any" value="${initAmt}" data-srch-amt="${i}" class="input-field" style="width:66px;padding:6px 7px;text-align:right" />
+          <select data-srch-unit="${i}" class="select-field" style="width:auto;padding:6px 7px;font-size:12px">${buildUnitOptionsHtml(defUnit)}</select>
           <button class="btn-pill sm primary" data-srch-log="${i}">+ Loggen</button>
           <button class="btn-pill sm" data-srch-fav="${i}" title="Als Favorit speichern">★</button>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
 
+    const updateSearchEq = (idx) => {
+      const amt = Math.max(0.1, Number(box.querySelector(`[data-srch-amt="${idx}"]`)?.value) || 1);
+      const unit = box.querySelector(`[data-srch-unit="${idx}"]`)?.value || "g";
+      const g = Math.max(1, Math.round(amt * estimateGramsPerUnit(results[idx].food.name, unit, results[idx].food, aiIntent?.suggested_unit, aiIntent?.grams_per_unit)));
+      const eqEl = box.querySelector(`[data-srch-eq="${idx}"]`);
+      if (eqEl) eqEl.textContent = unit !== "g" ? `· ≈ ${g} g` : "";
+      return { amt, unit, grams: g };
+    };
+
+    box.querySelectorAll("[data-srch-unit]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.srchUnit);
+        const amtEl = box.querySelector(`[data-srch-amt="${idx}"]`);
+        if (amtEl) amtEl.value = String(defaultAmountForUnit(sel.value, results[idx].food.serving_default_g || 100));
+        updateSearchEq(idx);
+      });
+    });
+    box.querySelectorAll("[data-srch-amt]").forEach((inp) => {
+      inp.addEventListener("input", () => updateSearchEq(Number(inp.dataset.srchAmt)));
+    });
     box.querySelectorAll("[data-srch-log]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.srchLog);
-        const grams = Number(box.querySelector(`[data-srch-g="${idx}"]`)?.value) || 100;
-        logFoodItem(results[idx].food, grams, 1.0);
+        const { amt, unit, grams } = updateSearchEq(idx);
+        logFoodItem(results[idx].food, grams, 1.0, unit !== "g" ? `${amt} ${unit}` : null);
       });
     });
     box.querySelectorAll("[data-srch-fav]").forEach((btn) => {
