@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T11:05:54.234Z",
+  "updated_at": "2026-12-28T11:06:02.776Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -970,6 +970,7 @@
     "wa-7248758": "feasible",
     "dlv-pfungstadt-flutlicht-2027": "hidden",
     "wa-7250706": "feasible",
-    "wa-7249927": "feasible"
+    "wa-7249927": "feasible",
+    "wa-7249410": "hidden"
   }
 }
