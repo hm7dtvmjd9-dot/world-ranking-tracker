@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T11:05:21.071Z",
+  "updated_at": "2026-12-28T11:05:54.234Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -572,7 +572,7 @@
     "wa-7249274": "hidden",
     "wa-7249276": "hidden",
     "wa-7249324": "hidden",
-    "wa-7249342": "none",
+    "wa-7249342": "hidden",
     "wa-7249343": "hidden",
     "wa-7249345": "hidden",
     "wa-7249349": "hidden",
@@ -591,7 +591,7 @@
     "wa-7249396": "hidden",
     "wa-7249397": "hidden",
     "wa-7249404": "hidden",
-    "wa-7249411": "none",
+    "wa-7249411": "hidden",
     "wa-7249414": "hidden",
     "wa-7249417": "hidden",
     "wa-7249420": "hidden",
@@ -965,6 +965,11 @@
     "wa-7248757": "feasible",
     "wa-7248756": "feasible",
     "wa-7249819": "feasible",
-    "wa-7249596": "watchlist"
+    "wa-7249596": "watchlist",
+    "wa-7249713": "watchlist",
+    "wa-7248758": "feasible",
+    "dlv-pfungstadt-flutlicht-2027": "hidden",
+    "wa-7250706": "feasible",
+    "wa-7249927": "feasible"
   }
 }
