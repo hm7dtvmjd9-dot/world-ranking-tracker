@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:57:18.461Z",
+  "updated_at": "2026-12-28T10:57:34.994Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -905,6 +905,8 @@
     "wa-7248769": "feasible",
     "wa-7248771": "feasible",
     "dlv-berlin-istaf-outdoor-2027": "feasible",
-    "wa-7247557": "hidden"
+    "wa-7247557": "hidden",
+    "wa-7249691": "hidden",
+    "wa-7250261": "hidden"
   }
 }
