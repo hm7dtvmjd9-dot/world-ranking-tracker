@@ -109,11 +109,12 @@ def fetch_tour_events_graphql(season, group_id, tour_name):
         print(f"⚠️ Error fetching {tour_name} ({season}): {e}")
         return []
 
-def fetch_master_calendar_with_results(start_date="2026-08-01", end_date="2026-12-31"):
+def fetch_master_calendar_with_results(start_date="2026-08-01", end_date="2027-09-30"):
     """Fetches all Track & Field (disciplineId: 5) competitions from the World Athletics Master Calendar
     that have official results published (hideCompetitionsWithNoResults: true)."""
     all_ev = []
-    for offset in range(0, 500, 100):
+    offset = 0
+    while True:
         query = f'''query {{
           getCalendarEvents(startDate: "{start_date}", endDate: "{end_date}", disciplineId: 5, hideCompetitionsWithNoResults: true, limit: 100, offset: {offset}) {{
             hits
@@ -140,14 +141,15 @@ def fetch_master_calendar_with_results(start_date="2026-08-01", end_date="2026-1
                 data = json.loads(resp.read().decode("utf-8"))
                 cal = data.get("data", {}).get("getCalendarEvents", {})
                 batch = cal.get("results") or []
-                hits = cal.get("hits") or 0
+                hits = int(cal.get("hits") or 0)
                 for ev in batch:
                     cg = (ev.get("competitionGroup") or "").lower()
                     if any(x in cg for x in ["u20", "u18", "combined events", "race walking", "road", "cross country", "mountain"]):
                         continue
                     ev["tour_type"] = ev.get("competitionGroup") or "World Athletics Master Calendar"
                     all_ev.append(ev)
-                if offset + 100 >= hits or not batch:
+                offset += 100
+                if offset >= hits or not batch or offset >= 1500:
                     break
         except Exception as e:
             print(f"⚠️ Error fetching Master Calendar results offset {offset}: {e}")

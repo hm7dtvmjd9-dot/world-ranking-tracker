@@ -14,6 +14,8 @@
 const VenuesModule = (() => {
   const STATUS_STORAGE_KEY = 'athletics_intel_user_meeting_statuses';
   const STATUS_UPDATED_AT_KEY = 'athletics_intel_user_meeting_statuses_updated_at';
+  const CUSTOM_TOP_VENUES_KEY = 'luka_custom_top_venues_v1';
+  const VIEWED_RESULTS_KEY = 'luka_viewed_season_results_v1';
   const GH_SYNC_TOKEN_KEY = 'luka_gh_triage_pat_v1';
   const GH_AUTO_SYNC_KEY = 'luka_gh_triage_autosync_v1';
   const GH_REPO_API = 'https://api.github.com/repos/hm7dtvmjd9-dot/world-ranking-tracker/contents/data/meeting_triage_state.json';
@@ -34,8 +36,22 @@ const VenuesModule = (() => {
   let histCategoryFilter = 'ALL';
   let histYearFilter = 'ALL';
   let histSortBy = 'date_desc';
+  let histOnlyOver8m = false;
   let histLimit = 45;
   let expandedHistCompName = null;
+
+  const DEFAULT_TOP_VENUES = [
+    { id: 'venue-bad-langensalza', name: 'Bad Langensalza', country: 'GER', typical_window: 'Mai / Juni', notes: 'TMP-Weitsprung-Meeting', keywords: ['bad langensalza', 'langensalza'] },
+    { id: 'venue-pezenas', name: 'Pézenas', country: 'FRA', typical_window: 'Mai / Juni', notes: 'Meeting National de Pézenas', keywords: ['pezenas', 'pézenas'] },
+    { id: 'venue-guadalajara', name: 'Guadalajara', country: 'ESP', typical_window: 'Juni', notes: 'Reunión Internacional Ciudad de Guadalajara (~680m)', keywords: ['guadalajara'] },
+    { id: 'venue-sestriere', name: 'Sestriere', country: 'ITA', typical_window: 'Juni – August', notes: 'Höhenlage ~2.035m (Meeting dei Record)', keywords: ['sestriere'] },
+    { id: 'venue-castellon', name: 'Castellón', country: 'ESP', typical_window: 'Ende Mai – Juli', notes: 'GP Diputación Castellón', keywords: ['castellon', 'castellón', 'castello'] },
+    { id: 'venue-rhede', name: 'Rhede', country: 'GER', typical_window: 'Juni', notes: 'Int. LAZ Meeting Rhede', keywords: ['rhede'] },
+    { id: 'venue-wiesbaden', name: 'Wiesbaden', country: 'GER', typical_window: 'Mai', notes: 'WI jump! / Wiesbadener Sprung-Meeting', keywords: ['wiesbaden'] },
+    { id: 'venue-inneringen', name: 'Inneringen', country: 'GER', typical_window: 'Juli', notes: 'Schloßberg-Weitsprungmeeting (8,14m PB!)', keywords: ['inneringen'] },
+    { id: 'venue-kifissia', name: 'Kifissia (Athen)', country: 'GRE', typical_window: 'Mai / Juni', notes: 'Kifisia Jump / Kallithea (Kat. C)', keywords: ['kifisia', 'kifissia', 'kallithea', 'filothei'] },
+    { id: 'venue-salamanca', name: 'Salamanca', country: 'ESP', typical_window: 'Anfang Juni', notes: 'Trofeo Ciudad de Salamanca (~800m)', keywords: ['salamanca'] }
+  ];
 
   // --- Universal Category Color Helper ---
   function getCategoryColorSpec(cat, tier, name) {
@@ -157,11 +173,44 @@ const VenuesModule = (() => {
 
   const CAT_D_OR_ABOVE = new Set(['OW', 'GL', 'GW', 'DF', 'A', 'B', 'C', 'D']);
 
+  function getTopJumpVenuesList() {
+    const base = (window.App && window.App.state && window.App.state.topJumpVenues && Array.isArray(window.App.state.topJumpVenues.venues))
+      ? window.App.state.topJumpVenues.venues
+      : DEFAULT_TOP_VENUES;
+    let custom = [];
+    try {
+      custom = JSON.parse(localStorage.getItem(CUSTOM_TOP_VENUES_KEY) || '[]');
+      if (!Array.isArray(custom)) custom = [];
+    } catch (_) { custom = []; }
+    const seen = new Set(base.map(v => (v.id || v.name || '').toLowerCase()));
+    const merged = [...base];
+    custom.forEach(cv => {
+      const k = (cv.id || cv.name || '').toLowerCase();
+      if (k && !seen.has(k)) {
+        seen.add(k);
+        merged.push({ ...cv, isCustom: true });
+      }
+    });
+    return merged;
+  }
+
+  function isTopJumpVenueMatch(m) {
+    if (!m) return false;
+    const hay = `${m.name || ''} ${m.city || ''} ${m.venue || ''}`.toLowerCase();
+    const mcnt = String(m.country || '').toUpperCase().trim();
+    return getTopJumpVenuesList().some(v => {
+      const kws = (v.keywords || [v.name]).map(k => String(k || '').toLowerCase()).filter(Boolean);
+      const vcnt = String(v.country || '').toUpperCase().trim();
+      return kws.some(kw => hay.includes(kw)) && (!vcnt || !mcnt || vcnt === mcnt);
+    });
+  }
+
   function getMeetingBestHistMark(m) {
     if (!m) return 0;
     const histEds = m.historicalEditions || [];
     const fromHist = histEds.length > 0 ? Math.max(...histEds.map(h => Number(h.best_mark || 0))) : 0;
-    return Math.max(fromHist, Number(m.best_mark || 0));
+    const fromTop = (m.topHistoricalMarks || []).length > 0 ? Math.max(...m.topHistoricalMarks.map(x => Number(x || 0))) : 0;
+    return Math.max(fromHist, fromTop, Number(m.best_mark || 0));
   }
 
   function isBelowDSuggestion(m) {
@@ -169,6 +218,19 @@ const VenuesModule = (() => {
     const cat = String(m.category || '').toUpperCase().trim();
     if (CAT_D_OR_ABOVE.has(cat)) return false;
     return getMeetingBestHistMark(m) > 8.00;
+  }
+
+  function getPosteingangReasons(m) {
+    if (!m) return [];
+    const reasons = [];
+    const cat = String(m.category || '').toUpperCase().trim();
+    const cnt = String(m.country || '').toUpperCase().trim();
+    const bestHist = getMeetingBestHistMark(m);
+    if (CAT_D_OR_ABOVE.has(cat)) reasons.push(`Kat. ${cat}`);
+    if (cnt === 'GER') reasons.push('🇩🇪 GER');
+    if (bestHist > 8.00) reasons.push(`🔥 >8m (${bestHist.toFixed(2)}m)`);
+    if (isTopJumpVenueMatch(m)) reasons.push('🚀 Top-Ort');
+    return reasons;
   }
 
   function getEffectiveStatus(m, statuses) {
@@ -179,17 +241,84 @@ const VenuesModule = (() => {
     if (isDefaultGoalChampionship(m)) return 'goal';
 
     const cat = String(m.category || '').toUpperCase().trim();
+    const cnt = String(m.country || '').toUpperCase().trim();
     const bestHist = getMeetingBestHistMark(m);
 
-    // Regel: Alles ab Kat. D automatisch "Interessant" ('feasible'),
-    // AUSSER es gibt keine Historie > 7.70m -> 'hidden' (Irrelevant).
-    if (CAT_D_OR_ABOVE.has(cat)) {
-      if (bestHist > 7.70) return 'feasible';
-      return 'hidden';
+    // Neue Triage-Regel (v10.6):
+    // - "🔵 Interessant" ('feasible') NUR auf manuelle Bestätigung (NIEMALS automatisch!)
+    // - Alles ab Kat. D+ ODER Wettkämpfe in Deutschland (GER) ODER Historie > 8,00m ODER Top-Sprunganlagen -> 📥 Posteingang ('none')
+    // - Alles andere -> automatisch 🔴 Irrelevant ('hidden')
+    if (CAT_D_OR_ABOVE.has(cat) || cnt === 'GER' || bestHist > 8.00 || isTopJumpVenueMatch(m)) {
+      return 'none';
     }
-    // Regel: Alles unter Kat. D (E/F/...) nur auf Vorschlag "Interessant", wenn Historie > 8.00m.
-    if (bestHist > 8.00) return 'feasible';
     return 'hidden';
+  }
+
+  function getViewedResultsSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(VIEWED_RESULTS_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function getCompUniqueKey(c) {
+    return `${c.iso_date || c.date || ''}::${(c.name || '').toLowerCase().trim()}`;
+  }
+
+  function markResultViewed(comp) {
+    if (!comp) return;
+    const set = getViewedResultsSet();
+    const key = getCompUniqueKey(comp);
+    if (!set.has(key)) {
+      set.add(key);
+      const arr = Array.from(set).slice(-300);
+      try { localStorage.setItem(VIEWED_RESULTS_KEY, JSON.stringify(arr)); } catch (_) {}
+      if (window.CloudSync && CloudSync.isSignedIn()) {
+        CloudSync.pushDebounced('__sync_viewed_results_v1__', arr, 1200);
+      }
+      if (window.App && window.App.state) {
+        renderSeasonResultsAlertsCard(window.App.state);
+      }
+    }
+  }
+
+  function addCustomTopVenue() {
+    const name = prompt('🚀 Neuen Top-Sprungort hinzufügen (Stadt / Meeting-Ort, z.B. „Weinheim“ oder „Athen“):');
+    if (!name || !name.trim()) return;
+    const country = (prompt('Landescode (3 Buchstaben, z.B. GER, ESP, ITA, FRA, GRE — leer = beliebig):', 'GER') || '').trim().toUpperCase();
+    const notes = (prompt('Kurze Notiz zur Anlage (optional, z.B. schnelle Bahn / Höhe / Wind):', '') || '').trim();
+    const clean = name.trim();
+    const newObj = {
+      id: 'venue-custom-' + Date.now(),
+      name: clean,
+      country: country || '',
+      typical_window: 'Saison',
+      notes: notes || 'Manuell hinzugefügte Top-Sprunganlage',
+      keywords: [clean.toLowerCase()],
+      isCustom: true
+    };
+    let custom = [];
+    try { custom = JSON.parse(localStorage.getItem(CUSTOM_TOP_VENUES_KEY) || '[]'); } catch (_) {}
+    if (!Array.isArray(custom)) custom = [];
+    custom.push(newObj);
+    try { localStorage.setItem(CUSTOM_TOP_VENUES_KEY, JSON.stringify(custom)); } catch (_) {}
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      CloudSync.pushDebounced('__sync_top_venues_v1__', custom, 800);
+    }
+    if (window.App && window.App.state) render(window.App.state);
+  }
+
+  function removeCustomTopVenue(venueId) {
+    let custom = [];
+    try { custom = JSON.parse(localStorage.getItem(CUSTOM_TOP_VENUES_KEY) || '[]'); } catch (_) {}
+    custom = (Array.isArray(custom) ? custom : []).filter(v => v.id !== venueId);
+    try { localStorage.setItem(CUSTOM_TOP_VENUES_KEY, JSON.stringify(custom)); } catch (_) {}
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      CloudSync.pushDebounced('__sync_top_venues_v1__', custom, 800);
+    }
+    if (window.App && window.App.state) render(window.App.state);
   }
 
   function getMeetingStatus(id) {
@@ -219,6 +348,14 @@ const VenuesModule = (() => {
             statuses: sbRec.payload.data,
             updated_at: sbRec.updated_at || sbRec.payload.updated_at || ''
           };
+        }
+        const tvRec = await CloudSync.pull('__sync_top_venues_v1__');
+        if (tvRec && tvRec.payload && Array.isArray(tvRec.payload.data)) {
+          localStorage.setItem(CUSTOM_TOP_VENUES_KEY, JSON.stringify(tvRec.payload.data));
+        }
+        const vrRec = await CloudSync.pull('__sync_viewed_results_v1__');
+        if (vrRec && vrRec.payload && Array.isArray(vrRec.payload.data)) {
+          localStorage.setItem(VIEWED_RESULTS_KEY, JSON.stringify(vrRec.payload.data));
         }
       } catch (_) {}
     }
@@ -645,23 +782,85 @@ const VenuesModule = (() => {
       ? movers.slice(0, 4).map(mv => `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px]">${mv.name} (${mv.country}): #${mv.rank} (${mv.delta_score >= 0 ? '+' : ''}${mv.delta_score} Pkt)</span>`).join(' ')
       : `<span class="text-slate-400 text-[10px]">${wb.ranking_diff_summary || 'Off-Season: 0 Top-100 Änderungen'}</span>`;
 
-    const calChangesHtml = (calDiff.notable_added && calDiff.notable_added.length > 0)
-      ? `<div class="text-[10px] text-amber-300">🆕 Kalender-Diff: +${calDiff.added_count || 0} neu (${calDiff.notable_added.slice(0, 3).map(x => `${x.name} [${x.category}]`).join(', ')}) • -${calDiff.removed_count || 0} entfernt • ${calDiff.category_changed_count || 0} Kat.-Updates</div>`
-      : `<div class="text-[10px] text-slate-400">${calDiff.summary_text || `Bereinigter Kalender (${calDiff.total_kept || upcoming.length} Events)`}</div>`;
+    const removedList = calDiff.notable_removed || [];
+    const dateChangesList = calDiff.date_changes || [];
+    const catChangesList = calDiff.category_changes || [];
+    const topVenueAlerts = calDiff.top_venue_alerts || [];
 
-    // Interactive Weekly Meeting Triage Checklist (newly scraped + top unsorted meetings)
+    const calChangesHtml = `
+      <div class="text-[10px] text-amber-300 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>📡 Kalender-Diff:</span>
+        <span class="text-emerald-300 font-bold">+${calDiff.added_count || 0} neu</span>
+        <span>•</span>
+        <span class="text-rose-300 font-bold">-${calDiff.removed_count || 0} entfernt</span>
+        <span>•</span>
+        <span class="text-cyan-300 font-bold">${calDiff.date_changed_count || dateChangesList.length} Datums-Änderungen</span>
+        <span>•</span>
+        <span class="text-amber-300 font-bold">${calDiff.category_changed_count || catChangesList.length} Kat.-Updates</span>
+      </div>
+    `;
+
+    const topVenueAlertsHtml = topVenueAlerts.length > 0 ? `
+      <div class="bg-emerald-950/50 border border-emerald-600/50 rounded-lg p-2 space-y-1 text-[10.5px]">
+        <div class="font-black text-emerald-300 uppercase">🚀 Top-Sprunganlagen Updates diese Woche:</div>
+        ${topVenueAlerts.map(a => `<div class="text-slate-200">${a}</div>`).join('')}
+      </div>
+    ` : '';
+
+    const dateChangesHtml = dateChangesList.length > 0 ? `
+      <div class="bg-cyan-950/40 border border-cyan-700/50 rounded-lg p-2 space-y-1 text-[10.5px]">
+        <div class="font-black text-cyan-300 uppercase">📅 Geänderte Meeting-Termine (${dateChangesList.length}):</div>
+        ${dateChangesList.slice(0, 12).map(dc => `
+          <div class="flex items-center justify-between gap-2 text-slate-200">
+            <span class="truncate">${getCategoryBadgeHtml(dc.category, '', dc.name, true)} <strong class="ml-1">${dc.name}</strong> (${dc.city || dc.country || ''})</span>
+            <span class="shrink-0 font-mono text-amber-300">${dc.old_display || fmtIso(dc.old_date)} ➔ <strong class="text-cyan-300">${dc.new_display || fmtIso(dc.new_date)}</strong></span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const removedMeetingsHtml = removedList.length > 0 ? `
+      <div class="bg-rose-950/40 border border-rose-700/50 rounded-lg p-2 space-y-1 text-[10.5px]">
+        <div class="font-black text-rose-300 uppercase">🗑️ Aus dem Kalender entfernte Meetings (${calDiff.removed_count || removedList.length}):</div>
+        ${removedList.slice(0, 12).map(rm => `
+          <div class="flex items-center justify-between gap-2 text-slate-300">
+            <span class="truncate line-through">${rm.name} (${rm.city || ''} ${rm.country || ''})</span>
+            <span class="shrink-0 text-rose-300">${rm.displayDate || fmtIso(rm.date)} • Kat. ${rm.category || '?'}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const catChangesHtml = catChangesList.length > 0 ? `
+      <div class="bg-amber-950/40 border border-amber-700/50 rounded-lg p-2 space-y-1 text-[10.5px]">
+        <div class="font-black text-amber-300 uppercase">🏷️ Kategorie-Updates (${catChangesList.length}):</div>
+        ${catChangesList.slice(0, 10).map(cc => `
+          <div class="flex items-center justify-between gap-2 text-slate-200">
+            <span class="truncate"><strong>${cc.name}</strong> (${fmtIso(cc.date)})</span>
+            <span class="shrink-0 text-amber-300">Kat. ${cc.from} ➔ <strong>Kat. ${cc.to}</strong></span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    // Interactive Weekly Meeting Triage Checklist (newly scraped + Posteingang meetings)
     const allMeetings = (state.calendarData && state.calendarData.meetings) || [];
     const statuses = getUserStatuses();
     const addedList = (calDiff.notable_added || []).filter(x => x.id);
     const addedIds = new Set(addedList.map(x => x.id));
-    const unsortedMeetings = allMeetings.filter(m => getEffectiveStatus(m, statuses) === 'none' && !addedIds.has(m.id));
-    const triageAddedDone = addedList.filter(x => getEffectiveStatus(allMeetings.find(m => m.id === x.id) || x, statuses) !== 'none').length;
+    const unsortedMeetings = allMeetings.filter(m => getEffectiveStatus(m, statuses) === 'none');
+    const addedRelevant = addedList.filter(x => {
+      const full = allMeetings.find(m => m.id === x.id) || x;
+      return getEffectiveStatus(full, statuses) !== 'hidden';
+    });
+    const triageAddedDone = addedRelevant.filter(x => getEffectiveStatus(allMeetings.find(m => m.id === x.id) || x, statuses) !== 'none').length;
 
-    const addedTriageRowsHtml = addedList.length > 0
-      ? addedList.map(m => {
-          const full = allMeetings.find(x => x.id === m.id) || m;
+    const addedTriageRowsHtml = addedRelevant.length > 0
+      ? addedRelevant.slice(0, 20).map(m => {
+          const full = allMeetings.find(x => m.id === m.id) || m;
           const st = getEffectiveStatus(full, statuses);
           const done = st !== 'none';
+          const reasons = getPosteingangReasons(full);
           return `
             <div class="bg-slate-950 border ${done ? 'border-emerald-700/60' : 'border-amber-500/60'} rounded-lg p-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-[11px]">
               <div class="min-w-0 space-y-0.5">
@@ -670,6 +869,7 @@ const VenuesModule = (() => {
                   ${getCategoryBadgeHtml(m.category, m.tier, m.name, true)}
                   <strong class="text-white truncate">${m.name}</strong>
                   <span class="text-slate-400 shrink-0">${m.displayDate || fmtIso(m.date)} • ${m.city || ''} (${m.country || ''})</span>
+                  ${reasons.length ? `<span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 text-[9px]">${reasons.join(' · ')}</span>` : ''}
                 </div>
                 ${renderFacilityResultsBadge(full)}
               </div>
@@ -677,9 +877,9 @@ const VenuesModule = (() => {
             </div>
           `;
         }).join('')
-      : `<div class="text-[11px] text-slate-400 font-sans">Diese Woche keine neu hinzugefügten Meetings seit dem letzten Diff (${unsortedMeetings.length} unsortierte Meetings noch offen im Kalender).</div>`;
+      : `<div class="text-[11px] text-slate-400 font-sans">Keine neuen relevanten Meetings seit dem letzten Diff (${unsortedMeetings.length} im Posteingang offen).</div>`;
 
-    const quickUnsortedRowsHtml = unsortedMeetings.slice(0, 12).map(m => `
+    const quickUnsortedRowsHtml = unsortedMeetings.filter(m => !addedIds.has(m.id)).slice(0, 12).map(m => `
       <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-[11px]">
         <div class="min-w-0 space-y-0.5">
           <div class="flex items-center gap-2 flex-wrap">
@@ -693,22 +893,27 @@ const VenuesModule = (() => {
       </div>
     `).join('');
 
+    const totalChanges = (calDiff.added_count || 0) + (calDiff.removed_count || 0) + (calDiff.date_changed_count || dateChangesList.length) + (calDiff.category_changed_count || catChangesList.length);
+
     el.innerHTML = `
-      <details class="w-full" open>
-        <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
+      <details class="w-full">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-base">🗞️</span>
             <span class="font-black text-emerald-400 uppercase tracking-wider text-xs font-mono">
-              SCRAPER- &amp; RANKING-DIFF BRIEFING (STAND: ${standStr})
+              WEEKLY BRIEFING &amp; KALENDER-DIFF (${standStr})
             </span>
             <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
-              Luka: #${luka.rank || 69} Welt (${(luka.score || 1144).toLocaleString('de-DE')} Pkt) • #${luka.eu_rank || 26} Europa • #${luka.ger_rank || 4} GER
+              #${luka.rank || 69} Welt (${(luka.score || 1144).toLocaleString('de-DE')} Pkt)
+            </span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${totalChanges > 0 ? 'bg-cyan-950 text-cyan-300 border border-cyan-700' : 'bg-slate-900 text-slate-400 border border-slate-700'}">
+              +${calDiff.added_count || 0} / -${calDiff.removed_count || 0} / ${dateChangesList.length} Datum
             </span>
             <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${unsortedMeetings.length > 0 ? 'bg-amber-950 text-amber-300 border border-amber-700' : 'bg-slate-900 text-slate-400 border border-slate-700'}">
-              📥 ${addedList.length} neu • ${unsortedMeetings.length} unsortiert
+              📥 ${unsortedMeetings.length} Posteingang
             </span>
           </div>
-          <span class="text-[10px] text-slate-400 font-mono">Ein-/Ausklappen ▾</span>
+          <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
         </summary>
         <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5 font-mono text-xs">
           <p class="text-[11px] text-slate-300 font-sans leading-relaxed">
@@ -719,19 +924,24 @@ const VenuesModule = (() => {
             ${calChangesHtml}
           </div>
 
+          ${topVenueAlertsHtml}
+          ${dateChangesHtml}
+          ${removedMeetingsHtml}
+          ${catChangesHtml}
+
           <!-- Interactive Weekly Meeting Triage Checklist -->
           <div class="bg-slate-950/80 border border-amber-500/40 rounded-xl p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] font-black text-amber-300 uppercase">✅ WÖCHENTLICHE MEETING-CHECKLISTE (NEU &amp; UNSORTIERT)</span>
-                ${addedList.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-900 border border-slate-700 text-emerald-300">${triageAddedDone}/${addedList.length} neue abgehakt</span>` : ''}
+                <span class="text-[11px] font-black text-amber-300 uppercase">📥 POSTEINGANG &amp; NEUE MEETINGS (KAT. D+, GER, &gt;8M)</span>
+                ${addedRelevant.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-900 border border-slate-700 text-emerald-300">${triageAddedDone}/${addedRelevant.length} neue triagiert</span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button onclick="VenuesModule.hideOverseasNonChampionship()" class="px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-[10px] font-bold">
                   🌎 Übersee (ohne WM/EM/DL) = 🔴 Irrelevant
                 </button>
                 <button onclick="VenuesModule.setStatusFilter('UNSORTED')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-[10px] font-bold">
-                  📥 Alle ${unsortedMeetings.length} Unsortierten im Kalender anzeigen
+                  📥 Alle ${unsortedMeetings.length} im Posteingang öffnen
                 </button>
               </div>
             </div>
@@ -739,7 +949,7 @@ const VenuesModule = (() => {
             ${unsortedMeetings.length > 0 ? `
               <details class="pt-1 border-t border-slate-800/80">
                 <summary class="cursor-pointer text-[10px] text-cyan-300 font-bold hover:underline">
-                  ⚡ Schnell-Checkliste: nächste ${Math.min(10, unsortedMeetings.length)} unsortierte Kalender-Meetings direkt einsortieren (gesamt ${unsortedMeetings.length}) ▾
+                  ⚡ Schnell-Triage: weitere Posteingang-Meetings direkt einsortieren (gesamt ${unsortedMeetings.length}) ▾
                 </summary>
                 <div class="mt-2 space-y-1.5">${quickUnsortedRowsHtml}</div>
               </details>
@@ -748,13 +958,212 @@ const VenuesModule = (() => {
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <span class="text-[10px] font-bold text-amber-400 uppercase block">🏆 Abgeschlossene Wettkämpfe (ab 05.12.2026) &amp; Top-100 Ergebnisse:</span>
-              ${recentHtml || '<span class="text-slate-500 text-[11px]">Erste Hallen-Wettkämpfe starten am 05.12.2026 — ab dann werden Ergebnisse wöchentlich automatisch gezogen.</span>'}
+              <span class="text-[10px] font-bold text-amber-400 uppercase block">🏆 Aktuelle Saison-Ergebnisse (Klick = Alle Plätze):</span>
+              ${recentHtml || '<span class="text-slate-500 text-[11px]">Ab Saisonstart werden Ergebnisse wöchentlich automatisch gezogen.</span>'}
             </div>
             <div class="space-y-1.5">
               <span class="text-[10px] font-bold text-cyan-400 uppercase block">📅 Nächste Schlüssel-Termine (Saison 2026/27):</span>
               ${upcomingHtml}
             </div>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  // --- Season Results Notifications & Full-Places Popup Feed (Saison 2026/27) ---
+  function buildCompClassifier(state) {
+    const calendarMeets = (state.calendarData && state.calendarData.meetings) || [];
+    const statuses = getUserStatuses();
+    const statusByName = new Map();
+    const statusByWaId = new Map();
+    calendarMeets.forEach(m => {
+      const st = getEffectiveStatus(m, statuses);
+      if (m.wa_id) statusByWaId.set(String(m.wa_id), st);
+      if (m.name) statusByName.set(m.name.toLowerCase().trim(), st);
+      (m.historicalEditions || []).forEach(h => {
+        if (h.name) statusByName.set(h.name.toLowerCase().trim(), st);
+      });
+    });
+
+    return function classifyComp(c) {
+      if (c.wa_id && statusByWaId.has(String(c.wa_id))) {
+        return statusByWaId.get(String(c.wa_id));
+      }
+      const mapped = statusByName.get((c.name || '').toLowerCase().trim());
+      if (mapped) return mapped;
+      const cat = String(c.category || '').toUpperCase().trim();
+      const mark = Number(c.best_mark || 0);
+      const hay = `${c.name || ''} ${c.venue || ''}`.toLowerCase();
+      const isGer = hay.includes('(ger)') || hay.includes('deutsch');
+      if (CAT_D_OR_ABOVE.has(cat) || isGer || mark > 8.00) return 'none';
+      return 'hidden';
+    };
+  }
+
+  function renderSeasonResultsAlertsCard(state) {
+    const el = document.getElementById('seasonResultsAlertsCard');
+    if (!el) return;
+    const db = state.competitionsDatabase;
+    const allComps = (db && db.competitions) ? db.competitions : [];
+    const classifyComp = buildCompClassifier(state);
+    const viewedSet = getViewedResultsSet();
+
+    // Alle abgeschlossenen Saison-Wettkämpfe ab 01.12.2026 (bzw. Fallback letzte 60 Tage):
+    // 1) Jeder Wettkampf, der NICHT in 'hidden' (Irrelevant) ist
+    // 2) Jeder Wettkampf IN 'hidden' (Irrelevant), bei dem jemand >= 8,00 m gesprungen ist!
+    const seasonComps = allComps.filter(c => {
+      const iso = String(c.iso_date || '');
+      if (iso < '2026-11-15') return false;
+      const st = classifyComp(c);
+      const mark = Number(c.best_mark || 0);
+      const isStandoutIrrelevant = (st === 'hidden' && mark >= 8.00);
+      const isNotIrrelevant = (st !== 'hidden');
+      if (!isNotIrrelevant && !isStandoutIrrelevant) return false;
+      c._effStatus = st;
+      c._isStandoutIrrelevant = isStandoutIrrelevant;
+      return true;
+    }).sort((a, b) => String(b.iso_date || '').localeCompare(String(a.iso_date || '')));
+
+    const unreadCount = seasonComps.filter(c => !viewedSet.has(getCompUniqueKey(c))).length;
+    const fmtIso = (iso) => {
+      const p = String(iso || '').split('-');
+      return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : (iso || '-');
+    };
+
+    const itemsHtml = seasonComps.length > 0
+      ? seasonComps.slice(0, 25).map(c => {
+          const enc = encodeURIComponent(c.name);
+          const isNew = !viewedSet.has(getCompUniqueKey(c));
+          const res = c.results || [];
+          const winner = res[0] ? `${res[0].athlete} (${res[0].country || '-'}) ${res[0].mark}m` : (c.best_mark ? `${Number(c.best_mark).toFixed(2)}m` : '-');
+          return `
+            <div onclick="RankingsModule.openCompetitionResultsModal('${enc}')" class="cursor-pointer bg-slate-950 hover:bg-slate-800/80 border ${isNew ? 'border-amber-500/60' : 'border-slate-800'} rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono transition-all">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${isNew ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-slate-950 font-black text-[9px]">NEU</span>' : ''}
+                  ${getCategoryBadgeHtml(c.category, c.tour_label, c.name, true)}
+                  ${c._isStandoutIrrelevant ? '<span class="px-1.5 py-0.2 rounded bg-rose-950 text-amber-300 border border-amber-500/50 text-[9px] font-black">🔥 ≥8m aus Irrelevant</span>' : ''}
+                  <strong class="text-white font-sans text-xs truncate">${c.name}</strong>
+                </div>
+                <div class="text-[10px] text-slate-400">
+                  📅 ${fmtIso(c.iso_date)} • Sieger: <strong class="text-emerald-400">${winner}</strong> • Alle ${res.length} Plätze
+                </div>
+              </div>
+              <button class="shrink-0 px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-black text-[10px]">
+                📋 Alle ${res.length} Plätze öffnen ↗
+              </button>
+            </div>
+          `;
+        }).join('')
+      : `<div class="text-[11px] text-slate-400 font-sans">Noch keine abgeschlossenen Saison-Wettkämpfe 2026/27 mit Ergebnissen. Sobald Wettkämpfe stattfinden, erscheinen hier automatisch alle Plätze als Popup.</div>`;
+
+    el.innerHTML = `
+      <details class="bg-slate-900 border ${unreadCount > 0 ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3.5 shadow-sm font-mono">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base">🔔</span>
+            <span class="text-xs sm:text-sm font-black text-white uppercase tracking-wider">SAISON-ERGEBNISSE 2026/27 (ALLE PLÄTZE POPUP)</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950 text-cyan-300 border border-slate-700">${seasonComps.length} Wettkämpfe</span>
+            ${unreadCount > 0 ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500 text-slate-950">🆕 ${unreadCount} neu</span>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="event.stopPropagation(); VenuesModule.setViewMode('results')" class="px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-amber-300 text-[10px] font-bold">
+              🔍 Ergebnis-Datenbank öffnen
+            </button>
+            <span class="text-[10px] text-slate-400">Aufklappen ▾</span>
+          </div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
+          <p class="text-[11px] text-slate-400 font-sans">
+            Zeigt automatisch jeden abgeschlossenen Wettkampf außerhalb von <strong>Irrelevant</strong> sowie jedes <strong>≥ 8,00 m</strong>-Ergebnis aus Irrelevant. Klicke auf einen Wettkampf für das Popup mit <strong>allen Plätzen</strong>.
+          </p>
+          <div class="space-y-1.5">${itemsHtml}</div>
+        </div>
+      </details>
+    `;
+  }
+
+  // --- Separate Curated List: Top-Sprunganlagen (10 Orte + Custom) ---
+  function renderTopJumpVenuesCard(state) {
+    const el = document.getElementById('topJumpVenuesCard');
+    if (!el) return;
+    const venues = getTopJumpVenuesList();
+    const meetings = (state.calendarData && state.calendarData.meetings) || [];
+    const allComps = (state.competitionsDatabase && state.competitionsDatabase.competitions) || [];
+
+    const enriched = venues.map(v => {
+      const kws = (v.keywords || [v.name]).map(k => String(k || '').toLowerCase()).filter(Boolean);
+      const vcnt = String(v.country || '').toUpperCase().trim();
+      const matched2027 = meetings.filter(m => {
+        const hay = `${m.name || ''} ${m.city || ''} ${m.venue || ''}`.toLowerCase();
+        const mcnt = String(m.country || '').toUpperCase().trim();
+        return kws.some(kw => hay.includes(kw)) && (!vcnt || !mcnt || vcnt === mcnt);
+      }).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      const matchedHist = allComps.filter(c => {
+        const hay = `${c.name || ''} ${c.venue || ''}`.toLowerCase();
+        return kws.some(kw => hay.includes(kw));
+      });
+      const bestHist = matchedHist.reduce((mx, c) => Math.max(mx, Number(c.best_mark || 0)), 0);
+      return { ...v, matched2027, bestHist, histCount: matchedHist.length };
+    });
+
+    const scheduledCount = enriched.filter(v => v.matched2027.length > 0).length;
+
+    el.innerHTML = `
+      <details class="bg-slate-900 border border-emerald-500/40 rounded-xl p-3.5 shadow-sm font-mono">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base">🚀</span>
+            <span class="text-xs sm:text-sm font-black text-white uppercase tracking-wider">GUTE SPRUNGANLAGEN (${enriched.length} ORTE)</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
+              ✅ ${scheduledCount}/${enriched.length} mit 2027-Termin
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="event.stopPropagation(); VenuesModule.addCustomTopVenue()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-[10px]">
+              + Ort hinzufügen
+            </button>
+            <span class="text-[10px] text-slate-400">Aufklappen ▾</span>
+          </div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+          <p class="text-[11px] text-slate-400 font-sans">
+            Deine separate Liste der besten Weitsprung-Anlagen. Neu veröffentlichte Termine an diesen Orten landen automatisch im <strong>📥 Posteingang</strong> und werden im Weekly Briefing hervorgehoben.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${enriched.map(v => {
+              const has2027 = v.matched2027.length > 0;
+              return `
+                <div class="bg-slate-950/90 border ${has2027 ? 'border-emerald-700/60' : 'border-slate-800'} rounded-lg p-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <strong class="text-white text-xs">${v.name}</strong>
+                      ${v.country ? `<span class="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 text-[9.5px] text-slate-300">${v.country}</span>` : ''}
+                      ${v.bestHist > 0 ? `<span class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-700 text-[9.5px] font-bold">Hist: ${v.bestHist.toFixed(2)}m</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${has2027 ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-slate-900 text-amber-300 border border-slate-700'}">
+                        ${has2027 ? `✅ ${v.matched2027.length} Termin${v.matched2027.length > 1 ? 'e' : ''}` : `⏳ Offen (${v.typical_window || 'Saison'})`}
+                      </span>
+                      ${v.isCustom ? `<button onclick="VenuesModule.removeCustomTopVenue('${v.id}')" class="text-rose-400 hover:text-rose-300 text-xs px-1" title="Entfernen">✕</button>` : ''}
+                    </div>
+                  </div>
+                  <p class="text-[10.5px] text-slate-400 font-sans leading-snug">${v.notes || ''}</p>
+                  ${has2027 ? `
+                    <div class="space-y-1 pt-1 border-t border-slate-800/80">
+                      ${v.matched2027.map(m => `
+                        <div onclick="VenuesModule.openMeetingInfoModal('${m.id}')" class="cursor-pointer flex items-center justify-between gap-2 text-[10.5px] hover:bg-slate-900 rounded px-1.5 py-1">
+                          <span class="truncate text-cyan-300 font-bold">📅 ${m.displayDate || m.date} · ${m.name}</span>
+                          ${getCategoryBadgeHtml(m.category, m.tier, m.name, true)}
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       </details>
@@ -793,22 +1202,22 @@ const VenuesModule = (() => {
       { dates: '18.11.–04.12.26', title: 'Aufbau 1 (OSP)', desc: 'Nach KW 47 Deload: Kraft/FCT schwer, Kordi & 120–150m Basis', badge: 'bg-slate-800 text-slate-200 border-slate-700' },
       { dates: '05.12.–19.12.26', title: '🇿🇦 TL Stellenbosch', desc: '14d Warmwetter: Haupt-Anlauf-, Schwungbein (≤95°) & Schnelligkeits-Block', badge: 'bg-emerald-950 text-emerald-300 border-emerald-700' },
       { dates: '20.12.–09.01.27', title: 'Übergang & Halle', desc: 'Weihnachts-Entlastung + Übergang auf Brett & Hallenboden', badge: 'bg-cyan-950 text-cyan-300 border-cyan-800' },
-      { dates: '~10.01.2027', title: '🏥 Kaderlehrgang', desc: 'Testung & ärztliche Untersuchung (kein voller Peak, geringer Reiz)', badge: 'bg-slate-900 text-slate-300 border-slate-700' },
-      { dates: '17.01.2027', title: '🟢 CMCM Luxemburg', desc: 'Saison-Einstieg (7d nach Lehrgang • 48h vorab leicht)', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-600' },
+      { dates: '10.01.2027', title: '🟢 Frankfurter Wintercup', desc: 'Probewettkampf Kalbach (Einstieg aus vollem Training • Technik-Check)', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-600' },
+      { dates: '17.01.2027', title: '🟢 CMCM Luxemburg', desc: 'Silber-Meeting (7d nach Kalbach • 48h vorab leicht)', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-600' },
       { dates: '30.01.2027', title: '🚀 Gorzów (Peak 1)', desc: '13d Abstand! Wie 2026 (8,18m): Mo Trapbar -17%, Do/Fr frei ➔ Rec >85%', badge: 'bg-amber-500/20 text-amber-300 border-amber-500' },
       { dates: '01.02.–14.02.27', title: 'Reload (kein WK!)', desc: 'ZNS aus Gorzów-Loch erholen (7d locker) ➔ kurzer Max-Speed-Impuls', badge: 'bg-sky-950 text-sky-300 border-sky-700' },
-      { dates: '~20.–21.02.27', title: '⚪ DM Halle Dortmund', desc: 'Taper max. 350–400 min/Woche (vs. 774 min 2026) für Titel-Peak', badge: 'bg-white/15 text-white border-white/60' },
+      { dates: '20.–21.02.27', title: '⚪ DM Halle Dortmund', desc: 'Taper max. 350–400 min/Woche (vs. 774 min 2026) für Titel-Peak', badge: 'bg-white/15 text-white border-white/60' },
       { dates: '04.–07.03.27', title: '🏆 Hallen-EM Valencia', desc: '2-Wochen-Exponential-Taper (-50% Umfang, 48h frei vor Quali) • Peak 2', badge: 'bg-purple-950 text-purple-300 border-purple-500' }
     ];
     el.innerHTML = `
-      <details class="bg-slate-900 border border-cyan-500/40 rounded-xl p-3.5 shadow-sm font-mono" open>
+      <details class="bg-slate-900 border border-cyan-500/40 rounded-xl p-3.5 shadow-sm font-mono">
         <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-base">🗓️</span>
             <span class="text-xs sm:text-sm font-black text-white uppercase tracking-wider">PERIODISIERUNG HALLENSAISON 2026/27</span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">Stellenbosch 05.–19.12. ➔ Gorzów 30.01. ➔ Valencia 04.–07.03.</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold">10.01. Kalbach ➔ 17.01. Lux ➔ 30.01. Gorzów ➔ Valencia</span>
           </div>
-          <span class="text-[10px] text-slate-400">Ein-/Ausklappen ▾</span>
+          <span class="text-[10px] text-slate-400">Aufklappen ▾</span>
         </summary>
         <div class="mt-3 pt-2.5 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           ${blocks.map(b => `
@@ -988,6 +1397,8 @@ const VenuesModule = (() => {
   function render(state) {
     initListeners();
     renderWeeklyBriefingBanner(state);
+    renderSeasonResultsAlertsCard(state);
+    renderTopJumpVenuesCard(state);
 
     const container = document.getElementById('calendarScheduleContainer');
     if (!container) return;
@@ -1052,28 +1463,36 @@ const VenuesModule = (() => {
     });
 
     let html = '';
+    const autoExpandMonths = Boolean(searchQuery) || selectedStatusFilter === 'UNSORTED';
     for (const [month, list] of Object.entries(monthGroups)) {
+      const mConfirmed = list.filter(m => getEffectiveStatus(m, statuses) === 'confirmed').length;
+      const mWatch = list.filter(m => getEffectiveStatus(m, statuses) === 'watchlist').length;
+      const mInbox = list.filter(m => getEffectiveStatus(m, statuses) === 'none').length;
       html += `
-        <div class="space-y-2 bg-slate-900/60 border border-slate-800 rounded-xl p-3 shadow-sm">
-          <div class="flex items-center justify-between px-2 py-1 border-b border-slate-800/80">
-            <div class="flex items-center gap-2">
+        <details class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 shadow-sm" ${autoExpandMonths ? 'open' : ''}>
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-2 px-1 py-0.5 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-sm">🗓️</span>
               <h3 class="text-xs font-black uppercase tracking-wider text-white font-mono">${month}</h3>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-cyan-400 border border-slate-800">
+                ${list.length} ${list.length === 1 ? 'Termin' : 'Termine'}
+              </span>
+              ${mConfirmed > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-black bg-emerald-500 text-slate-950">🟢 ${mConfirmed}</span>` : ''}
+              ${mWatch > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-black bg-yellow-400 text-slate-950">🟡 ${mWatch}</span>` : ''}
+              ${mInbox > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-700">📥 ${mInbox} Posteingang</span>` : ''}
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-cyan-400 border border-slate-800">
-              ${list.length} ${list.length === 1 ? 'Termin' : 'Termine'}
-            </span>
-          </div>
+            <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+          </summary>
 
-          <div class="overflow-x-auto">
+          <div class="mt-2.5 pt-2 border-t border-slate-800/80 overflow-x-auto">
             <table class="w-full text-left border-collapse text-[11px] font-mono">
               <thead>
                 <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
                   <th class="py-2 px-2.5 whitespace-nowrap">Datum</th>
-                  <th class="py-2 px-2.5">Meeting & Ort</th>
+                  <th class="py-2 px-2.5">Meeting &amp; Ort</th>
                   <th class="py-2 px-2 text-center whitespace-nowrap">Triage (Ziel / Sicher / Option / Interessant / Irrel.)</th>
                   <th class="py-2 px-2 text-center whitespace-nowrap">Kategorie</th>
-                  <th class="py-2 px-2 whitespace-nowrap">Historie (2023–2026) & Anlage</th>
+                  <th class="py-2 px-2 whitespace-nowrap">Historie (2023–2026) &amp; Anlage</th>
                   <th class="py-2 px-2.5 text-right whitespace-nowrap">Details</th>
                 </tr>
               </thead>
@@ -1082,7 +1501,7 @@ const VenuesModule = (() => {
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
       `;
     }
 
@@ -1124,6 +1543,11 @@ const VenuesModule = (() => {
     } else if (isHidden) {
       rowStatusStyle = 'border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.08); opacity: 0.55;';
       statusPillHtml = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:#ef4444;color:#ffffff">🔴 IRRELEVANT</span>';
+    } else {
+      const reasons = getPosteingangReasons(m);
+      const rTxt = reasons.length ? ` (${reasons.slice(0, 2).join(' · ')})` : '';
+      rowStatusStyle = 'border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.06);';
+      statusPillHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-black font-mono shrink-0" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.5)">📥 POSTEINGANG${rTxt}</span>`;
     }
 
     let mainRow = `
@@ -1215,11 +1639,12 @@ const VenuesModule = (() => {
     `;
   }
 
-  // --- Historical Results Universal View (1,020 strictly relevant competitions >= 7.70m) ---
+  // --- Searchable Full Results Database (All non-Irrelevant competitions + Irrelevant >= 8.00 m) ---
   function setHistFilter(type, val) {
     if (type === 'cat') histCategoryFilter = val;
     if (type === 'year') histYearFilter = val;
     if (type === 'sort') histSortBy = val;
+    if (type === 'over8') histOnlyOver8m = Boolean(val);
     if (type === 'more') histLimit += 50;
     if (window.App && window.App.state) render(window.App.state);
   }
@@ -1227,42 +1652,24 @@ const VenuesModule = (() => {
   function renderHistoricalResultsUniversalView(state, container) {
     const db = state.competitionsDatabase;
     const allComps = (db && db.competitions) ? db.competitions : [];
-    const calendarMeets = (state.calendarData && state.calendarData.meetings) || [];
-    const statuses = getUserStatuses();
-
-    // Map competition names to user-triaged meeting status if matched
-    const statusByName = new Map();
-    calendarMeets.forEach(m => {
-      const st = getEffectiveStatus(m, statuses);
-      if (m.name) statusByName.set(m.name.toLowerCase().trim(), st);
-      (m.historicalEditions || []).forEach(h => {
-        if (h.name) statusByName.set(h.name.toLowerCase().trim(), st);
-      });
-    });
-
-    const classifyComp = (c) => {
-      const mapped = statusByName.get((c.name || '').toLowerCase().trim());
-      if (mapped) return mapped;
-      const cat = String(c.category || '').toUpperCase().trim();
-      const mark = Number(c.best_mark || 0);
-      if (CAT_D_OR_ABOVE.has(cat)) return mark > 7.70 ? 'feasible' : 'hidden';
-      return mark > 8.00 ? 'feasible' : 'hidden';
-    };
+    const classifyComp = buildCompClassifier(state);
 
     let list = allComps.filter(c => {
       const effSt = classifyComp(c);
       const mark = Number(c.best_mark || 0);
       const isStandoutFromIrrelevant = effSt === 'hidden' && mark >= 8.00;
-      const isInterestingOrHigher = effSt === 'goal' || effSt === 'confirmed' || effSt === 'watchlist' || effSt === 'feasible';
-      if (!isInterestingOrHigher && !isStandoutFromIrrelevant) return false;
+      const isNotIrrelevant = effSt !== 'hidden';
+      if (!isNotIrrelevant && !isStandoutFromIrrelevant) return false;
       c._effStatus = effSt;
       c._isStandoutIrrelevant = isStandoutFromIrrelevant;
+
+      if (histOnlyOver8m && mark < 8.00) return false;
 
       if (histCategoryFilter !== 'ALL') {
         if (histCategoryFilter === 'WM_OLY' && c.category !== 'OW') return false;
         if (histCategoryFilter === 'EM' && c.category !== 'GL') return false;
         if (histCategoryFilter === 'DL' && c.category !== 'GW' && c.category !== 'DF') return false;
-        if (['A', 'B', 'C', 'D'].includes(histCategoryFilter) && c.category !== histCategoryFilter) return false;
+        if (['A', 'B', 'C', 'D', 'E', 'F'].includes(histCategoryFilter) && c.category !== histCategoryFilter) return false;
       }
       if (histYearFilter !== 'ALL') {
         const y = String(c.year || (c.iso_date || '').slice(0, 4));
@@ -1270,7 +1677,7 @@ const VenuesModule = (() => {
       }
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        const hay = `${c.name || ''} ${c.venue || ''} ${c.tour_label || ''} ${(c.results || []).map(r => r.athlete).join(' ')}`.toLowerCase();
+        const hay = `${c.name || ''} ${c.venue || ''} ${c.tour_label || ''} ${c.iso_date || ''} ${(c.results || []).map(r => `${r.athlete} ${r.country || ''} ${r.mark || ''}`).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1283,21 +1690,27 @@ const VenuesModule = (() => {
     });
 
     const sliced = list.slice(0, histLimit);
+    const totalResultsRows = list.reduce((s, c) => s + (c.results || []).length, 0);
 
     container.innerHTML = `
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800 font-mono">
           <div>
             <h3 class="text-xs sm:text-sm font-black text-white uppercase">
-              🏆 ERGEBNIS-ARCHIV AB „INTERESSANT“ + HIGHLIGHTS ≥ 8,00 M (${list.length} WETTKÄMPFE)
+              🏆 DURCHSUCHBARE ERGEBNIS-DATENBANK (${list.length} WETTKÄMPFE · ${totalResultsRows.toLocaleString('de-DE')} PLÄTZE)
             </h3>
             <p class="text-[11px] text-slate-400">
-              Zeigt alle Ergebnisse ab Kategorie <strong>🔵 Interessant</strong> (ab Kat. D &gt; 7,70 m / unter D &gt; 8,00 m) <strong>+ herausragende ≥ 8,00 m Highlights</strong> aus Irrelevant
+              Alle Wettkämpfe außerhalb von <strong>Irrelevant</strong> + jedes <strong>≥ 8,00 m</strong>-Ergebnis aus Irrelevant. Klick öffnet das <strong>Alle-Plätze-Popup</strong> (Suche nach Meeting, Stadt, Athlet, Nation oder Weite).
             </p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+            <label class="inline-flex items-center gap-1 bg-slate-950 border border-amber-700/60 rounded px-2 py-1 text-amber-300 font-bold cursor-pointer">
+              <input type="checkbox" ${histOnlyOver8m ? 'checked' : ''} onchange="VenuesModule.setHistFilter('over8', this.checked)" class="rounded bg-slate-900 border-slate-700 text-amber-400">
+              <span>🔥 Nur ≥ 8,00 m</span>
+            </label>
             <select onchange="VenuesModule.setHistFilter('year', this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-cyan-300 font-bold">
-              <option value="ALL" ${histYearFilter === 'ALL' ? 'selected' : ''}>Alle Jahre (2023–2026)</option>
+              <option value="ALL" ${histYearFilter === 'ALL' ? 'selected' : ''}>Alle Jahre (2023–2027)</option>
+              <option value="2027" ${histYearFilter === '2027' ? 'selected' : ''}>Saison 2027</option>
               <option value="2026" ${histYearFilter === '2026' ? 'selected' : ''}>Saison 2026</option>
               <option value="2025" ${histYearFilter === '2025' ? 'selected' : ''}>Saison 2025</option>
               <option value="2024" ${histYearFilter === '2024' ? 'selected' : ''}>Saison 2024</option>
@@ -1305,18 +1718,20 @@ const VenuesModule = (() => {
             </select>
             <select onchange="VenuesModule.setHistFilter('cat', this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-amber-300 font-bold">
               <option value="ALL" ${histCategoryFilter === 'ALL' ? 'selected' : ''}>Alle Kategorien</option>
-              <option value="WM_OLY" ${histCategoryFilter === 'WM_OLY' ? 'selected' : ''}>⚪/🔴 Olympia & WM (OW)</option>
+              <option value="WM_OLY" ${histCategoryFilter === 'WM_OLY' ? 'selected' : ''}>⚪/🔴 Olympia &amp; WM (OW)</option>
               <option value="EM" ${histCategoryFilter === 'EM' ? 'selected' : ''}>🔵 EM (GL)</option>
               <option value="DL" ${histCategoryFilter === 'DL' ? 'selected' : ''}>💎 Diamond League (GW/DF)</option>
               <option value="A" ${histCategoryFilter === 'A' ? 'selected' : ''}>🥇 Kat. A (Gold)</option>
               <option value="B" ${histCategoryFilter === 'B' ? 'selected' : ''}>🥈 Kat. B (Silber)</option>
               <option value="C" ${histCategoryFilter === 'C' ? 'selected' : ''}>🥉 Kat. C (Bronze)</option>
               <option value="D" ${histCategoryFilter === 'D' ? 'selected' : ''}>🪵 Kat. D (Holz/Challenger)</option>
+              <option value="E" ${histCategoryFilter === 'E' ? 'selected' : ''}>⬜ Kat. E</option>
+              <option value="F" ${histCategoryFilter === 'F' ? 'selected' : ''}>⬜ Kat. F (GER / ≥8m)</option>
             </select>
             <select onchange="VenuesModule.setHistFilter('sort', this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 font-bold">
               <option value="date_desc" ${histSortBy === 'date_desc' ? 'selected' : ''}>Chronologisch (Neueste)</option>
               <option value="mark_desc" ${histSortBy === 'mark_desc' ? 'selected' : ''}>Beste Siegerweite</option>
-              <option value="density" ${histSortBy === 'density' ? 'selected' : ''}>Meiste Top-100-Starter</option>
+              <option value="density" ${histSortBy === 'density' ? 'selected' : ''}>Meiste Plätze / Starter</option>
             </select>
           </div>
         </div>
@@ -1749,7 +2164,10 @@ const VenuesModule = (() => {
     pushTriageToGitHub,
     configureGitHubSyncToken,
     copySyncCode,
-    importSyncCode
+    importSyncCode,
+    addCustomTopVenue,
+    removeCustomTopVenue,
+    markResultViewed
   };
 })();
 

@@ -25,6 +25,7 @@ RANKING_LATEST = os.path.join(WRT_DATA, "ranking_latest.json")
 RANKING_ARCH = os.path.join(WRT_DATA, "rankings_archive.json")
 COMP_DB = os.path.join(WRT_DATA, "competitions_database.json")
 CAL_2027 = os.path.join(WRT_DATA, "calendar_2027.json")
+TOP_VENUES = os.path.join(WRT_DATA, "top_jump_venues.json")
 OUT_BRIEFING = os.path.join(WRT_DATA, "weekly_scraper_briefing.json")
 
 
@@ -224,14 +225,32 @@ def main():
 
     print(f"Strictly filtered calendar_2027.json: kept {len(filtered_cal)} Tour/Championship/DLV meetings, removed {removed_cal} Cat E/F meetings.")
 
-    # Compute Calendar Diff (New / Removed / Category Changes)
+    # Compute Calendar Diff (New / Removed / Date Changes / Category Changes)
     new_cal_map = {m["id"]: m for m in filtered_cal if m.get("id")}
     cal_added = [new_cal_map[k] for k in new_cal_map if k not in prev_cal_map]
     cal_removed = [prev_cal_map[k] for k in prev_cal_map if k not in new_cal_map]
+    cal_date_changed = []
     cal_cat_changed = []
     for k, m in new_cal_map.items():
         if k in prev_cal_map:
-            old_c = str(prev_cal_map[k].get("category") or "")
+            old_m = prev_cal_map[k]
+            old_d = str(old_m.get("date") or "")
+            new_d = str(m.get("date") or "")
+            old_ed = str(old_m.get("endDate") or "")
+            new_ed = str(m.get("endDate") or "")
+            if old_d != new_d or (old_ed and new_ed and old_ed != new_ed):
+                cal_date_changed.append({
+                    "id": k,
+                    "name": m.get("name"),
+                    "city": m.get("city"),
+                    "country": m.get("country"),
+                    "category": m.get("category"),
+                    "old_date": old_d,
+                    "new_date": new_d,
+                    "old_display": old_m.get("displayDate") or old_d,
+                    "new_display": m.get("displayDate") or new_d
+                })
+            old_c = str(old_m.get("category") or "")
             new_c = str(m.get("category") or "")
             if old_c != new_c:
                 cal_cat_changed.append({
@@ -241,6 +260,45 @@ def main():
                     "from": old_c,
                     "to": new_c
                 })
+
+    # Check Top-Jump-Venues 2027 matches & newly added/changed alerts
+    top_venue_alerts = []
+    top_venue_summary = []
+    if os.path.exists(TOP_VENUES):
+        try:
+            with open(TOP_VENUES, "r", encoding="utf-8") as tvf:
+                tv_list = json.load(tvf).get("venues", [])
+            added_ids_set = {m.get("id") for m in cal_added}
+            date_chg_ids_set = {x.get("id") for x in cal_date_changed}
+            for tv in tv_list:
+                kws = [k.lower() for k in tv.get("keywords", []) if k]
+                tv_cnt = str(tv.get("country") or "").upper()
+                matched_2027 = []
+                for m in filtered_cal:
+                    hay = f"{m.get('name', '')} {m.get('city', '')} {m.get('venue', '')}".lower()
+                    mcnt = str(m.get("country") or "").upper()
+                    if any(kw in hay for kw in kws) and (not tv_cnt or not mcnt or mcnt == tv_cnt):
+                        matched_2027.append({
+                            "id": m.get("id"),
+                            "date": m.get("date"),
+                            "displayDate": m.get("displayDate"),
+                            "name": m.get("name"),
+                            "category": m.get("category"),
+                            "city": m.get("city")
+                        })
+                        if m.get("id") in added_ids_set:
+                            top_venue_alerts.append(f"🆕 Top-Anlage {tv['name']}: {m.get('name')} ({m.get('displayDate') or m.get('date')}, Kat. {m.get('category')})")
+                        elif m.get("id") in date_chg_ids_set:
+                            top_venue_alerts.append(f"📅 Datumsänderung Top-Anlage {tv['name']}: {m.get('name')} → {m.get('displayDate') or m.get('date')}")
+                top_venue_summary.append({
+                    "id": tv.get("id"),
+                    "name": tv.get("name"),
+                    "country": tv_cnt,
+                    "scheduled_2027_count": len(matched_2027),
+                    "meetings_2027": matched_2027
+                })
+        except Exception as e:
+            print(f"⚠️ Top venues check skipped: {e}")
 
     # 3. Build Weekly Scraper Briefing
     snaps = rk_arch.get("snapshots", [])
@@ -321,7 +379,11 @@ def main():
         if movers
         else f"0 Top-100 Änderungen seit {prev_snap.get('date', 'Vorwoche')} (Off-Season)"
     )
-    cal_diff_text = f"Kalender: {len(filtered_cal)} Meetings (+{len(cal_added)} neu / -{len(cal_removed)} entfernt / {len(cal_cat_changed)} Kat.-Updates)"
+    cal_diff_text = (
+        f"Kalender: {len(filtered_cal)} Meetings "
+        f"(+{len(cal_added)} neu / -{len(cal_removed)} entfernt / "
+        f"{len(cal_date_changed)} Datums-Updates / {len(cal_cat_changed)} Kat.-Updates)"
+    )
 
     briefing = {
         "generated_at": today_iso,
@@ -339,6 +401,7 @@ def main():
             "removed_unrelevant": removed_cal,
             "added_count": len(cal_added),
             "removed_count": len(cal_removed),
+            "date_changed_count": len(cal_date_changed),
             "category_changed_count": len(cal_cat_changed),
             "category_counts": cat_counts,
             "notable_added": [
@@ -352,9 +415,25 @@ def main():
                     "category": m.get("category"),
                     "tier": m.get("tier")
                 }
-                for m in sorted(cal_added, key=lambda x: x.get("date", ""))[:40]
+                for m in sorted(cal_added, key=lambda x: x.get("date", ""))[:60]
             ],
-            "category_changes": cal_cat_changed[:12],
+            "notable_removed": [
+                {
+                    "id": m.get("id"),
+                    "date": m.get("date"),
+                    "displayDate": m.get("displayDate"),
+                    "name": m.get("name"),
+                    "city": m.get("city"),
+                    "country": m.get("country"),
+                    "category": m.get("category"),
+                    "tier": m.get("tier")
+                }
+                for m in sorted(cal_removed, key=lambda x: x.get("date", ""))[:40]
+            ],
+            "date_changes": cal_date_changed[:30],
+            "category_changes": cal_cat_changed[:20],
+            "top_venue_alerts": top_venue_alerts,
+            "top_venue_summary": top_venue_summary,
             "summary_text": cal_diff_text
         },
         "ranking_movers": movers[:12],
@@ -362,10 +441,12 @@ def main():
             {
                 "date": c.get("iso_date"),
                 "name": c.get("name"),
+                "venue": c.get("venue"),
                 "category": c.get("category"),
                 "best_mark": c.get("best_mark"),
                 "luka_mark": c.get("luka_mark"),
                 "marks_over_8m": c.get("marks_over_8m", 0),
+                "results_count": len(c.get("results") or []),
                 "winner": f"{c['results'][0]['athlete']} ({c['results'][0]['country']}) – {c['results'][0]['mark']}m" if c.get("results") else "-"
             }
             for c in recent_comps

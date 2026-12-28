@@ -1,0 +1,87 @@
+{
+  "updated_at": "2026-12-28",
+  "title": "Top-Sprunganlagen (Gute Orte zum Springen)",
+  "description": "Lukas kuratierte Liste besonders guter Weitsprung-Anlagen & Sprungschanzen. Wird wöchentlich automatisch mit dem WA-Kalender 2027 abgeglichen.",
+  "venues": [
+    {
+      "id": "venue-bad-langensalza",
+      "name": "Bad Langensalza",
+      "country": "GER",
+      "typical_window": "Mai / Juni",
+      "notes": "Traditionsreiches TMP-Weitsprung-Meeting in Thüringen (schnelle Anlage, Top-Stimmung)",
+      "keywords": ["bad langensalza", "langensalza"]
+    },
+    {
+      "id": "venue-pezenas",
+      "name": "Pézenas",
+      "country": "FRA",
+      "typical_window": "Mai / Juni",
+      "notes": "Meeting National de Pézenas (Stade Municipal, Südfrankreich — windbegünstigte Sprunganlage)",
+      "keywords": ["pezenas", "pézenas"]
+    },
+    {
+      "id": "venue-guadalajara",
+      "name": "Guadalajara",
+      "country": "ESP",
+      "typical_window": "Juni",
+      "notes": "Reunión Internacional Ciudad de Guadalajara (~680m Höhe, extrem schnelle Anlage — 8,29m in 2026, 8,17m in 2025)",
+      "keywords": ["guadalajara"]
+    },
+    {
+      "id": "venue-sestriere",
+      "name": "Sestriere",
+      "country": "ITA",
+      "typical_window": "Juni – August",
+      "notes": "Höhenlage ~2.035m (Meeting dei Record / Sestriere International — 8,21m in 2024, 8,06m in 2025)",
+      "keywords": ["sestriere"]
+    },
+    {
+      "id": "venue-castellon",
+      "name": "Castellón",
+      "country": "ESP",
+      "typical_window": "Ende Mai – Anfang Juli",
+      "notes": "GP Diputación Castellón / Memorial José Antonio Cansino (8,27m in 2026, 8,24m in 2025 & 2024)",
+      "keywords": ["castellon", "castellón", "castello"]
+    },
+    {
+      "id": "venue-rhede",
+      "name": "Rhede",
+      "country": "GER",
+      "typical_window": "Juni",
+      "notes": "Internationales LAZ Meeting Rhede (Besagroup-Sportpark — bewährte deutsche Top-Sprunganlage)",
+      "keywords": ["rhede"]
+    },
+    {
+      "id": "venue-wiesbaden",
+      "name": "Wiesbaden",
+      "country": "GER",
+      "typical_window": "Mai",
+      "notes": "WI jump! / Wiesbadener Sprung-Meeting im Helmut-Schön-Sportpark (Heimnähe Frankfurt)",
+      "keywords": ["wiesbaden"]
+    },
+    {
+      "id": "venue-inneringen",
+      "name": "Inneringen",
+      "country": "GER",
+      "typical_window": "Juli",
+      "notes": "Schloßberg-Weitsprungmeeting Inneringen (Lukas Freiluft-PB 8,14m in 2023!)",
+      "keywords": ["inneringen"]
+    },
+    {
+      "id": "venue-kifissia",
+      "name": "Kifissia (Athen)",
+      "country": "GRE",
+      "typical_window": "Mai / Juni",
+      "notes": "Kifisia Jump / Kallithea & Athener Sprung-Meetings (Kat. C, starke internationale Felder)",
+      "keywords": ["kifisia", "kifissia", "kallithea", "filothei"]
+    },
+    {
+      "id": "venue-salamanca",
+      "name": "Salamanca",
+      "country": "ESP",
+      "typical_window": "Anfang Juni",
+      "notes": "Trofeo Ciudad de Salamanca / Memorial Carlos Gil Pérez (~800m Höhe, 8,24m in 2026, 8,22m in 2024)",
+      "keywords": ["salamanca"]
+    }
+  ]
+}

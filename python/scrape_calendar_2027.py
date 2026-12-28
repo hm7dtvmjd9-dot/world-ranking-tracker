@@ -368,7 +368,7 @@ DLV_RAHMENTERMINPLAN_2027 = [
     ("dlv-berlin-istaf-outdoor-2027", "2027-08-29", "ISTAF Berlin 2027", "Olympiastadion", "Berlin", "GER", "B", "World Athletics Continental Tour 2027", False),
 ]
 
-def format_date_info(date_str):
+def format_date_info(date_str, end_date_str=None):
     if not date_str:
         return "", "", ""
     parts = date_str.split("-")
@@ -378,6 +378,15 @@ def format_date_info(date_str):
     m_name = MONTH_NAMES_DE.get(mm, mm)
     m_short = MONTH_SHORT_DE.get(mm, mm)
     display_date = f"{int(dd):02d}. {m_short} {yyyy}"
+    if end_date_str and end_date_str != date_str:
+        ep = end_date_str.split("-")
+        if len(ep) == 3:
+            ey, em, ed = ep
+            if em == mm and ey == yyyy:
+                display_date = f"{int(dd):02d}.–{int(ed):02d}. {m_short} {yyyy}"
+            else:
+                em_short = MONTH_SHORT_DE.get(em, em)
+                display_date = f"{int(dd):02d}. {m_short} – {int(ed):02d}. {em_short} {ey}"
     month_name = f"{m_name} {yyyy}"
     return display_date, month_name, yyyy
 
@@ -414,57 +423,76 @@ def fetch_tour_events_graphql(season, group_id, tour_name):
         return []
 
 def fetch_master_calendar_events_graphql(start_date="2026-12-01", end_date="2027-09-30"):
-    """Fetches all Track & Field (disciplineId: 5) events from the World Athletics Master Calendar
-    (https://worldathletics.org/competition/calendar-results) across all offsets."""
+    """Fetches ALL Track & Field (disciplineId: 5) events from the World Athletics Master Calendar
+    by iterating month-by-month so pagination NEVER truncates early-January or peak-summer meets."""
+    month_windows = [
+        ("2026-12-01", "2026-12-31"),
+        ("2027-01-01", "2027-01-31"),
+        ("2027-02-01", "2027-02-28"),
+        ("2027-03-01", "2027-03-31"),
+        ("2027-04-01", "2027-04-30"),
+        ("2027-05-01", "2027-05-31"),
+        ("2027-06-01", "2027-06-30"),
+        ("2027-07-01", "2027-07-31"),
+        ("2027-08-01", "2027-08-31"),
+        ("2027-09-01", "2027-09-30"),
+    ]
     all_ev = []
-    for offset in range(0, 1500, 100):
-        query = f'''query {{
-          getCalendarEvents(startDate: "{start_date}", endDate: "{end_date}", disciplineId: 5, limit: 100, offset: {offset}) {{
-            hits
-            results {{
-              id
-              name
-              startDate
-              endDate
-              venue
-              area
-              rankingCategory
-              competitionGroup
-              competitionSubgroup
-            }}
-          }}
-        }}'''
-        payload = json.dumps({"query": query}).encode("utf-8")
-        req = urllib.request.Request(GRAPHQL_ENDPOINT, data=payload, headers={
-            "Content-Type": "application/json",
-            "x-api-key": GRAPHQL_API_KEY,
-            "User-Agent": "Mozilla/5.0"
-        })
-        try:
-            with urllib.request.urlopen(req, context=CTX, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                cal = data.get("data", {}).get("getCalendarEvents", {})
-                batch = cal.get("results") or []
-                hits = cal.get("hits") or 0
-                for ev in batch:
-                    cg = ev.get("competitionGroup") or ""
-                    cat = ev.get("rankingCategory") or "F"
-                    area = ev.get("area") or ""
-                    venue_str = (ev.get("venue") or "").upper()
-                    # Skip foreign national championships (keep GER national champs + all international meetings)
-                    if "national" in cg.lower() and "(GER)" not in venue_str:
-                        continue
-                    if any(x in cg.lower() for x in ["u20", "u18", "combined events", "race walking", "road", "cross country", "mountain"]):
-                        continue
-                    # Do NOT exclude any international or national meetings up front: Luka triages everything himself in the UI
-                    ev["tour_type"] = cg or ("World Athletics Indoor Tour 2027" if (ev.get("startDate") or "") < "2027-03-25" else "World Athletics Master Calendar 2027")
-                    all_ev.append(ev)
-                if offset + 100 >= hits or not batch:
-                    break
-        except Exception as e:
-            print(f"⚠️ Error fetching Master Calendar offset {offset}: {e}")
-            break
-    print(f"GraphQL Master Calendar: Found {len(all_ev)} international/GER Track & Field candidate events ({start_date} to {end_date})")
+    seen_ids = set()
+    for w_start, w_end in month_windows:
+        if w_end < start_date or w_start > end_date:
+            continue
+        offset = 0
+        while True:
+            query = f'''query {{
+              getCalendarEvents(startDate: "{w_start}", endDate: "{w_end}", disciplineId: 5, limit: 100, offset: {offset}) {{
+                hits
+                results {{
+                  id
+                  name
+                  startDate
+                  endDate
+                  venue
+                  area
+                  rankingCategory
+                  competitionGroup
+                  competitionSubgroup
+                }}
+              }}
+            }}'''
+            payload = json.dumps({"query": query}).encode("utf-8")
+            req = urllib.request.Request(GRAPHQL_ENDPOINT, data=payload, headers={
+                "Content-Type": "application/json",
+                "x-api-key": GRAPHQL_API_KEY,
+                "User-Agent": "Mozilla/5.0"
+            })
+            try:
+                with urllib.request.urlopen(req, context=CTX, timeout=15) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    cal = data.get("data", {}).get("getCalendarEvents", {})
+                    batch = cal.get("results") or []
+                    hits = int(cal.get("hits") or 0)
+                    for ev in batch:
+                        eid = ev.get("id")
+                        if not eid or eid in seen_ids:
+                            continue
+                        cg = ev.get("competitionGroup") or ""
+                        venue_str = (ev.get("venue") or "").upper()
+                        # Skip foreign national championships (keep GER national champs + all international meetings)
+                        if "national" in cg.lower() and "(GER)" not in venue_str:
+                            continue
+                        if any(x in cg.lower() for x in ["u20", "u18", "combined events", "race walking", "road", "cross country", "mountain"]):
+                            continue
+                        seen_ids.add(eid)
+                        ev["tour_type"] = cg or ("World Athletics Indoor Tour 2027" if (ev.get("startDate") or "") < "2027-03-25" else "World Athletics Master Calendar 2027")
+                        all_ev.append(ev)
+                    offset += 100
+                    if offset >= hits or not batch or offset >= 3000:
+                        break
+            except Exception as e:
+                print(f"⚠️ Error fetching Master Calendar {w_start}..{w_end} offset {offset}: {e}")
+                break
+    print(f"GraphQL Master Calendar: Found {len(all_ev)} unique international/GER Track & Field candidate events ({start_date} to {end_date})")
     return all_ev
 
 def query_competition_organiser_info(comp_id):
@@ -654,7 +682,8 @@ def main():
             clean_venue = raw_venue
 
         start_date = ev.get("startDate") or ""
-        display_date, month_name, year = format_date_info(start_date)
+        end_date = ev.get("endDate") or ""
+        display_date, month_name, year = format_date_info(start_date, end_date)
         subgroup = (ev.get("competitionSubgroup") or "").strip()
         raw_cat = (ev.get("rankingCategory") or "").strip().upper()
         sub_to_cat = {"gold": "A", "silver": "B", "bronze": "C", "challenger": "D"}
@@ -723,6 +752,7 @@ def main():
             "id": f"wa-{cid}",
             "wa_id": cid,
             "date": start_date,
+            "endDate": end_date if end_date and end_date != start_date else None,
             "displayDate": display_date,
             "month": month_name,
             "year": int(year) if str(year).isdigit() else 2027,

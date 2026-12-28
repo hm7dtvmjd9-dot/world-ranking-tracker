@@ -1,4 +1,4 @@
-const CACHE_NAME = 'athletics-intel-v10.5-20261228';
+const CACHE_NAME = 'athletics-intel-v10.6-20261228';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,8 @@ const STATIC_ASSETS = [
   './data/athletes_database.json',
   './data/competitions_database.json',
   './data/calendar_2027.json',
+  './data/top_jump_venues.json',
+  './data/weekly_scraper_briefing.json',
   './data/luka_history.json',
   './data/venues_database.json',
   './data/training_logs_full.json',

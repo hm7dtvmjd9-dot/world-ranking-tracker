@@ -1656,6 +1656,10 @@ const RankingsModule = (() => {
     const meet = db.competitions.find(c => c.name === name);
     if (!meet) return;
 
+    if (window.VenuesModule && window.VenuesModule.markResultViewed) {
+      window.VenuesModule.markResultViewed(meet);
+    }
+
     const catBadge = document.getElementById('compResModalCatBadge');
     const tourBadge = document.getElementById('compResModalTourBadge');
     const titleEl = document.getElementById('compResModalTitle');
@@ -1704,7 +1708,7 @@ const RankingsModule = (() => {
     const topScore = results.reduce((max, r) => Math.max(max, parseInt(r.performance_score || 0, 10) || 0), 0);
 
     if (bestMarkEl) bestMarkEl.textContent = topMark > 0 ? `${topMark.toFixed(2)}m` : '-';
-    if (countEl) countEl.textContent = `${results.length} Athleten`;
+    if (countEl) countEl.textContent = `Alle ${results.length} Plätze`;
     if (topScoreEl) topScoreEl.textContent = topScore > 0 ? `${topScore} Pkt` : '-';
 
     if (tbody) {

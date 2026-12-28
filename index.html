@@ -547,25 +547,26 @@
       <!-- 3B. Saison-Basierte Testing Standards, Universeller Parameter-Explorer & DLV/Ehammer/1080 Vergleich -->
       <div id="tab2CustomExtensionsContainer" class="space-y-4"></div>
 
-      <!-- 4. Correlation Explorer (Automatic Binary 0/1 Group Comparison vs. Scatter + Tag +1 / Schlaf Tag 0 Logic) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
+      <!-- 4. Correlation Explorer (Collapsed by default) -->
+      <details class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <summary class="cursor-pointer list-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <span class="text-cyan-400">🔬</span>
-              <span>Correlation</span>
+              <span>Correlation Explorer &amp; Statistik-Matrix</span>
             </h3>
             <span id="corrChartModeBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">
               0/1 Gruppen-Vergleich (Tag +1)
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[10px] text-slate-400 font-mono uppercase font-bold">Korrelation:</span>
             <span id="corrPearsonVal" class="px-2.5 py-1 rounded text-xs font-black font-mono bg-emerald-950 text-emerald-300 border border-emerald-700">
               r_pb = +0.14
             </span>
+            <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
           </div>
-        </div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
 
         <!-- Selector Controls: Y-Axis, X-Axis, and Time-Lag / Long-Term Mode -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -785,20 +786,26 @@
             </table>
           </div>
         </div>
-      </div>
+        </div>
+      </details>
 
-      <!-- 5. Diagnostik & Kraft (Absolut kg | Relativ Kraft-Last x BW | % Entwicklung Δ% + Fokus-Radar) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3.5 shadow-sm">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2 border-b border-slate-800">
-          <div>
+      <!-- 5. Diagnostik & Kraft (Collapsed by default) -->
+      <details class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2 font-mono">
               <span class="text-amber-400">🏋️</span>
-              <span>Diagnostik & Kraft (OSP Kraft-Last-Verhältnis & % Entwicklung)</span>
+              <span>Diagnostik &amp; Kraft (OSP Kraft-Last &amp; 16 KPIs)</span>
             </h3>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">
-              4 Hauptübungen & 16 Diagnostik-Parameter • Absolut (kg), Relativ zum Körpergewicht (x BW) & Prozentuale Entwicklung (Δ%)
-            </p>
+            <span class="text-[10px] text-slate-400 font-mono">4 Hauptübungen · CMJ · DJ50 · Achilles · Sprint · Weitsprung</span>
           </div>
+          <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2 border-b border-slate-800">
+          <p class="text-[11px] text-slate-400 font-mono">
+            4 Hauptübungen &amp; 16 Diagnostik-Parameter • Absolut (kg), Relativ zum Körpergewicht (x BW) &amp; Prozentuale Entwicklung (Δ%)
+          </p>
 
           <!-- Time Switcher on Right -->
           <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[10px] font-mono flex-wrap self-start lg:self-auto">
@@ -968,7 +975,8 @@
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      </details>
     </div>
 
     <!-- ================= TAB 2: WORLD ATHLETICS RANKINGS & ZEITREISE ================= -->
@@ -988,40 +996,38 @@
 
       <!-- VIEW 1: WEEKLY TIME-TRAVEL RANKING -->
       <div id="subViewRanking" class="space-y-4">
-        <!-- Time-Travel Bar -->
-        <div class="bg-slate-900 border border-cyan-500/50 rounded-xl p-3 sm:p-4 shadow-md space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base">⏱️</span>
-                <h2 class="text-xs sm:text-sm font-black text-white uppercase tracking-wider font-mono">
-                  ZEITREISE • HISTORISCHES WORLD RANKINGS ARCHIV (SEIT JUNI 2023)
-                </h2>
-              </div>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">
+        <!-- Time-Travel Bar (Collapsed by default) -->
+        <details class="bg-slate-900 border border-cyan-500/50 rounded-xl p-3 sm:p-4 shadow-md">
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base">⏱️</span>
+              <h2 class="text-xs sm:text-sm font-black text-white uppercase tracking-wider font-mono">
+                ZEITREISE • HISTORISCHES WORLD RANKINGS ARCHIV (SEIT JUNI 2023)
+              </h2>
+              <span id="rankingMilestoneBadge" class="text-[10px] font-mono font-bold text-amber-300 bg-amber-950/70 border border-amber-800 px-2 py-0.5 rounded">
+                Live Stand
+              </span>
+            </div>
+            <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+          </summary>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-2.5">
+            <p class="text-[11px] text-slate-400 font-mono">
               Offizielle World Athletics Dienstag-Snapshots • Scrolle zurück und verfolge die Entwicklung der Top 100
             </p>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center pt-1">
+              <div class="md:col-span-5">
+                <select id="rankingSnapshotSelect" class="w-full bg-slate-950 border border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 font-mono font-bold focus:outline-none focus:border-cyan-400">
+                  <!-- Populated by rankings.js -->
+                </select>
+              </div>
+              <div class="md:col-span-7 flex items-center gap-3">
+                <span class="text-[10px] text-slate-500 font-mono">Jun 2023</span>
+                <input id="rankingTimelineSlider" type="range" min="0" max="22" value="22" class="w-full accent-cyan-400 cursor-pointer" />
+                <span class="text-[10px] text-cyan-400 font-mono font-bold">Aktuell</span>
+              </div>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="rankingMilestoneBadge" class="text-[10px] font-mono font-bold text-amber-300 bg-amber-950/70 border border-amber-800 px-2 py-0.5 rounded">
-              Live Stand • Sep 2026
-            </span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center pt-1">
-          <div class="md:col-span-5">
-            <select id="rankingSnapshotSelect" class="w-full bg-slate-950 border border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 font-mono font-bold focus:outline-none focus:border-cyan-400">
-              <!-- Populated by rankings.js -->
-            </select>
-          </div>
-          <div class="md:col-span-7 flex items-center gap-3">
-            <span class="text-[10px] text-slate-500 font-mono">Jun 2023</span>
-            <input id="rankingTimelineSlider" type="range" min="0" max="22" value="22" class="w-full accent-cyan-400 cursor-pointer" />
-            <span class="text-[10px] text-cyan-400 font-mono font-bold">Aktuell</span>
-          </div>
-        </div>
-      </div>
+        </details>
 
       <!-- 4 Refined KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -1076,35 +1082,37 @@
         </div>
       </div>
 
-      <!-- Compact Career Progression Chart (strictly World Athletics historical grounded data) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm space-y-2">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
-          <div>
-            <h3 class="text-xs font-black text-white uppercase tracking-wider font-mono flex items-center gap-2">
-              <span class="text-cyan-400">📈</span>
-              <span>LUKA HERDEN • WA HISTORISCHER RANKING-VERLAUF (SEIT 20.06.2023)</span>
+      <!-- Compact Career Progression Chart (Collapsed by default) -->
+      <details class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-cyan-400">📈</span>
+            <h3 class="text-xs font-black text-white uppercase tracking-wider font-mono">
+              LUKA HERDEN • WA HISTORISCHER RANKING-VERLAUF (SEIT 20.06.2023)
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono mt-0.5">
-              Eintritt #100 (1116 Pkt) ➔ Peak #24 (1194 Pkt) • Exklusiv historische Datenpunkte ohne Prognose-Verzerrung
-            </p>
+            <span class="text-[9px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+              Peak #24 (1194 Pkt) · Hallen-PB 8.18m
+            </span>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <!-- Dynamic Interval Buttons (Broker style: YTD, 1J, 3J, Max) -->
+          <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+        </summary>
+        <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-[10px] text-slate-400 font-mono">
+              Eintritt #100 (1116 Pkt) ➔ Peak #24 (1194 Pkt) • Exklusiv historische Datenpunkte
+            </p>
             <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px] font-mono">
               <button onclick="RankingsModule.setHistoryInterval('YTD')" id="histIntervalYtdBtn" class="hist-interval-btn px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all font-bold">YTD (Saison)</button>
               <button onclick="RankingsModule.setHistoryInterval('1Y')" id="histInterval1yBtn" class="hist-interval-btn px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all font-bold">1 Jahr</button>
               <button onclick="RankingsModule.setHistoryInterval('3Y')" id="histInterval3yBtn" class="hist-interval-btn px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all font-bold">3 Jahre</button>
               <button onclick="RankingsModule.setHistoryInterval('ALL')" id="histIntervalAllBtn" class="hist-interval-btn px-2 py-0.5 rounded bg-cyan-900 text-cyan-300 border border-cyan-700 font-bold transition-all">Max</button>
             </div>
-            <span class="text-[9px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800 hidden sm:inline-block">
-              Hallen-PB: 8.18m • Freiluft-PB: 8.14m
-            </span>
+          </div>
+          <div class="h-48 sm:h-56 w-full pt-1">
+            <canvas id="historyChart"></canvas>
           </div>
         </div>
-        <div class="h-48 sm:h-56 w-full pt-1">
-          <canvas id="historyChart"></canvas>
-        </div>
-      </div>
+      </details>
 
       <!-- 🔮 Punkte-Verfall & Ranking-Prognose Cockpit in eigener Kachel -->
       <div id="prognosisCockpitContainer"></div>
@@ -1360,7 +1368,13 @@
           </div>
         </div>
 
-        <!-- Championship Calendar Quick-Overview Strip -->
+        <!-- Championship Calendar Quick-Overview & Fine-Tuning Parameters (Collapsed by default) -->
+        <details class="pt-1">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-[10.5px] font-mono font-bold text-slate-300 hover:text-white">
+            <span>⚙️ Meisterschafts-Übersicht &amp; Quali-Parameter anpassen (Feldgröße, Quota, Stichtag)</span>
+            <span class="text-slate-400">Aufklappen ▾</span>
+          </summary>
+          <div class="mt-2.5 space-y-3">
         <div id="qualiChampionshipsStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-0.5">
           <!-- Populated dynamically by qualification.js with 2027 Championships (DM, EM, WM, CISM, Team-EM, FISU) -->
         </div>
@@ -1408,6 +1422,8 @@
             <input id="periodStartDateInput" type="date" value="2026-11-01" class="w-full bg-slate-950 border border-slate-700 text-cyan-400 px-2 py-1 rounded focus:outline-none focus:border-cyan-500" />
           </div>
         </div>
+          </div>
+        </details>
       </div>
 
       <!-- Period Table -->
@@ -1433,125 +1449,111 @@
     </div>
 
     <!-- ================= TAB 4: MEETINGS ================= -->
-    <div id="tabContentVenues" class="hidden space-y-4">
-      <!-- Calendar Intelligence Header Banner -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/40 border border-cyan-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">📅</span>
-            <h2 class="text-sm font-black text-white uppercase tracking-wider font-mono">
-              MEETINGS • WETTKAMPFKALENDER, MEISTERSCHAFTEN & DIAMOND LEAGUE 2027
-            </h2>
-          </div>
-          <p class="text-xs text-slate-300 font-sans mt-1">
-            DLV Rahmenterminplan (Männer Aktive), Meisterschaften (DM, EM, WM, CISM, Team-EM), World Tour & Wanda Diamond League 2027.
-          </p>
-        </div>
-        <div class="bg-slate-950/90 border border-amber-500/50 px-3 py-1.5 rounded-lg text-[11px] font-mono text-amber-300 self-start sm:self-auto flex items-center gap-1.5">
-          <span>🔥</span>
-          <span><strong>Gorzów Jump Festival (30.01.2027):</strong> Silver • Luka 8.18m Rekordbahn!</span>
-        </div>
-      </div>
-
-      <!-- Wöchentliche Meeting-Änderungen & Status-Updates Notice -->
+    <div id="tabContentVenues" class="hidden space-y-3">
+      <!-- Wöchentliche Meeting-Änderungen & Status-Updates Notice (Collapsed by default) -->
       <div id="calendarChangelogNotice" class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5 shadow-sm text-xs font-mono">
-        <span class="text-base">🔔</span>
-        <div class="flex-1 space-y-1">
-          <div class="flex items-center justify-between flex-wrap gap-1">
-            <span class="font-bold text-cyan-300 uppercase">AKTUALISIERTER TERMINPLAN 2027 (DLV, MEISTERSCHAFTEN & DIAMOND LEAGUE)</span>
-            <span class="text-[10px] text-slate-400">Stand: 26.10.2026</span>
-          </div>
-          <ul class="text-[11px] text-slate-300 space-y-0.5 list-disc list-inside">
-            <li><strong class="text-emerald-400">Meisterschaften 2027 bereinigt:</strong> Hallen-WM Toruń & FISU WUG entfernt. Relevante Höhepunkte sind <strong>Hallen-EM Valencia (04.–07.03.2027)</strong>, <strong>CISM Militär-WM</strong>, <strong>Team-EM</strong>, <strong>DM</strong> und <strong>WM Peking (11.–19.09.2027)</strong>.</li>
-            <li><strong class="text-cyan-400">DLV Rahmenterminplan (Männer Elite):</strong> Alle hochkarätigen deutschen Meetings (Dortmund, Cottbus, Erfurt, Karlsruhe, Berlin, Düsseldorf, Weinheim, Dessau, Dresden, Regensburg, Rehlingen, Essen, Rhede, Pfungstadt, Inneringen) integriert – ohne Jugend/Masters.</li>
-            <li><strong class="text-amber-400">Wanda Diamond League 2027:</strong> Die 5 offiziell bestätigten Stationen mit Weitsprung Männer (Rabat, Lausanne, London, Silesia, Zürich Finale) sind hinterlegt.</li>
-            <li><strong class="text-emerald-300">🎯 NEU: Eigenes Saison-Gerüst markieren:</strong> Meetings mit 🟢 (Fest eingeplant) oder ⭐ (Merkliste) versehen oder uninteressante mit 🚫 ausblenden!</li>
-          </ul>
-        </div>
+        <span class="text-slate-400 text-xs">Lade Weekly Briefing &amp; Kalender-Diff...</span>
       </div>
 
-      <!-- Interactive Season Schedule Cockpit Banner (Populated dynamically) -->
+      <!-- Saison-Ergebnisse 2026/27 Popup Feed (Alle Plätze • Collapsed by default) -->
+      <div id="seasonResultsAlertsCard"></div>
+
+      <!-- Gute Sprunganlagen (10 kuratierte Orte + Custom • Collapsed by default) -->
+      <div id="topJumpVenuesCard"></div>
+
+      <!-- Interactive Season Schedule Cockpit Banner (Collapsed by default) -->
       <div id="mySeasonPlanSummaryContainer"></div>
 
-      <!-- Season Periodization Roadmap Card (Hallensaison 2026/27: Stellenbosch -> Kaderlehrgang -> Luxemburg -> Gorzów -> DM -> Valencia) -->
+      <!-- Season Periodization Roadmap Card (Collapsed by default) -->
       <div id="seasonPeriodizationCard"></div>
 
-      <!-- Filter & View Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 shadow-sm space-y-3">
+      <!-- Filter & View Bar (Compact View/Search always visible; Triage/Category Filters collapsed by default) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 shadow-sm space-y-2.5">
         <!-- Row 1: Views & Search -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <!-- View Toggle (Universal Calendar: 2027 Plan vs Month Grid vs 2023-2026 Results) -->
+            <!-- View Toggle (Universal Calendar: 2027 Plan vs Month Grid vs Searchable Results DB) -->
             <div class="flex items-center gap-1 font-mono text-xs bg-slate-950 p-1 rounded-lg border border-slate-800 flex-wrap">
               <button id="calViewListBtn" onclick="VenuesModule.setViewMode('list')" class="px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-600 text-white transition-all shadow-sm">
-                📋 Saisonplanung 2027 (86)
+                📋 Saisonplanung 2027
               </button>
               <button id="calViewCalendarBtn" onclick="VenuesModule.setViewMode('calendar')" class="px-2.5 py-1 rounded text-[10px] font-bold text-slate-400 hover:text-white transition-all">
                 📅 Monatskalender 2027
               </button>
               <button id="calViewResultsBtn" onclick="VenuesModule.setViewMode('results')" class="px-2.5 py-1 rounded text-[10px] font-bold text-slate-400 hover:text-white transition-all">
-                🏆 Ergebnis-Archiv 2023–2026 (1.020 ≥ 7,70m)
+                🏆 Ergebnis-Datenbank (Alle Plätze)
               </button>
             </div>
 
             <!-- Schnellsuche -->
             <div class="relative flex-1 sm:w-64">
-              <input id="meetingSearchInput" type="text" placeholder="Meeting, Ort, Land suchen..." oninput="VenuesModule.handleSearchInput(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+              <input id="meetingSearchInput" type="text" placeholder="Meeting, Ort, Athlet, Land suchen..." oninput="VenuesModule.handleSearchInput(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
               <button onclick="document.getElementById('meetingSearchInput').value=''; VenuesModule.handleSearchInput('')" class="absolute right-2 top-1.5 text-[10px] text-slate-500 hover:text-slate-300">✕</button>
             </div>
           </div>
 
-          <!-- Status / Planungs-Pills Quick Controls -->
           <div class="flex items-center gap-2 font-mono text-[11px]">
+            <button onclick="VenuesModule.setStatusFilter('UNSORTED')" class="px-2.5 py-1 rounded-lg bg-amber-950 hover:bg-amber-900 border border-amber-700 text-amber-300 font-bold text-[10px]">
+              📥 Posteingang (<span id="statusCountUnsorted">0</span>)
+            </button>
             <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 select-none bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 hover:border-slate-700">
               <input id="hideExcludedMeetingsCheckbox" type="checkbox" checked onchange="VenuesModule.toggleHideExcluded()" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
-              <span class="text-[10px]">🚫 Irrelevante ausblenden</span>
+              <span class="text-[10px]">🚫 Irrel. aus</span>
             </label>
           </div>
         </div>
 
-        <!-- Row 2: Saison-Planungsfilter (Lukas Markierungen: Ziel=Weiß, Sicher=Grün, Option=Gelb, Interessant=Blau, Irrelevant=Rot) -->
-        <div class="flex items-center gap-1.5 font-mono text-xs flex-wrap">
-          <span class="text-[10px] text-slate-400 font-bold uppercase mr-1 flex items-center gap-1">
-            <span>🎯</span> Triage-Filter:
-          </span>
-          <button onclick="VenuesModule.setStatusFilter('ALL')" data-status-filter="ALL" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-600 text-slate-950 font-black shadow-sm flex items-center gap-1">
-            Alle (<span id="statusCountAll">117</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('MY_PLAN')" data-status-filter="MY_PLAN" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-300 border border-emerald-600/70 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            📅 Mein Saisonplan (<span id="statusCountMyPlan">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('GOAL')" data-status-filter="GOAL" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-white border border-white/70 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            ⚪ Ziel (<span id="statusCountGoal">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('CONFIRMED')" data-status-filter="CONFIRMED" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-400 border border-emerald-800 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            🟢 Sicher (<span id="statusCountConfirmed">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('WATCHLIST')" data-status-filter="WATCHLIST" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-yellow-300 border border-yellow-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            🟡 Option (<span id="statusCountWatchlist">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('FEASIBLE')" data-status-filter="FEASIBLE" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-sky-300 border border-sky-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            🔵 Interessant (<span id="statusCountFeasible">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('UNSORTED')" data-status-filter="UNSORTED" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-slate-300 border border-slate-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            📥 Unsortiert (<span id="statusCountUnsorted">0</span>)
-          </button>
-          <button onclick="VenuesModule.setStatusFilter('HIDDEN')" data-status-filter="HIDDEN" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-red-400 border border-red-800 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
-            🔴 Irrelevant (<span id="statusCountHidden">0</span>)
-          </button>
-        </div>
+        <!-- Collapsible Triage & Category Filter Drawer (Collapsed by default) -->
+        <details class="pt-1 border-t border-slate-800/70">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-[10.5px] font-mono font-bold text-slate-300 hover:text-white">
+            <span>🎯 Triage- &amp; Kategorie-Filter (Alle / Saisonplan / Ziel / Sicher / Option / Interessant / Kat. A–D)</span>
+            <span class="text-slate-400">Aufklappen ▾</span>
+          </summary>
+          <div class="mt-2.5 space-y-2.5">
+            <!-- Row 2: Saison-Planungsfilter -->
+            <div class="flex items-center gap-1.5 font-mono text-xs flex-wrap">
+              <span class="text-[10px] text-slate-400 font-bold uppercase mr-1 flex items-center gap-1">
+                <span>🎯</span> Triage:
+              </span>
+              <button onclick="VenuesModule.setStatusFilter('ALL')" data-status-filter="ALL" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-600 text-slate-950 font-black shadow-sm flex items-center gap-1">
+                Alle (<span id="statusCountAll">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('MY_PLAN')" data-status-filter="MY_PLAN" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-300 border border-emerald-600/70 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                📅 Mein Saisonplan (<span id="statusCountMyPlan">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('GOAL')" data-status-filter="GOAL" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-white border border-white/70 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                ⚪ Ziel (<span id="statusCountGoal">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('CONFIRMED')" data-status-filter="CONFIRMED" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-400 border border-emerald-800 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                🟢 Sicher (<span id="statusCountConfirmed">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('WATCHLIST')" data-status-filter="WATCHLIST" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-yellow-300 border border-yellow-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                🟡 Option (<span id="statusCountWatchlist">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('FEASIBLE')" data-status-filter="FEASIBLE" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-sky-300 border border-sky-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                🔵 Interessant (<span id="statusCountFeasible">0</span>)
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('UNSORTED')" data-status-filter="UNSORTED" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-amber-300 border border-amber-700 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                📥 Posteingang
+              </button>
+              <button onclick="VenuesModule.setStatusFilter('HIDDEN')" data-status-filter="HIDDEN" class="cal-status-btn px-2.5 py-1 rounded text-[10px] font-bold text-red-400 border border-red-800 bg-slate-950 hover:bg-slate-800 flex items-center gap-1">
+                🔴 Irrelevant (<span id="statusCountHidden">0</span>)
+              </button>
+            </div>
 
-        <!-- Row 3: Tier Filter Buttons -->
-        <div class="flex items-center gap-1 font-mono text-xs flex-wrap pt-1 border-t border-slate-800/60">
-          <span class="text-[10px] text-slate-400 font-bold uppercase mr-1">Kategorie:</span>
-          <button data-tier="ALL" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-600 text-white shadow-sm">ALLE</button>
-          <button data-tier="Meisterschaft" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-300 border border-emerald-700 bg-slate-950 hover:bg-slate-800">🏆 MEISTERSCHAFTEN (DM/EM/WM/CISM)</button>
-          <button data-tier="Diamond League" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-cyan-300 border border-cyan-800 bg-slate-950 hover:bg-slate-800">💎 DIAMOND LEAGUE</button>
-          <button data-tier="Gold" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-amber-300 border border-amber-800 bg-slate-950 hover:bg-slate-800">GOLD</button>
-          <button data-tier="Silver" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-slate-300 border border-slate-700 bg-slate-950 hover:bg-slate-800">SILVER</button>
-          <button data-tier="Bronze" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-amber-600 border border-amber-900 bg-slate-950 hover:bg-slate-800">BRONZE</button>
-          <button data-tier="Challenger" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-blue-400 border border-blue-900 bg-slate-950 hover:bg-slate-800">DLV / CHALLENGER</button>
-        </div>
+            <!-- Row 3: Tier Filter Buttons -->
+            <div class="flex items-center gap-1 font-mono text-xs flex-wrap pt-1 border-t border-slate-800/60">
+              <span class="text-[10px] text-slate-400 font-bold uppercase mr-1">Kategorie:</span>
+              <button data-tier="ALL" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-600 text-white shadow-sm">ALLE</button>
+              <button data-tier="Meisterschaft" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-emerald-300 border border-emerald-700 bg-slate-950 hover:bg-slate-800">🏆 MEISTERSCHAFTEN (DM/EM/WM/CISM)</button>
+              <button data-tier="Diamond League" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-cyan-300 border border-cyan-800 bg-slate-950 hover:bg-slate-800">💎 DIAMOND LEAGUE</button>
+              <button data-tier="Gold" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-amber-300 border border-amber-800 bg-slate-950 hover:bg-slate-800">GOLD</button>
+              <button data-tier="Silver" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-slate-300 border border-slate-700 bg-slate-950 hover:bg-slate-800">SILVER</button>
+              <button data-tier="Bronze" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-amber-600 border border-amber-900 bg-slate-950 hover:bg-slate-800">BRONZE</button>
+              <button data-tier="Challenger" class="cal-tier-btn px-2.5 py-1 rounded text-[10px] font-bold text-blue-400 border border-blue-900 bg-slate-950 hover:bg-slate-800">DLV / CHALLENGER</button>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- VIEW 1: Calendar Schedule View (Grouped by Month - List) -->
@@ -1751,13 +1753,17 @@
         </div>
       </div>
 
-      <!-- DLV Calibration & Benchmark Comparison -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- DLV Calibration & Benchmark Comparison (Collapsed by default) -->
+      <details class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h3 class="text-xs sm:text-sm font-black text-white font-mono uppercase">📏 DLV-BIOMECHANIK KALIBRIERUNG &amp; SOLL-IST VERGLEICH</h3>
-            <p class="text-[11px] text-slate-400 font-sans">Verknüpft jede offizielle DLV-Diagnostik-Zeile (Datum / Versuch) 1:1 mit dem passenden DLV-Video und kalibriert dein Modell.</p>
+            <h3 class="text-xs sm:text-sm font-black text-white font-mono uppercase">📏 DLV-BIOMECHANIK KALIBRIERUNG, GEMINI AI &amp; SOLL-IST VERGLEICH</h3>
           </div>
+          <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p class="text-[11px] text-slate-400 font-sans">Verknüpft jede offizielle DLV-Diagnostik-Zeile (Datum / Versuch) 1:1 mit dem passenden DLV-Video und kalibriert dein Modell.</p>
           <select id="dlvBenchmarkSelect" onchange="VideoBiomechanicsModule.onBenchmarkChange(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-amber-300 font-bold max-w-full"></select>
         </div>
 
@@ -1798,23 +1804,26 @@
 
         <!-- OSP/DLV Grafische Gesamt-Auswertung (Trend V-Anlauf, Schrittlänge, Geschwindigkeit, KSP-Höhe, V-vertikal/Verlust) -->
         <div id="dlvGraphicalChartsBox" class="pt-2 space-y-3"></div>
-      </div>
+        </div>
+      </details>
 
-      <!-- Persistent Video Archive (IndexedDB) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Persistent Video Archive (Collapsed by default) -->
+      <details class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-xs sm:text-sm font-black text-white font-mono uppercase">🗂️ PERSISTENTES VIDEO-ANALYSE-ARCHIV (SYNC: iPhone ↔ Mac)</h3>
             <span id="videoArchiveCountBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">0 Analysen</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-            <div id="videoSyncStatusBar" class="flex flex-wrap items-center gap-1.5"></div>
-            <button onclick="VideoBiomechanicsModule.exportArchiveJson()" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-700 hover:border-cyan-500 text-cyan-300 font-bold">⬇ JSON</button>
-            <label class="cursor-pointer px-2.5 py-1 rounded bg-slate-950 border border-slate-700 hover:border-emerald-500 text-emerald-300 font-bold">
-              ⬆ Import
-              <input type="file" accept=".json,application/json" style="display:none" onchange="VideoBiomechanicsModule.importArchiveJson(this)">
-            </label>
-          </div>
+          <span class="text-[10px] text-slate-400 font-mono">Aufklappen ▾</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-end gap-1.5 font-mono text-[10px]">
+          <div id="videoSyncStatusBar" class="flex flex-wrap items-center gap-1.5"></div>
+          <button onclick="VideoBiomechanicsModule.exportArchiveJson()" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-700 hover:border-cyan-500 text-cyan-300 font-bold">⬇ JSON</button>
+          <label class="cursor-pointer px-2.5 py-1 rounded bg-slate-950 border border-slate-700 hover:border-emerald-500 text-emerald-300 font-bold">
+            ⬆ Import
+            <input type="file" accept=".json,application/json" style="display:none" onchange="VideoBiomechanicsModule.importArchiveJson(this)">
+          </label>
         </div>
 
         <!-- Save Form -->
@@ -1864,7 +1873,8 @@
           <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">⚖️ Direkter Archiv-Vergleich (Slot A vs. Slot B)</div>
           <div id="videoArchiveCompareBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3"></div>
         </div>
-      </div>
+        </div>
+      </details>
     </div>
 
     <!-- ================= TOP 100 COMPETITOR DETAIL & COMPARISON MODAL ================= -->
@@ -2568,16 +2578,16 @@
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v10.4) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v10.6) -->
   <script src="js/cloud_sync.js?v=1.2.0"></script>
   <script src="js/next_session.js?v=9.1.0"></script>
-  <script src="js/rankings.js?v=9.1.0"></script>
+  <script src="js/rankings.js?v=10.6.0"></script>
   <script src="js/analytics.js?v=9.1.0"></script>
   <script src="js/qualification.js?v=10.4.0"></script>
-  <script src="js/venues.js?v=10.4.0"></script>
+  <script src="js/venues.js?v=10.6.0"></script>
   <script src="js/training_plan.js?v=10.4.0"></script>
   <script src="js/video_biomechanics.js?v=10.5.0"></script>
-  <script src="js/app.js?v=10.4.0"></script>
+  <script src="js/app.js?v=10.6.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">

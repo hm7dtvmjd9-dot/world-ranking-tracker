@@ -129,33 +129,40 @@
             </div>
           </article>
 
-          <!-- Season Phase & Fueling for the Work Required -->
+          <!-- Season Phase & Fueling for the Work Required (Collapsed by default) -->
           <article class="card span-2">
-            <div class="card-head">
-              <span class="card-title">Saisonphase &amp; Tagesbelastung</span>
-              <span id="phaseGuardPill" class="pill-tag accent">Fueling for the Work Required</span>
-            </div>
-            <div class="resp-grid-2">
-              <div>
-                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Aktive Saisonphase</label>
-                <select id="seasonPhaseSelect" class="select-field"></select>
+            <details class="n-collapse">
+              <summary>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="card-title">Saisonphase &amp; Tagesbelastung</span>
+                  <span id="phaseGuardPill" class="pill-tag accent">Fueling for the Work Required</span>
+                </div>
+                <span class="n-chev">▸</span>
+              </summary>
+              <div class="n-collapse-body">
+                <div class="resp-grid-2">
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Aktive Saisonphase</label>
+                    <select id="seasonPhaseSelect" class="select-field"></select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Heutige Trainingsbelastung</label>
+                    <select id="loadTierSelect" class="select-field">
+                      <option value="rest">Ruhetag / Frei</option>
+                      <option value="low_regen">Stabi / Regen / Physio</option>
+                      <option value="moderate_strength">Kraft / FCT / Tempos</option>
+                      <option value="high_jump_sprint" selected>Sprung / Sprint / ZUL / 1080</option>
+                      <option value="competition">Wettkampf / Meeting</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="periodizationDetailBox" style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;padding:10px 12px;border-radius:14px;background:var(--border-subtle)"></div>
+                <div class="card-footer">
+                  <span class="source-badge"><span class="source-dot"></span>Periodisierungs-Engine · 79–82 kg Korridor</span>
+                  <span id="deficitGuardNote"></span>
+                </div>
               </div>
-              <div>
-                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Heutige Trainingsbelastung</label>
-                <select id="loadTierSelect" class="select-field">
-                  <option value="rest">Ruhetag / Frei</option>
-                  <option value="low_regen">Stabi / Regen / Physio</option>
-                  <option value="moderate_strength">Kraft / FCT / Tempos</option>
-                  <option value="high_jump_sprint" selected>Sprung / Sprint / ZUL / 1080</option>
-                  <option value="competition">Wettkampf / Meeting</option>
-                </select>
-              </div>
-            </div>
-            <div id="periodizationDetailBox" style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;padding:10px 12px;border-radius:14px;background:var(--border-subtle)"></div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Periodisierungs-Engine · 79–82 kg Korridor</span>
-              <span id="deficitGuardNote"></span>
-            </div>
+            </details>
           </article>
 
           <!-- Today's Logged Meals: MacroFactor-Style Hourly Timeline (06:00 – 23:00) -->

@@ -14,6 +14,7 @@ const App = (() => {
     athletesDatabase: null,
     competitionsDatabase: null,
     calendarData: null,
+    topJumpVenues: null,
     dlv1080Bundle: null,
 
     // Tab 1 filters
@@ -452,6 +453,16 @@ const App = (() => {
       console.warn('Weekly briefing auto-load fallback', e);
     }
 
+    // 11b. Top Jump Venues (10 Gute Sprunganlagen)
+    try {
+      const resTv = await fetch('./data/top_jump_venues.json?t=' + Date.now());
+      if (resTv.ok) {
+        state.topJumpVenues = await resTv.json();
+      }
+    } catch (e) {
+      console.warn('Top jump venues auto-load fallback', e);
+    }
+
     // 12. Cross-Device Meeting Triage State Sync
     if (window.VenuesModule && VenuesModule.syncTriageFromCloud) {
       try {
@@ -512,13 +523,16 @@ const App = (() => {
     }
 
     // 4. Minimalist Header Master Data Box
+    const tourIso = (state.weeklyBriefing && state.weeklyBriefing.generated_at) || (state.calendarData && state.calendarData.scraped_at) || '2026-12-28';
+    const tParts = String(tourIso).split('-');
+    const tourShort = tParts.length === 3 ? `${tParts[2]}.${tParts[1]}.` : '28.12.';
     const masterBox = document.getElementById('masterDataFreshnessBox');
     if (masterBox) {
       masterBox.innerHTML = `
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span class="text-slate-300">WA: <strong class="text-emerald-300">${waShort}</strong></span>
         <span class="text-slate-600">|</span>
-        <span class="text-slate-300">Tour: <strong class="text-cyan-300">15.10.</strong></span>
+        <span class="text-slate-300">Tour: <strong class="text-cyan-300">${tourShort}</strong></span>
         <span class="text-slate-600">|</span>
         <span class="text-slate-300">Sheet: <strong class="text-amber-300">${sheetShort}</strong></span>
       `;
