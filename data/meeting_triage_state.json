@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:29:26.977Z",
+  "updated_at": "2026-12-28T10:29:42.251Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -893,6 +893,8 @@
     "dlv-rehlingen-pfingst-2027": "watchlist",
     "wa-7244242": "watchlist",
     "wa-7248805": "feasible",
-    "wa-7240714": "feasible"
+    "wa-7240714": "feasible",
+    "wa-7249922": "watchlist",
+    "wa-7246842": "watchlist"
   }
 }
