@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:26:55.350Z",
+  "updated_at": "2026-12-28T10:27:12.930Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -880,6 +880,8 @@
     "dlv-dresden-goldenes-oval-2027": "watchlist",
     "dlv-inneringen-schlossberg-2027": "watchlist",
     "wa-7248732": "feasible",
-    "wa-7250809": "watchlist"
+    "wa-7250809": "watchlist",
+    "wa-7248774": "watchlist",
+    "wa-7248733": "feasible"
   }
 }
