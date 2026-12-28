@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:59:28.736Z",
+  "updated_at": "2026-12-28T10:59:47.843Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -564,11 +564,11 @@
     "wa-7249260": "hidden",
     "wa-7249261": "feasible",
     "wa-7249262": "hidden",
-    "wa-7249264": "none",
-    "wa-7249266": "none",
-    "wa-7249267": "none",
+    "wa-7249264": "hidden",
+    "wa-7249266": "hidden",
+    "wa-7249267": "hidden",
     "wa-7249271": "none",
-    "wa-7249272": "none",
+    "wa-7249272": "hidden",
     "wa-7249274": "hidden",
     "wa-7249276": "hidden",
     "wa-7249324": "hidden",
