@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T11:02:01.328Z",
+  "updated_at": "2026-12-28T11:02:42.936Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -267,12 +267,12 @@
     "wa-7247757": "hidden",
     "wa-7247758": "hidden",
     "wa-7247766": "hidden",
-    "wa-7247767": "none",
+    "wa-7247767": "hidden",
     "wa-7247768": "hidden",
     "wa-7247773": "hidden",
-    "wa-7247777": "none",
+    "wa-7247777": "hidden",
     "wa-7247779": "hidden",
-    "wa-7247781": "none",
+    "wa-7247781": "hidden",
     "wa-7247783": "hidden",
     "wa-7247785": "hidden",
     "wa-7247787": "hidden",
@@ -577,9 +577,9 @@
     "wa-7249345": "hidden",
     "wa-7249349": "hidden",
     "wa-7249350": "feasible",
-    "wa-7249351": "none",
+    "wa-7249351": "hidden",
     "wa-7249359": "hidden",
-    "wa-7249360": "none",
+    "wa-7249360": "hidden",
     "wa-7249361": "hidden",
     "wa-7249362": "hidden",
     "wa-7249366": "hidden",
@@ -600,8 +600,8 @@
     "wa-7249426": "hidden",
     "wa-7249427": "hidden",
     "wa-7249432": "hidden",
-    "wa-7249443": "none",
-    "wa-7249444": "none",
+    "wa-7249443": "feasible",
+    "wa-7249444": "feasible",
     "wa-7249448": "hidden",
     "wa-7249460": "hidden",
     "wa-7249489": "hidden",
@@ -839,7 +839,7 @@
     "wa-7251167": "hidden",
     "wa-7251207": "hidden",
     "wa-7251209": "hidden",
-    "wa-7251211": "none",
+    "wa-7251211": "hidden",
     "wa-7251219": "hidden",
     "wa-7251241": "hidden",
     "wa-7251244": "hidden",
@@ -936,6 +936,7 @@
     "wa-7251543": "feasible",
     "wa-7250170": "hidden",
     "wa-7250006": "hidden",
-    "wa-7249682": "feasible"
+    "wa-7249682": "feasible",
+    "wa-7251555": "feasible"
   }
 }
