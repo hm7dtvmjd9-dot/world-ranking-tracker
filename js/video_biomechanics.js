@@ -1860,6 +1860,181 @@ const VideoBiomechanicsModule = (() => {
     syncVideoBioFromCloud(false);
   }
 
+  async function runGeminiJumpAnalysis() {
+    const box = document.getElementById('geminiJumpAiBox');
+    const btn = document.getElementById('runGeminiJumpBtn');
+    if (!box) return;
+
+    if (!window.CloudSync || !CloudSync.isSignedIn()) {
+      box.innerHTML = `<div class="p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/50 text-amber-300">Bitte zuerst oben rechts über <b>⚙ Sync</b> einloggen, damit dein Supabase-Account &amp; die kostenlose Gemini-API genutzt werden können.</div>`;
+      return;
+    }
+
+    const marks = runtime.getPhaseMarks ? runtime.getPhaseMarks() : {};
+    const hist = runtime.getAngleHistory ? runtime.getAngleHistory() : [];
+    const snaps = runtime.getPhaseSnaps ? runtime.getPhaseSnaps() : {};
+    const scaleInfo = runtime.getVideoScaleInfo ? runtime.getVideoScaleInfo() : null;
+    const summary = computeSummaryFromState(marks, hist, scaleInfo);
+    const bm = getSelectedBenchmark();
+
+    // Collect up to 6 keyframe JPEGs from phaseSnaps (preferring skeleton overlay so Gemini can verify athlete lock!)
+    const orderedPhases = ['2L', '1L', 'TD', 'MKF', 'TO', 'LAND'];
+    const frames = [];
+    for (const ph of orderedPhases) {
+      const s = snaps && snaps[ph];
+      const srcCanvas = s?.skelCanvas || s?.fullCanvas;
+      if (srcCanvas && srcCanvas.width > 0) {
+        const tmp = document.createElement('canvas');
+        const maxW = 720;
+        const sc = Math.min(1, maxW / srcCanvas.width);
+        tmp.width = Math.round(srcCanvas.width * sc);
+        tmp.height = Math.round(srcCanvas.height * sc);
+        tmp.getContext('2d').drawImage(srcCanvas, 0, 0, tmp.width, tmp.height);
+        frames.push({
+          phase: ph,
+          t_s: s.t != null ? Number(s.t.toFixed(3)) : null,
+          image_base64: tmp.toDataURL('image/jpeg', 0.78)
+        });
+      }
+    }
+    if (!frames.length && runtime.getCaptureThumbnail) {
+      const thumb = runtime.getCaptureThumbnail();
+      if (thumb) frames.push({ phase: 'CURRENT', t_s: null, image_base64: thumb });
+    }
+
+    const hasMetrics = Object.values(summary || {}).some(v => v !== null && v !== undefined && v !== false);
+    if (!frames.length && !hasMetrics) {
+      box.innerHTML = `<div class="p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/50 text-amber-300">Bitte zuerst oben ein Video laden (und idealerweise <b>2L / TD / MKF / TO / Landung</b> markieren), danach erneut auf „Mit Gemini analysieren“ klicken.</div>`;
+      return;
+    }
+
+    const oldBtn = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Gemini Helium analysiert...'; }
+    box.innerHTML = `<div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 font-mono text-[11px]">🧠 Sende ${frames.length} Keyframe(s) + kalibrierte DLV-Metriken an Gemini Helium (Athletics.AI × DLV/OSP)...</div>`;
+
+    try {
+      const cfg = CloudSync.getConfig();
+      const resp = await fetch(`${cfg.url}/functions/v1/analyze-jump`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.token}`
+        },
+        body: JSON.stringify({
+          frames,
+          metrics: summary,
+          reference: bm ? {
+            label: bm.display_ref || bm.label,
+            offiziell_m: bm.offiziell_m,
+            effektiv_m: bm.effektiv_m,
+            stemmwinkel_deg: bm.stemmwinkel_deg,
+            rumpfwinkel_td_deg: bm.rumpfwinkel_td_deg,
+            kniewinkel_min_deg: bm.kniewinkel_min_deg,
+            abflugwinkel_deg: bm.abflugwinkel_deg,
+            schwungbein_winkel_deg: bm.schwungbein_winkel_deg,
+            lande_rumpfwinkel_deg: bm.lande_rumpfwinkel_deg
+          } : null,
+          context: {
+            title: (document.getElementById('archiveTitleInput')?.value || currentVideoFilename || 'Trainingssprung').trim(),
+            mark_m: (document.getElementById('archiveMarkInput')?.value || '').trim() || null,
+            notes: (document.getElementById('archiveNotesInput')?.value || '').trim() || null
+          }
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data?.ok || !data?.analysis) {
+        throw new Error(data?.error || `HTTP ${resp.status}`);
+      }
+      renderGeminiJumpResult(data.analysis, data.frames_analyzed || frames.length);
+    } catch (err) {
+      box.innerHTML = `<div class="p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/50 text-rose-300">❌ Analyse fehlgeschlagen: ${err.message}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = oldBtn; }
+    }
+  }
+
+  function renderGeminiJumpResult(a, frameCount) {
+    const box = document.getElementById('geminiJumpAiBox');
+    if (!box || !a) return;
+    const score = Math.round(Number(a.overall_score || 0));
+    const scoreCol = score >= 85 ? 'text-emerald-400 border-emerald-500/60' : (score >= 70 ? 'text-amber-300 border-amber-500/60' : 'text-rose-400 border-rose-500/60');
+    const subs = a.subscores || {};
+    const track = a.visual_tracking_check || { athlete_locked_cleanly: true, tracking_warnings: [] };
+    const lim = a.biggest_limiter || {};
+    const statusBadge = (st) => {
+      if (st === 'top') return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">TOP</span>';
+      if (st === 'focus') return '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">FOKUS</span>';
+      return '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">OK</span>';
+    };
+
+    box.innerHTML = `
+      <div class="space-y-3 pt-1">
+        <!-- Header: Score + 4 Subscores -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="bg-slate-900 border ${scoreCol} rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-mono uppercase text-slate-400">Technik-Score (${frameCount} Frames)</div>
+              <div class="text-3xl font-light tracking-tight ${scoreCol.split(' ')[0]}">${score}<span class="text-sm text-slate-400"> / 100</span></div>
+            </div>
+            <span class="px-2 py-1 rounded-full text-[10px] font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-700">Gemini Helium</span>
+          </div>
+          <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono">
+            <div><div class="text-[10px] text-slate-400">Anlauf/2L</div><div class="text-base font-bold text-white">${Math.round(subs.approach_penultimate || 0)}</div></div>
+            <div><div class="text-[10px] text-slate-400">Absprung</div><div class="text-base font-bold text-white">${Math.round(subs.plant_takeoff || 0)}</div></div>
+            <div><div class="text-[10px] text-slate-400">Arme/Kopf</div><div class="text-base font-bold text-white">${Math.round(subs.swing_arms_head || 0)}</div></div>
+            <div><div class="text-[10px] text-slate-400">Flug/Landung</div><div class="text-base font-bold text-white">${Math.round(subs.flight_landing || 0)}</div></div>
+          </div>
+        </div>
+
+        <!-- Visual Tracking Verification -->
+        <div class="p-2.5 rounded-lg border ${track.athlete_locked_cleanly ? 'bg-emerald-950/30 border-emerald-700/50 text-emerald-300' : 'bg-amber-950/40 border-amber-500/60 text-amber-300'} text-[11px]">
+          <b>${track.athlete_locked_cleanly ? '✅ Visueller Tracking-Check: Skelett sauber auf dir erkannt' : '⚠️ Tracking-Hinweis in den Frames:'}</b>
+          ${(track.tracking_warnings || []).length ? `<div class="mt-1">${track.tracking_warnings.map(w => `• ${w}`).join('<br>')}</div>` : ''}
+        </div>
+
+        <!-- #1 Biggest Distance-Costing Flaw (Athletics.AI Core Principle) -->
+        <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/50 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-mono font-black uppercase text-rose-300">🎯 #1 GRÖSSTER WEITEN-LIMITIERER (${lim.phase || 'Absprung'})</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-mono text-[10px] font-black">Potenzial: +${lim.estimated_distance_cost_cm || '10–20 cm'}</span>
+          </div>
+          <div class="text-sm font-bold text-white">${lim.title || '—'}</div>
+          <div class="text-xs text-slate-300 leading-relaxed">${lim.why_it_matters || ''}</div>
+        </div>
+
+        <!-- Summary -->
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 leading-relaxed">${a.summary_de || ''}</div>
+
+        <!-- 5-Phase Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${(a.phase_breakdown || []).map(p => `
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-white text-xs">${p.phase}</strong>
+                ${statusBadge(p.status)}
+              </div>
+              <div class="text-[11.5px] text-slate-300">${p.visual_observation}</div>
+              <div class="text-[10.5px] font-mono text-cyan-300">${p.metric_link}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Coaching Cues & Corrective Drills -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+            <div class="text-[10px] font-mono font-black uppercase text-cyan-300">🗣️ Cues für den nächsten Sprung</div>
+            ${(a.coaching_cues || []).map(c => `<div class="text-xs text-white font-semibold">→ ${c}</div>`).join('')}
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+            <div class="text-[10px] font-mono font-black uppercase text-emerald-300">🏋️ Korrektur-Drills (nächste Einheit)</div>
+            ${(a.corrective_drills || []).map(d => `<div class="text-xs text-slate-200"><b class="text-white">${d.drill}</b> <span class="text-amber-300 font-mono">(${d.sets_reps})</span> — ${d.purpose}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   return {
     render,
     registerEngineBridge,
@@ -1873,6 +2048,7 @@ const VideoBiomechanicsModule = (() => {
     setCalibrationEnabled,
     syncVideoBioFromCloud,
     pushVideoBioToGitHub,
+    runGeminiJumpAnalysis,
     onBenchmarkChange: (id) => {
       selectedTrialId = id;
       renderSelectedTrialHint();

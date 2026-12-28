@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./nutrition/styles.css?v=1.7.0" />
+  <link rel="stylesheet" href="./nutrition/styles.css?v=1.8.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
@@ -648,11 +648,15 @@
               <span class="pill-tag ok">Ersetzt Make.com</span>
             </div>
             <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5">
-              <strong>Schreibschutz aktiv:</strong> Standardmäßig wird nur <strong>gelesen</strong> (Trainingstagebuch + Krafttraining → Supabase). Zurückschreiben nach Notion erfolgt ausschließlich nach expliziter Bestätigung und füllt <strong>nur leere Zellen</strong> — bestehende Notion-Daten werden niemals überschrieben!
+              <strong>Auto-Sync für Ernährung:</strong> Wenn aktiv, werden deine heutigen <strong>Kalorien, Protein, Carbs, Fett &amp; Supplements</strong> automatisch in die passende Tageszeile deines Notion-Trainingstagebuchs eingetragen. <em>Trainingsprotokolle, Whoop, Schmerzen &amp; andere Spalten werden niemals angetastet!</em>
             </p>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;padding:8px 12px;border-radius:12px;background:var(--border-subtle)">
+              <input id="autoNotionSyncChk" type="checkbox" checked style="width:17px;height:17px;accent-color:var(--accent)" />
+              <span>Kalorien, Makros &amp; Supplements automatisch in Notion eintragen</span>
+            </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn-pill primary" id="notionPullBtn">Training &amp; Kraft holen (Nur Lesen)</button>
-              <button class="btn-pill" id="notionPushBtn">Leere Zellen heute nach Notion</button>
+              <button class="btn-pill" id="notionPushBtn">Ernährung &amp; Supps jetzt nach Notion</button>
               <button class="btn-pill" id="checkSecretsBtn">Alle Secrets &amp; APIs testen</button>
             </div>
             <div id="notionSyncStatus" style="font-size:12px;color:var(--text-muted)">Bereit (benötigt NOTION_TOKEN &amp; NOTION_TRAINING_DB_ID in Supabase Secrets).</div>
@@ -684,6 +688,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.7.0"></script>
+  <script type="module" src="./nutrition/app.js?v=1.8.0"></script>
 </body>
 </html>

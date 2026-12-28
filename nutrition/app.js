@@ -97,14 +97,64 @@ function loadLocalState() {
 
 let state = loadLocalState();
 const CLOUD_SYNC_KEY = "__sync_nutrition_v1__";
+const AUTO_NOTION_KEY = "luka_auto_notion_nutrition_v1";
 let cloudPushTimer = null;
+let notionAutoPushTimer = null;
 
-function saveLocalState({ skipCloud = false } = {}) {
+function isAutoNotionSyncEnabled() {
+  const v = localStorage.getItem(AUTO_NOTION_KEY);
+  return v === null ? true : v === "1";
+}
+
+function buildTodayNutritionPayloadForNotion(dt = state.selectedDate) {
+  const meals = state.mealsByDate[dt] || [];
+  const takenMap = state.suppsByDate[dt] || {};
+  const supps = [...(state.customSupplements || []), ...(bootstrap?.supplement_stack || [])]
+    .filter((s) => s.active !== false && Boolean(takenMap[s.name]))
+    .map((s) => s.name);
+  const agg = aggregateDayNutrition(meals, []);
+  return {
+    kcal: Math.round(agg.macros.kcal || 0),
+    protein_g: Math.round(agg.macros.protein_g || 0),
+    carbs_g: Math.round(agg.macros.carbs_g || 0),
+    fat_g: Math.round(agg.macros.fat_g || 0),
+    supplements: supps,
+  };
+}
+
+function scheduleAutoNotionNutritionPush(dt = state.selectedDate) {
+  if (!sb.isConnected() || !isAutoNotionSyncEnabled()) return;
+  clearTimeout(notionAutoPushTimer);
+  notionAutoPushTimer = setTimeout(async () => {
+    try {
+      const payload = buildTodayNutritionPayloadForNotion(dt);
+      if (payload.kcal <= 0 && payload.supplements.length === 0) return;
+      const res = await sb.invokeFunction("sync-notion", {
+        mode: "push_nutrition",
+        auto_nutrition_sync: true,
+        confirm_write: true,
+        log_date: dt,
+        nutrition_totals: payload,
+      });
+      const st = document.getElementById("notionSyncStatus");
+      if (res?.pushed > 0) {
+        if (st) st.textContent = `✓ Auto-Sync → Notion (${dt}): ${payload.kcal} kcal · ${payload.protein_g}g P · ${payload.carbs_g}g C · ${payload.fat_g}g F · ${payload.supplements.length} Supps`;
+      } else if (res?.missing_page_dates?.length && st) {
+        st.textContent = `ℹ️ Noch keine Notion-Zeile für ${dt} vorhanden — sobald der Tag in Notion existiert, wird automatisch synchronisiert.`;
+      }
+    } catch (err) {
+      console.warn("Auto Notion nutrition push skipped:", err.message);
+    }
+  }, 3500);
+}
+
+function saveLocalState({ skipCloud = false, syncNotion = false } = {}) {
   state.updated_at = new Date().toISOString();
   localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
   if (!skipCloud && sb.isConnected()) {
     clearTimeout(cloudPushTimer);
     cloudPushTimer = setTimeout(() => pushNutritionToCloud(), 1100);
+    if (syncNotion) scheduleAutoNotionNutritionPush(state.selectedDate);
   }
 }
 
@@ -458,7 +508,7 @@ function renderToday() {
       const list = getTodayMeals();
       list.splice(Number(btn.dataset.delMeal), 1);
       state.mealsByDate[dt] = list;
-      saveLocalState();
+      saveLocalState({ syncNotion: true });
       renderAll();
     });
   });
@@ -684,7 +734,7 @@ function logFoodItem(food, grams, confidence = 1.0, portionText = null) {
   };
   state.mealsByDate[dt] = state.mealsByDate[dt] || [];
   state.mealsByDate[dt].push(entry);
-  saveLocalState();
+  saveLocalState({ syncNotion: true });
   // Fire-and-forget Apple HealthKit write when running inside native Capacitor
   healthBridge.writeMealToAppleHealth(entry).catch(() => {});
   showToast(`${food.name} um ${timeVal} (${portionText ? `${portionText} ≈ ` : ""}${grams} g · ${Math.round(entry.kcal)} kcal) geloggt`);
@@ -895,7 +945,7 @@ function renderMicrosAndSupps() {
       const name = el.dataset.suppName;
       state.suppsByDate[dt] = state.suppsByDate[dt] || {};
       state.suppsByDate[dt][name] = !state.suppsByDate[dt][name];
-      saveLocalState();
+      saveLocalState({ syncNotion: true });
       renderAll();
     });
   });
@@ -1843,9 +1893,9 @@ function wireEvents() {
         state.suppsByDate[dt][s.name] = true;
       }
     }
-    saveLocalState();
+    saveLocalState({ syncNotion: true });
     renderAll();
-    showToast("Basis-Supplement-Stack abgehakt & auf Mikros addiert!");
+    showToast("Basis-Supplement-Stack abgehakt & automatisch mit Notion gesynct!");
   });
 
   // Micro category filters
@@ -1946,29 +1996,38 @@ function wireEvents() {
     showToast("Abgemeldet.");
   });
 
-  // 2-Way Notion Sync Buttons (Read-Only default; Push asks explicit confirmation & never overwrites!)
+  // 2-Way Notion Sync Toggle & Buttons (Auto-Sync fills Calories/Macros/Supplements safely!)
+  const autoNotionChk = document.getElementById("autoNotionSyncChk");
+  if (autoNotionChk) {
+    autoNotionChk.checked = isAutoNotionSyncEnabled();
+    autoNotionChk.addEventListener("change", () => {
+      localStorage.setItem(AUTO_NOTION_KEY, autoNotionChk.checked ? "1" : "0");
+      showToast(autoNotionChk.checked ? "Auto-Sync → Notion aktiviert" : "Auto-Sync → Notion pausiert");
+      if (autoNotionChk.checked) scheduleAutoNotionNutritionPush(state.selectedDate);
+    });
+  }
+
   const triggerNotion = async (mode) => {
     const st = document.getElementById("notionSyncStatus");
     if (!sb.isConnected()) {
       st.textContent = "Bitte zuerst Supabase verbinden (Edge Function /sync-notion).";
       return showToast("Supabase zuerst verbinden.");
     }
-    let confirmWrite = false;
-    if (mode === "push") {
-      confirmWrite = window.confirm(
-        `Soll ich für ${state.selectedDate} NUR LEERE Zellen (Kalorien, Makros, Gewicht & neue Supplement-Tags) in dein Notion-Trainingstagebuch eintragen?\n\nBestehende Werte in Notion werden NIEMALS überschrieben.`
-      );
-      if (!confirmWrite) return;
-    }
     st.textContent = `Starte Notion Sync (${mode})...`;
     try {
-      const res = await sb.invokeFunction("sync-notion", {
-        mode,
-        confirm_write: confirmWrite,
-        allow_overwrite: false,
+      const reqBody = {
+        mode: mode === "push" ? "push_nutrition" : mode,
+        confirm_write: mode === "push",
+        auto_nutrition_sync: mode === "push",
         log_date: state.selectedDate,
-      });
-      st.textContent = `✓ Erfolgreich: ${res.pulled || 0} Trainingstage & ${res.pulled_strength_sets || 0} Kraftsätze geholt · ${res.pushed || 0} Tage ergänzt.`;
+        ...(mode === "push" ? { nutrition_totals: buildTodayNutritionPayloadForNotion(state.selectedDate) } : {}),
+      };
+      const res = await sb.invokeFunction("sync-notion", reqBody);
+      if (mode === "push" && res?.missing_page_dates?.length) {
+        st.textContent = `ℹ️ Keine Notion-Zeile für ${state.selectedDate} gefunden — erst Tag in Notion anlegen, dann wird automatisch befüllt.`;
+      } else {
+        st.textContent = `✓ Erfolgreich: ${res.pulled || 0} Trainingstage & ${res.pulled_strength_sets || 0} Kraftsätze geholt · ${res.pushed || 0} Tag(e) in Notion aktualisiert.`;
+      }
       showToast("Notion Sync abgeschlossen!");
     } catch (err) {
       st.textContent = `Fehler: ${err.message}`;

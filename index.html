@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=10.4.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=10.5.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -1764,6 +1764,20 @@
         <div id="dlvMatchedVideoHint"></div>
         <div id="dlvCalibrationModelBox" class="bg-slate-950/90 border border-amber-500/35 rounded-lg p-3"></div>
 
+        <!-- Gemini AI Jump Analyzer (Athletics.AI x DLV/OSP Hybrid via Free-Tier GEMINI_API_KEY) -->
+        <div class="bg-slate-950/90 border border-cyan-500/45 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-cyan-300 font-mono uppercase">✨ GEMINI AI SPRUNG-ANALYSE (ATHLETICS.AI × DLV/OSP)</div>
+              <div class="text-[11px] text-slate-400 font-sans">Prüft deine markierten Phasen-Frames visuell mit Gemini Helium: 0–100 Technik-Score, Tracking-Check, #1 Weiten-Limitierer, Cues &amp; Korrektur-Drills.</div>
+            </div>
+            <button id="runGeminiJumpBtn" onclick="VideoBiomechanicsModule.runGeminiJumpAnalysis()" class="px-3.5 py-2 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs font-mono shrink-0 shadow">
+              ✨ Mit Gemini analysieren
+            </button>
+          </div>
+          <div id="geminiJumpAiBox" class="text-xs text-slate-300 font-sans"></div>
+        </div>
+
         <div id="dlvAutoDiagnosisBox" class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1.5 text-xs text-slate-200 font-sans leading-relaxed"></div>
 
         <div class="overflow-x-auto border border-slate-800 rounded-lg">
@@ -2562,7 +2576,7 @@
   <script src="js/qualification.js?v=10.4.0"></script>
   <script src="js/venues.js?v=10.4.0"></script>
   <script src="js/training_plan.js?v=10.4.0"></script>
-  <script src="js/video_biomechanics.js?v=10.4.0"></script>
+  <script src="js/video_biomechanics.js?v=10.5.0"></script>
   <script src="js/app.js?v=10.4.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->

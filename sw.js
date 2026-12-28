@@ -1,4 +1,4 @@
-const CACHE_NAME = 'athletics-intel-v10.4-20261227';
+const CACHE_NAME = 'athletics-intel-v10.5-20261228';
 const STATIC_ASSETS = [
   './',
   './index.html',

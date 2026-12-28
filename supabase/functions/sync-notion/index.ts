@@ -4,8 +4,21 @@
 // - mode: "push"  -> Writes daily Calories, Protein, Carbs, Fat, Weight & Supplements BACK to Notion!
 // - mode: "both"  -> Pull then Push for recent days
 
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-health-webhook-secret",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
 
 function inferLoadTier(sessionStr: string, strain: number | null): string {
   const s = (sessionStr || "").toLowerCase();
@@ -225,19 +238,40 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 2. SAFE PUSH FROM SUPABASE -> NOTION (Requires confirm_write: true AND only fills EMPTY cells by default!)
+    // 2. SAFE PUSH FROM SUPABASE / APP -> NOTION
+    // Only touches Nutrition properties (Calories, Protein, Carbs, Fat, Supplements, optional Weight/BF).
+    // NEVER modifies Trainingseinheit, Protokoll, Learnings, Whoop, or any other Notion columns!
     const skippedExisting: Record<string, string[]> = {};
-    if ((mode === "push" || mode === "both")) {
-      if (!confirmWrite) {
+    let missingPageDates: string[] = [];
+    if ((mode === "push" || mode === "both" || mode === "push_nutrition")) {
+      const isAutoNutrition = body.auto_nutrition_sync === true || mode === "push_nutrition";
+      if (!confirmWrite && !isAutoNutrition) {
         return jsonResponse({
           ok: false,
           error: "Schreibschutz aktiv: Zum Schreiben nach Notion muss confirm_write: true explizit bestätigt werden.",
         }, 400);
       }
-      const targetDates = body.log_date ? [String(body.log_date).slice(0, 10)] : Object.keys(pageIdByDate).slice(0, 1);
+      const targetDates = body.log_date
+        ? [String(body.log_date).slice(0, 10)]
+        : Object.keys(pageIdByDate).slice(0, 1);
 
       for (const dt of targetDates) {
         let pageId = pageIdByDate[dt];
+        // Direct lookup in Notion by Date so auto-sync works even without prior pull!
+        if (!pageId) {
+          const findRes = await fetch(`https://api.notion.com/v1/databases/${notionDbId}/query`, {
+            method: "POST",
+            headers: notionHeaders,
+            body: JSON.stringify({
+              filter: { property: "Date", date: { equals: dt } },
+              page_size: 1,
+            }),
+          });
+          if (findRes.ok) {
+            const findData = await findRes.json();
+            pageId = findData?.results?.[0]?.id;
+          }
+        }
         if (!pageId) {
           const { data: tl } = await supabase
             .from("training_load_daily")
@@ -247,48 +281,82 @@ Deno.serve(async (req) => {
             .maybeSingle();
           pageId = tl?.notion_page_id;
         }
-        if (!pageId) continue;
+        if (!pageId) {
+          missingPageDates.push(dt);
+          continue;
+        }
 
-        // Read existing Notion page first so we NEVER overwrite filled cells unless allow_overwrite === true
         const curPageRes = await fetch(`https://api.notion.com/v1/pages/${pageId}`, { headers: notionHeaders });
         if (!curPageRes.ok) continue;
         const curProps = (await curPageRes.json())?.properties || {};
 
-        const [{ data: macros }, { data: bio }, { data: supps }] = await Promise.all([
-          supabase.from("v_daily_macro_totals").select("*").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
-          supabase.from("biometrics_daily").select("scale_weight_kg, body_fat_pct").eq("user_id", user.id).eq("log_date", dt).maybeSingle(),
-          supabase
+        const directNutr = body.nutrition_totals && typeof body.nutrition_totals === "object" ? body.nutrition_totals : null;
+        let kcalVal: number | null = directNutr?.kcal != null ? Number(directNutr.kcal) : null;
+        let protVal: number | null = directNutr?.protein_g != null ? Number(directNutr.protein_g) : null;
+        let carbVal: number | null = directNutr?.carbs_g != null ? Number(directNutr.carbs_g) : null;
+        let fatVal: number | null = directNutr?.fat_g != null ? Number(directNutr.fat_g) : null;
+        let directSuppNames: string[] = Array.isArray(directNutr?.supplements) ? directNutr.supplements : [];
+
+        if (kcalVal === null) {
+          const { data: macros } = await supabase.from("v_daily_macro_totals").select("*").eq("user_id", user.id).eq("log_date", dt).maybeSingle();
+          if (macros && macros.total_kcal > 0) {
+            kcalVal = Number(macros.total_kcal);
+            protVal = Number(macros.total_protein_g);
+            carbVal = Number(macros.total_carbs_g);
+            fatVal = Number(macros.total_fat_g);
+          }
+        }
+        if (!directSuppNames.length) {
+          const { data: supps } = await supabase
             .from("supplement_logs")
             .select("supplement_definitions(name)")
             .eq("user_id", user.id)
             .eq("log_date", dt)
-            .eq("taken", true),
-        ]);
+            .eq("taken", true);
+          directSuppNames = (supps || []).map((s: any) => s.supplement_definitions?.name).filter(Boolean);
+        }
+
+        const { data: bio } = await supabase
+          .from("biometrics_daily")
+          .select("scale_weight_kg, body_fat_pct")
+          .eq("user_id", user.id)
+          .eq("log_date", dt)
+          .maybeSingle();
 
         const patchProps: Record<string, unknown> = {};
         const skipped: string[] = [];
-        const canWriteNum = (propName: string) => {
+        const resolvePropKey = (candidates: string[]) => candidates.find((k) => Object.prototype.hasOwnProperty.call(curProps, k)) || candidates[0];
+        const canWriteNum = (propName: string, isLiveNutrition = false) => {
           const hasExisting = curProps[propName]?.number !== null && curProps[propName]?.number !== undefined;
-          if (hasExisting && !allowOverwrite) { skipped.push(propName); return false; }
+          if (hasExisting && !allowOverwrite && !(isAutoNutrition && isLiveNutrition)) {
+            skipped.push(propName);
+            return false;
+          }
           return true;
         };
 
-        if (macros && macros.total_kcal > 0) {
-          if (canWriteNum("Calories")) patchProps["Calories"] = { number: Math.round(macros.total_kcal) };
-          if (canWriteNum("Protein")) patchProps["Protein"] = { number: Math.round(macros.total_protein_g) };
-          if (canWriteNum("Carbs")) patchProps["Carbs"] = { number: Math.round(macros.total_carbs_g) };
-          if (canWriteNum("Fat")) patchProps["Fat"] = { number: Math.round(macros.total_fat_g) };
+        if (kcalVal !== null && kcalVal > 0) {
+          const kKey = resolvePropKey(["Calories", "Kalorien", "Kcal"]);
+          const pKey = resolvePropKey(["Protein", "Eiweiß"]);
+          const cKey = resolvePropKey(["Carbs", "Kohlenhydrate"]);
+          const fKey = resolvePropKey(["Fat", "Fett"]);
+          if (canWriteNum(kKey, true)) patchProps[kKey] = { number: Math.round(kcalVal) };
+          if (protVal !== null && canWriteNum(pKey, true)) patchProps[pKey] = { number: Math.round(protVal) };
+          if (carbVal !== null && canWriteNum(cKey, true)) patchProps[cKey] = { number: Math.round(carbVal) };
+          if (fatVal !== null && canWriteNum(fKey, true)) patchProps[fKey] = { number: Math.round(fatVal) };
         }
-        if (bio?.scale_weight_kg && canWriteNum("Körpergewicht")) {
-          patchProps["Körpergewicht"] = { number: Number(bio.scale_weight_kg) };
+        if (!isAutoNutrition) {
+          if (bio?.scale_weight_kg && canWriteNum("Körpergewicht")) {
+            patchProps["Körpergewicht"] = { number: Number(bio.scale_weight_kg) };
+          }
+          if (bio?.body_fat_pct && canWriteNum("Körperfett")) {
+            patchProps["Körperfett"] = { number: Number(bio.body_fat_pct) };
+          }
         }
-        if (bio?.body_fat_pct && canWriteNum("Körperfett")) {
-          patchProps["Körperfett"] = { number: Number(bio.body_fat_pct) };
-        }
-        if (supps && supps.length > 0) {
+        if (directSuppNames.length > 0) {
           const existingTags: string[] = (curProps["Supplements"]?.multi_select || []).map((x: any) => x.name);
-          const mappedTags = supps
-            .map((s: any) => mapSupplementToNotionTag(s.supplement_definitions?.name))
+          const mappedTags = directSuppNames
+            .map((n: string) => mapSupplementToNotionTag(n))
             .filter(Boolean) as string[];
           // Merge (union) — NEVER deletes existing tags in Notion!
           const mergedTags = Array.from(new Set([...existingTags, ...mappedTags]));
@@ -322,6 +390,7 @@ Deno.serve(async (req) => {
       pulled: pulledCount,
       pulled_strength_sets: pulledStrengthCount,
       pushed: pushedCount,
+      missing_page_dates: missingPageDates,
       skipped_existing_cells: skippedExisting,
     });
   } catch (err) {

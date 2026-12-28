@@ -202,15 +202,15 @@
     {
       "name": "Magnesium (Wehle Sports)",
       "brand": "Wehle Sports",
-      "default_dose_amount": 1,
-      "default_dose_unit": "Portion",
+      "default_dose_amount": 2,
+      "default_dose_unit": "Kapseln",
       "timing_slot": "evening",
       "active": true,
       "sort_order": 6,
       "nutrients_per_dose": {
-        "magnesium_mg": 350
+        "magnesium_mg": 250
       },
-      "notes": "Abends für Regeneration & Schlafqualität"
+      "notes": "2 Kapseln = 250 mg Magnesium (abends für Regeneration & Schlafqualität)"
     },
     {
       "name": "Zink Bisglycinat (Wehle Sports)",
