@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T09:43:51.625Z",
+  "updated_at": "2026-12-28T09:44:05.413Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -22,7 +22,7 @@
     "wa-7244343": "none",
     "wa-7244454": "feasible",
     "wa-7244475": "watchlist",
-    "wa-7244478": "watchlist",
+    "wa-7244478": "feasible",
     "wa-7244481": "feasible",
     "wa-7244484": "feasible",
     "wa-7244492": "confirmed",
