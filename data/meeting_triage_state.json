@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T09:45:22.726Z",
+  "updated_at": "2026-12-28T09:46:43.381Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -822,6 +822,7 @@
     "dlv-weinheim-kurpfalz-2027": "watchlist",
     "dlv-dortmund-jnr-indoor-2027": "watchlist",
     "dlv-dresden-goldenes-oval-2027": "watchlist",
-    "dlv-inneringen-schlossberg-2027": "watchlist"
+    "dlv-inneringen-schlossberg-2027": "watchlist",
+    "wa-7248153": "hidden"
   }
 }
