@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T17:38:30.357Z",
+  "updated_at": "2026-12-28T09:43:51.625Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -23,7 +23,7 @@
     "wa-7244454": "feasible",
     "wa-7244475": "watchlist",
     "wa-7244478": "watchlist",
-    "wa-7244481": "watchlist",
+    "wa-7244481": "feasible",
     "wa-7244484": "feasible",
     "wa-7244492": "confirmed",
     "wa-7244494": "feasible",
@@ -710,6 +710,7 @@
     "wa-7250654": "hidden",
     "wa-7250657": "hidden",
     "wa-7250660": "hidden",
+    "wa-7250662": "hidden",
     "wa-7250701": "hidden",
     "wa-7250704": "hidden",
     "wa-7250705": "hidden",
@@ -737,9 +738,11 @@
     "wa-7250842": "feasible",
     "wa-7250850": "hidden",
     "wa-7250851": "hidden",
+    "wa-7250852": "hidden",
     "wa-7250853": "hidden",
     "wa-7250856": "hidden",
     "wa-7250917": "hidden",
+    "wa-7250929": "hidden",
     "wa-7250932": "hidden",
     "wa-7250933": "hidden",
     "wa-7250934": "hidden",
@@ -758,6 +761,7 @@
     "wa-7251031": "hidden",
     "wa-7251047": "hidden",
     "wa-7251048": "hidden",
+    "wa-7251050": "hidden",
     "wa-7251057": "hidden",
     "wa-7251059": "hidden",
     "wa-7251067": "hidden",
@@ -818,10 +822,6 @@
     "dlv-weinheim-kurpfalz-2027": "watchlist",
     "dlv-dortmund-jnr-indoor-2027": "watchlist",
     "dlv-dresden-goldenes-oval-2027": "watchlist",
-    "dlv-inneringen-schlossberg-2027": "watchlist",
-    "wa-7250852": "hidden",
-    "wa-7250929": "hidden",
-    "wa-7250662": "hidden",
-    "wa-7251050": "hidden"
+    "dlv-inneringen-schlossberg-2027": "watchlist"
   }
 }
