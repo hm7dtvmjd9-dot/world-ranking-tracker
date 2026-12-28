@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:57:34.994Z",
+  "updated_at": "2026-12-28T10:58:48.028Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -344,7 +344,7 @@
     "wa-7248107": "hidden",
     "wa-7248108": "hidden",
     "wa-7248111": "hidden",
-    "wa-7248118": "none",
+    "wa-7248118": "hidden",
     "wa-7248137": "hidden",
     "wa-7248140": "hidden",
     "wa-7248142": "hidden",
@@ -560,7 +560,7 @@
     "wa-7249229": "hidden",
     "wa-7249239": "feasible",
     "wa-7249242": "hidden",
-    "wa-7249250": "none",
+    "wa-7249250": "hidden",
     "wa-7249260": "hidden",
     "wa-7249261": "feasible",
     "wa-7249262": "hidden",
@@ -570,7 +570,7 @@
     "wa-7249271": "none",
     "wa-7249272": "none",
     "wa-7249274": "none",
-    "wa-7249276": "none",
+    "wa-7249276": "hidden",
     "wa-7249324": "hidden",
     "wa-7249342": "none",
     "wa-7249343": "hidden",
@@ -907,6 +907,12 @@
     "dlv-berlin-istaf-outdoor-2027": "feasible",
     "wa-7247557": "hidden",
     "wa-7249691": "hidden",
-    "wa-7250261": "hidden"
+    "wa-7250261": "hidden",
+    "wa-7247346": "hidden",
+    "wa-7249986": "hidden",
+    "wa-7249399": "hidden",
+    "wa-7250560": "hidden",
+    "wa-7249998": "hidden",
+    "wa-7248469": "hidden"
   }
 }
