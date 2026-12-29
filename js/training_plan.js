@@ -23,6 +23,101 @@ const TrainingPlanModule = (() => {
   let planSearchQuery = '';
   let initializedWeek = false;
 
+  const ENODE_VBT_STORAGE_KEY = 'luka_enode_vbt_baselines_v1';
+  const ENODE_VBT_CLOUD_KEY = '__sync_enode_vbt_v1__';
+  let vbtSubMode = 'both'; // 'both' | 'sprint' | 'strength'
+  let vbtCalcMode = 'Isotonic'; // 'Isotonic' | 'NFW'
+  let vbtCalcLoadKg = 4.0;
+  let vbtRep1Vel = 0.65;
+  let cachedVbtBundle = null;
+
+  const DEFAULT_ENODE_LIFTS = [
+    { id: 'trapbar', name: 'Trapbar Deadlift (FCT)', metric: 'MV', targetRange: '0.55–0.75 m/s', grindLimit: 0.48, vlPct: 10, mount: 'Griff / Sleeve', refLoadKg: 145, refVelMs: 0.65, note: 'Hallensaison Speed-Strength: ab <0.48 m/s zu schwer/Grind!' },
+    { id: 'clean', name: 'Umsetzen (Power Clean)', metric: 'PV', targetRange: '1.45–1.65 m/s', grindLimit: 1.35, vlPct: 10, mount: 'Hantel-Sleeve', refLoadKg: 105, refVelMs: 1.55, note: 'Ballistisch — Peak Velocity & Peak Power zählen' },
+    { id: 'squat', name: 'Kniebeuge (Half/Parallel)', metric: 'MV', targetRange: '0.60–0.80 m/s', grindLimit: 0.50, vlPct: 12, mount: 'Hantel-Sleeve', refLoadKg: 110, refVelMs: 0.70, note: 'Maximal explosiv aus Umkehrpunkt, unterer Rücken stabil' },
+    { id: 'hipthrust', name: 'Hip-Thrust', metric: 'MV', targetRange: '0.55–0.75 m/s', grindLimit: 0.45, vlPct: 12, mount: 'Hantel-Sleeve', refLoadKg: 150, refVelMs: 0.65, note: '1s Glute-Lock oben für hohe Hüfte im Anlauf' },
+    { id: 'splitsquat', name: 'Aufsteiger / Splitsquat', metric: 'MV', targetRange: '0.70–0.90 m/s', grindLimit: 0.58, vlPct: 10, mount: 'Hantel-Sleeve', refLoadKg: 90, refVelMs: 0.78, note: 'Einbeinige Sprint-Spezifik (Box 15–20 cm), knackig hoch' },
+    { id: 'dbjumps', name: 'Hantelsprünge / Trapbar-Jumps', metric: 'PV', targetRange: '1.90–2.30 m/s', grindLimit: 1.75, vlPct: 8, mount: 'Hüftgurt (KSP)', refLoadKg: 30, refVelMs: 2.10, note: 'Maximale Abfluggeschwindigkeit & Flughöhe' },
+    { id: 'dropjump', name: 'Drop-Jumps / CMJ / Pogos', metric: 'RSI', targetRange: 'RSI ≥ 2.4–3.0+', grindLimit: 2.1, vlPct: 10, mount: 'Hüftgurt (KSP)', refLoadKg: 0, refVelMs: 2.60, note: 'Kontaktzeit <180–200 ms, Knie nicht steif durchdrücken!' }
+  ];
+
+  function getEnodeBaselines() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ENODE_VBT_STORAGE_KEY) || '{}');
+      return DEFAULT_ENODE_LIFTS.map(d => ({ ...d, ...(raw[d.id] || {}) }));
+    } catch {
+      return DEFAULT_ENODE_LIFTS.map(d => ({ ...d }));
+    }
+  }
+
+  function saveEnodeBaseline(liftId, field, rawVal) {
+    const val = parseFloat(String(rawVal).replace(',', '.'));
+    if (!Number.isFinite(val) || val < 0) return;
+    let map = {};
+    try { map = JSON.parse(localStorage.getItem(ENODE_VBT_STORAGE_KEY) || '{}'); } catch {}
+    if (!map[liftId]) map[liftId] = {};
+    map[liftId][field] = Number(val.toFixed(2));
+    localStorage.setItem(ENODE_VBT_STORAGE_KEY, JSON.stringify(map));
+    if (window.CloudSync && CloudSync.isSignedIn()) {
+      CloudSync.push(ENODE_VBT_CLOUD_KEY, map).catch(() => {});
+    }
+    const appState = (window.App && window.App.state) || {};
+    render(appState);
+  }
+
+  async function syncEnodeBaselinesFromCloud() {
+    if (!window.CloudSync || !CloudSync.isSignedIn()) return;
+    try {
+      const rec = await CloudSync.pull(ENODE_VBT_CLOUD_KEY);
+      if (rec && rec.payload && typeof rec.payload === 'object') {
+        localStorage.setItem(ENODE_VBT_STORAGE_KEY, JSON.stringify(rec.payload));
+        if (activeView === 'vbt') render((window.App && window.App.state) || {});
+      }
+    } catch {}
+  }
+
+  async function ensureVbtBundle() {
+    if (cachedVbtBundle) return cachedVbtBundle;
+    try {
+      const res = await fetch('./data/dlv_1080_bundle.json?t=' + Date.now());
+      if (res.ok) cachedVbtBundle = await res.json();
+    } catch {}
+    return cachedVbtBundle;
+  }
+
+  function setVbtSubMode(mode) {
+    vbtSubMode = mode;
+    render((window.App && window.App.state) || {});
+  }
+
+  function setVbtCalcMode(mode) {
+    vbtCalcMode = mode;
+    render((window.App && window.App.state) || {});
+  }
+
+  function onVbtCalcLoadChange(val) {
+    const n = parseFloat(String(val).replace(',', '.'));
+    if (Number.isFinite(n) && n >= 0 && n <= 25) {
+      vbtCalcLoadKg = n;
+      render((window.App && window.App.state) || {});
+    }
+  }
+
+  function onVbtRep1VelChange(val) {
+    const n = parseFloat(String(val).replace(',', '.'));
+    if (Number.isFinite(n) && n > 0.1 && n <= 5) {
+      vbtRep1Vel = n;
+      render((window.App && window.App.state) || {});
+    }
+  }
+
+  function openVbtScatterInAnalytics() {
+    if (window.App && App.switchTab) App.switchTab('analytics');
+    if (window.NextSessionModule && NextSessionModule.setDlvSubTab) {
+      setTimeout(() => NextSessionModule.setDlvSubTab('sprint1080'), 180);
+    }
+  }
+
   let selectedSeasonEvolution = '2026_current'; // '2026_current' | '2025_2026' | '2024_2025' | '2023_2024' | '2022_2023'
   let benchmarkSimulatorInputs = {
     sprint_30m: 3.78,
@@ -654,6 +749,9 @@ const TrainingPlanModule = (() => {
 
           <!-- View Tabs -->
           <div class="flex items-center gap-1 flex-wrap bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-mono">
+            <button onclick="TrainingPlanModule.switchView('vbt')" id="planViewVbtBtn" class="px-2.5 py-1.5 rounded-md font-bold transition-all ${activeView === 'vbt' ? 'bg-emerald-500 text-slate-950 font-black shadow-sm' : 'text-emerald-300 hover:text-white'}">
+              ⚡ VBT Zonen (1080 &amp; Enode)
+            </button>
             <button onclick="TrainingPlanModule.switchView('month')" id="planViewMonthBtn" class="px-2.5 py-1.5 rounded-md font-bold transition-all ${activeView === 'month' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}">
               🗓️ Kalender-Ansicht (wie Notion)
             </button>
@@ -686,6 +784,20 @@ const TrainingPlanModule = (() => {
   }
 
   function renderControlsForView(state) {
+    if (activeView === 'vbt') {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="TrainingPlanModule.setVbtSubMode('both')" class="px-2.5 py-1 rounded-lg font-bold ${vbtSubMode === 'both' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-950 border border-slate-800 text-slate-300'}">📊 Alle Zonen</button>
+            <button onclick="TrainingPlanModule.setVbtSubMode('sprint')" class="px-2.5 py-1 rounded-lg font-bold ${vbtSubMode === 'sprint' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 border border-slate-800 text-cyan-300'}">🏃 1080 Sprint (Bahn)</button>
+            <button onclick="TrainingPlanModule.setVbtSubMode('strength')" class="px-2.5 py-1 rounded-lg font-bold ${vbtSubMode === 'strength' ? 'bg-amber-500 text-slate-950' : 'bg-slate-950 border border-slate-800 text-amber-300'}">🏋️ Enode Kraft (Gym)</button>
+          </div>
+          <button onclick="TrainingPlanModule.openVbtScatterInAnalytics()" class="px-2.5 py-1 rounded-lg bg-purple-950/70 hover:bg-purple-900 border border-purple-500/50 text-purple-200 font-bold">
+            📈 1080 Wolkendiagramm öffnen →
+          </button>
+        </div>
+      `;
+    }
     if (activeView === 'week') {
       const kw = getWeekNumber(currentWeekStart);
       const sun = addDays(currentWeekStart, 6);
@@ -852,6 +964,7 @@ const TrainingPlanModule = (() => {
   }
 
   function renderViewportContent(state) {
+    if (activeView === 'vbt') return renderVbtZonesView(state);
     if (activeView === 'week') return renderWeekView(state);
     if (activeView === 'month') return renderMonthView(state);
     if (activeView === 'block') return renderBlockComparisonView(state);
@@ -861,6 +974,228 @@ const TrainingPlanModule = (() => {
   }
 
   // ================= 1. WOCHEN-ANSICHT (MONTAG BIS SONNTAG) =================
+  function renderVbtZonesView(state) {
+    if (!cachedVbtBundle) {
+      ensureVbtBundle().then(b => { if (b && activeView === 'vbt') render(state); });
+      syncEnodeBaselinesFromCloud();
+    }
+    const vbt = cachedVbtBundle?.vbt_profile || null;
+    const regComb = vbt?.regression_combined || { v0_ms: 10.485, slope_ms_per_kg: -0.2778, l0_kg: 37.7, r2: 0.8737, n: 66 };
+    const regIso = vbt?.regression_isotonic || { v0_ms: 10.461, slope_ms_per_kg: -0.2259, l0_kg: 46.3, r2: 0.8269, n: 38 };
+    const regNfw = vbt?.regression_nfw || { v0_ms: 9.486, slope_ms_per_kg: -0.1978, l0_kg: 48.0, r2: 0.769, n: 28 };
+    const activeReg = vbtCalcMode === 'NFW' ? regNfw : regIso;
+    const predV = Math.max(3.0, activeReg.v0_ms + activeReg.slope_ms_per_kg * vbtCalcLoadKg);
+    const vdecPct = Math.max(0, ((regComb.v0_ms - predV) / regComb.v0_ms) * 100);
+    const stopV = predV * 0.955; // -4.5% ZNS speed-loss cutoff!
+    const zoneTag = vdecPct <= 14 ? '10% Vdec · Technik / High-Speed'
+      : vdecPct <= 24 ? '20% Vdec · Speed-Strength / Übergang'
+      : vdecPct <= 38 ? '30% Vdec · Max-Beschleunigung'
+      : '50% Vdec · Peak Horizontal Power';
+
+    const zones = vbt?.vdec_zones || [
+      { vdec_pct: 10, name: '10% Vdec · Technik / Speed-Strength', focus: 'Maximale Sprintmechanik, 40–60m ZWL, Kontrast', dist_rec: '40–60 m', target_v_ms: 9.44, load_iso_kg: 4.5, load_nfw_kg: 3.0 },
+      { vdec_pct: 20, name: '20% Vdec · Speed-Strength / Übergang', focus: 'Übergangs-Beschleunigung, 25–35m', dist_rec: '25–35 m', target_v_ms: 8.39, load_iso_kg: 9.2, load_nfw_kg: 7.0 },
+      { vdec_pct: 30, name: '30% Vdec · Max-Beschleunigung / Power', focus: 'Horizontaler Antritt, 15–25m', dist_rec: '15–25 m', target_v_ms: 7.34, load_iso_kg: 13.8, load_nfw_kg: 11.5 },
+      { vdec_pct: 50, name: '50% Vdec · Peak Horizontal Power', focus: 'Schwerer Antrieb (nur Aufbau / Block 1)', dist_rec: '10–20 m', target_v_ms: 5.24, load_iso_kg: 23.1, load_nfw_kg: 21.5 }
+    ];
+    const sw = vbt?.assisted_sweet_spot || {
+      recommended_load_kg: 3.0,
+      recommended_limit_ms: '11.5–11.7',
+      target_overspeed_pct: '+5.0% bis +7.2%',
+      target_v_ms: '11.01–11.24',
+      caution_note: 'Ab 11.9 m/s Limit Bremsreflex (V sinkt!); 4 kg vervierfacht die Zugkraft (8.6 N statt 2.2 N) ohne Speed-Gewinn.'
+    };
+
+    const enodeLifts = getEnodeBaselines();
+    const repCut10 = (vbtRep1Vel * 0.90).toFixed(2);
+    const repCut15 = (vbtRep1Vel * 0.85).toFixed(2);
+
+    return `
+      <div class="space-y-4">
+        ${(vbtSubMode === 'both' || vbtSubMode === 'sprint') ? `
+          <!-- 1. 1080 SPRINT VBT-ZONEN (BAHN-STEUERUNG) -->
+          <div class="bg-slate-900 border border-cyan-500/35 rounded-xl p-4 shadow-lg space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <div>
+                <h3 class="text-sm font-black text-cyan-300 font-mono uppercase">🏃 1080 SPRINT VBT-ZONEN (BAHN-STEUERUNG)</h3>
+                <p class="text-[11px] text-slate-400 font-mono">Dein echtes Profil aus ${regComb.n} All-Out Sprints · V0 = <b>${regComb.v0_ms.toFixed(2)} m/s</b> · L0 = <b>${regComb.l0_kg} kg</b> · R² = <b>${regComb.r2.toFixed(2)}</b></p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-600/60 text-cyan-200 text-[10.5px] font-mono font-bold">Abbruch-Regel: -4.5% Speed-Loss</span>
+            </div>
+
+            <!-- Live Track Load-to-Velocity Calculator -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2.5 font-mono">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-white">🎛️ Live-Bahn-Rechner (Last → Ziel-V &amp; Abbruchgrenze)</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="TrainingPlanModule.setVbtCalcMode('Isotonic')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${vbtCalcMode === 'Isotonic' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 border border-slate-700 text-slate-300'}">Isotonic</button>
+                  <button onclick="TrainingPlanModule.setVbtCalcMode('NFW')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${vbtCalcMode === 'NFW' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 border border-slate-700 text-slate-300'}">NFW</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-center">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px] text-slate-300">
+                    <span>1080 Last (${vbtCalcMode})</span>
+                    <strong class="text-cyan-300">${vbtCalcLoadKg.toFixed(1)} kg</strong>
+                  </div>
+                  <input type="range" min="0" max="20" step="0.5" value="${vbtCalcLoadKg}" oninput="TrainingPlanModule.onVbtCalcLoadChange(this.value)" class="w-full accent-cyan-400" />
+                  <div class="flex justify-between text-[9.5px] text-slate-500"><span>0 kg</span><span>4 kg</span><span>7 kg</span><span>12 kg</span><span>20 kg</span></div>
+                </div>
+                <div class="bg-slate-900 border border-cyan-500/40 rounded-lg p-2 text-center">
+                  <div class="text-[9.5px] text-slate-400 uppercase">Ziel-Geschwindigkeit</div>
+                  <div class="text-lg font-black text-cyan-300">${predV.toFixed(2)} m/s</div>
+                  <div class="text-[9.5px] text-slate-400">Vdec ≈ ${vdecPct.toFixed(0)}% vs. V0</div>
+                </div>
+                <div class="bg-slate-900 border border-rose-500/40 rounded-lg p-2 text-center">
+                  <div class="text-[9.5px] text-slate-400 uppercase">Satz-Abbruch (-4.5%)</div>
+                  <div class="text-lg font-black text-rose-300">&lt; ${stopV.toFixed(2)} m/s</div>
+                  <div class="text-[9.5px] text-slate-400">Sobald unterschritten → Ende!</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-center">
+                  <div class="text-[9.5px] text-slate-400 uppercase">Aktive Trainingszone</div>
+                  <div class="text-xs font-black text-emerald-300 mt-0.5">${zoneTag}</div>
+                  <div class="text-[9.5px] text-slate-400">${vbtCalcMode === 'NFW' ? 'NFW bremst ~0.8 m/s stärker als Iso' : 'Standard für 40–60m ZWL'}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Sprint Resisted Vdec Zone Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono">
+              ${zones.map((z, idx) => {
+                const tones = [
+                  'border-emerald-500/45 bg-emerald-950/20 text-emerald-300',
+                  'border-cyan-500/45 bg-cyan-950/20 text-cyan-300',
+                  'border-amber-500/45 bg-amber-950/20 text-amber-300',
+                  'border-rose-500/45 bg-rose-950/20 text-rose-300'
+                ];
+                return `
+                  <div class="border rounded-xl p-3 space-y-1.5 ${tones[idx] || tones[0]}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black">${z.vdec_pct}% Vdec</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-950/80 text-white font-bold">${z.dist_rec}</span>
+                    </div>
+                    <div class="text-base font-black text-white">Ziel: ${z.target_v_ms} m/s</div>
+                    <div class="text-[11px] text-slate-200">
+                      <b>Isotonic:</b> ~${z.load_iso_kg} kg · <b>NFW:</b> ~${z.load_nfw_kg} kg
+                    </div>
+                    <div class="text-[10px] text-slate-300 font-sans">${z.focus}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Assisted Overspeed (ZUL) Box -->
+            <div class="bg-purple-950/30 border border-purple-500/45 rounded-xl p-3 font-mono space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-black text-purple-200 uppercase">⚡ ASSISTED OVERSPEED (ZUL) — DEIN SWEET SPOT</div>
+                <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[10.5px] font-bold">
+                  ${sw.recommended_load_kg} kg @ ${sw.recommended_limit_ms} m/s Limit → ${sw.target_v_ms} m/s (${sw.target_overspeed_pct})
+                </span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+                <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 text-slate-200">
+                  <strong class="text-emerald-300">✅ Optimal:</strong> 3,0 kg · Limit <b>11,5–11,7 m/s</b> · Zug ~2,2 N · Peak <b>11,23 m/s</b> (Fly-10m 0,91 s)
+                </div>
+                <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 text-slate-200">
+                  <strong class="text-rose-300">⛔ Limit-Obergrenze:</strong> Ab <b>11,9 m/s</b> greift Bremsreflex (V fällt ab!) — niemals &gt;11,7 m/s einstellen!
+                </div>
+                <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 text-slate-200">
+                  <strong class="text-amber-300">⚠️ Last-Regel:</strong> Kein 4,0 kg ZUL (Zugkraft 8,6 N statt 2,2 N = 400 % ohne schneller zu werden!)
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${(vbtSubMode === 'both' || vbtSubMode === 'strength') ? `
+          <!-- 2. ENODE KRAFT & SPRUNG VBT-ZONEN (GYM-STEUERUNG) -->
+          <div class="bg-slate-900 border border-amber-500/35 rounded-xl p-4 shadow-lg space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <div>
+                <h3 class="text-sm font-black text-amber-300 font-mono uppercase">🏋️ ENODE COMPLETE BUNDLE — KRAFT &amp; SPRUNG VBT-ZONEN</h3>
+                <p class="text-[11px] text-slate-400 font-mono">Hallensaison Speed-Strength Steuerung · Eigene Enode-Baselines direkt editierbar (Cloud-Sync!)</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/60 text-emerald-300 font-bold">≤10% VL: Peak Explosiv</span>
+                <span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-600/60 text-amber-300 font-bold">10–15% VL: Satz Ende</span>
+                <span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-600/60 text-rose-300 font-bold">&gt;0.06 m/s langsamer: ZNS müde</span>
+              </div>
+            </div>
+
+            <!-- Live Set Velocity-Loss Cutoff Calculator (Gym Floor!) -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 font-mono">
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-center">
+                <div class="space-y-1">
+                  <label class="text-[10.5px] text-slate-300 block">⚡ Live-Satz-Rechner: Rep #1 Geschwindigkeit (m/s)</label>
+                  <input type="number" step="0.02" min="0.2" max="3.5" value="${vbtRep1Vel}" onchange="TrainingPlanModule.onVbtRep1VelChange(this.value)" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2.5 py-1.5 text-sm font-black text-amber-300" />
+                </div>
+                <div class="bg-slate-900 border border-emerald-500/40 rounded-lg p-2 text-center">
+                  <div class="text-[9.5px] text-slate-400 uppercase">-10% VL (Hallen-Peak)</div>
+                  <div class="text-lg font-black text-emerald-300">${repCut10} m/s</div>
+                  <div class="text-[9px] text-slate-400">Optimaler Satz-Stopp</div>
+                </div>
+                <div class="bg-slate-900 border border-rose-500/40 rounded-lg p-2 text-center">
+                  <div class="text-[9.5px] text-slate-400 uppercase">-15% VL (Hard Stop)</div>
+                  <div class="text-lg font-black text-rose-300">${repCut15} m/s</div>
+                  <div class="text-[9px] text-slate-400">Last -5 bis -10 kg!</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-[10px] text-slate-300 leading-snug">
+                  <b class="text-amber-300">ZNS-Check Warm-up:</b> Ist dein letzter Warm-up-Satz bei gleicher Last <b>&gt;0.06 m/s</b> langsamer als deine Baseline → heute -1 Satz oder -5% Last!
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Enode Exercise Table with Editable Baselines -->
+            <div class="overflow-x-auto border border-slate-800 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs font-mono">
+                <thead>
+                  <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                    <th class="py-2 px-2.5">Übung &amp; Sensor-Position</th>
+                    <th class="py-2 px-2 text-center">Metrik</th>
+                    <th class="py-2 px-2 text-center text-emerald-300">Ziel-Zone (Halle)</th>
+                    <th class="py-2 px-2 text-center text-amber-300">Deine Ref-Last (kg)</th>
+                    <th class="py-2 px-2 text-center text-cyan-300">Deine Baseline</th>
+                    <th class="py-2 px-2 text-center text-rose-300">Abbruch (-VL%)</th>
+                    <th class="py-2 px-2">Weitsprung-Hinweis</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  ${enodeLifts.map(l => {
+                    const stopVal = (Number(l.refVelMs) * (1 - l.vlPct / 100)).toFixed(2);
+                    const znsWarn = l.metric === 'RSI' ? (Number(l.refVelMs) - 0.25).toFixed(2) : (Number(l.refVelMs) - 0.06).toFixed(2);
+                    return `
+                      <tr class="hover:bg-slate-800/40">
+                        <td class="py-2 px-2.5">
+                          <div class="font-bold text-white">${l.name}</div>
+                          <div class="text-[9.5px] text-slate-400">📍 ${l.mount}</div>
+                        </td>
+                        <td class="py-2 px-2 text-center">
+                          <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-black">${l.metric}</span>
+                        </td>
+                        <td class="py-2 px-2 text-center font-bold text-emerald-300">${l.targetRange}</td>
+                        <td class="py-2 px-2 text-center">
+                          <input type="number" step="2.5" min="0" value="${l.refLoadKg}" onchange="TrainingPlanModule.saveEnodeBaseline('${l.id}','refLoadKg',this.value)" class="w-16 text-center bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-amber-200 font-bold" />
+                        </td>
+                        <td class="py-2 px-2 text-center">
+                          <input type="number" step="0.01" min="0.1" value="${l.refVelMs}" onchange="TrainingPlanModule.saveEnodeBaseline('${l.id}','refVelMs',this.value)" class="w-16 text-center bg-slate-950 border border-cyan-700/70 rounded px-1.5 py-0.5 text-cyan-200 font-bold" />
+                        </td>
+                        <td class="py-2 px-2 text-center">
+                          <div class="font-black text-rose-300">&lt; ${stopVal} ${l.metric === 'RSI' ? '' : 'm/s'}</div>
+                          <div class="text-[9px] text-slate-400">ZNS &lt; ${znsWarn}</div>
+                        </td>
+                        <td class="py-2 px-2 text-[10.5px] text-slate-300 font-sans">${l.note}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   function renderWeekView(state) {
     const logs = state.trainingLogs || [];
     const logsByDate = {};
@@ -2675,7 +3010,13 @@ const TrainingPlanModule = (() => {
     setBenchmarkSimulatorPreset,
     updateBenchmarkSimulatorInput,
     calculateProjectedDistance,
-    calculateBenchmarkFulfillment
+    calculateBenchmarkFulfillment,
+    setVbtSubMode,
+    setVbtCalcMode,
+    onVbtCalcLoadChange,
+    onVbtRep1VelChange,
+    saveEnodeBaseline,
+    openVbtScatterInAnalytics
   };
 })();
 
