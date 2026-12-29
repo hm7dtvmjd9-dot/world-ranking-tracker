@@ -73,11 +73,23 @@
       <!-- Compact Sub-Navigation (Sync & Setup tucked cleanly into ⚙ icon) -->
       <div class="embed-subnav" role="tablist" aria-label="Nutrition Bereiche" style="align-items:center">
         <button class="embed-sub-btn active" data-screen="today">Heute &amp; Timeline</button>
-        <button class="embed-sub-btn" data-screen="log">Food-Log &amp; Supps</button>
-        <button class="embed-sub-btn" data-screen="micros">Mikros &amp; Stack</button>
+        <button class="embed-sub-btn" data-screen="log">Food-Log</button>
+        <button class="embed-sub-btn" data-screen="micros">Makros &amp; Mikros</button>
         <button class="embed-sub-btn" data-screen="tdee">TDEE &amp; Gewicht</button>
         <button class="embed-sub-btn" data-screen="coach">Coach</button>
         <button class="embed-sub-btn" data-screen="sync" style="margin-left:auto" title="Einstellungen: Sync &amp; Setup">⚙</button>
+      </div>
+
+      <!-- Persistent Global Date Switcher Bar (Always accurate Today, easy switch to Yesterday for late Supplements/Meals!) -->
+      <div id="nutritionDateBar" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 10px 10px 10px">
+        <button class="btn-pill sm" id="nutrPrevDayBtn" title="Vorheriger Tag" style="height:32px;padding:0 12px">◀</button>
+        <label style="position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <span id="nutrDateDisplayPill" class="pill-tag accent" style="font-size:12.5px;padding:6px 14px;cursor:pointer">📅 Heute</span>
+          <input id="nutrDateInput" type="date" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" aria-label="Datum wählen" />
+        </label>
+        <button class="btn-pill sm" id="nutrNextDayBtn" title="Nächster Tag" style="height:32px;padding:0 12px">▶</button>
+        <button class="btn-pill sm primary" id="nutrTodayBtn" style="height:30px;padding:0 11px;font-size:11.5px;display:none">Heute</button>
+        <span id="nutrLiveNotionPill" class="pill-tag" style="font-size:10.5px;padding:3px 9px;display:none">Notion ✓</span>
       </div>
 
       <!-- Top Bar: Hub Navigation + 3 Theme Presets -->
@@ -181,21 +193,55 @@
             </div>
           </article>
 
-          <!-- Daily Non-Negotiables Checklist (Span-2 since Kraft-Belastung Body-Map moved to Training!) -->
+          <!-- Supplements Check-off Card (Replaces Daily Non-Negotiables — 1 clean location for daily check-off!) -->
           <article class="card span-2">
             <details class="n-collapse">
               <summary>
-                <div style="display:flex;align-items:center;gap:8px">
-                  <span class="card-title">Daily Non-Negotiables</span>
-                  <span id="checklistScorePill" class="pill-tag ok">0 / 5</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="card-title">💊 Supplements abhaken</span>
+                  <span id="todaySuppsCountPill" class="pill-tag ok">0 / 10</span>
                 </div>
                 <span class="n-chev">▸</span>
               </summary>
               <div class="n-collapse-body">
-                <div id="dailyChecklist" class="list-stack"></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:11.5px;color:var(--text-muted)">Addiert automatisch auf Mikros &amp; synct nach Notion</span>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn-pill sm" id="toggleNewSuppBtn">+ Neu</button>
+                    <button class="btn-pill sm primary" id="checkAllSuppsBtn">Basis-Stack abhaken</button>
+                  </div>
+                </div>
+                <div id="newSuppForm" style="display:none;padding:10px;border-radius:14px;background:var(--border-subtle);margin-bottom:8px" class="list-stack">
+                  <div class="resp-grid-2">
+                    <input id="nsName" class="input-field" placeholder="Name (z.B. Vetain Omega-3)" />
+                    <select id="nsTiming" class="select-field">
+                      <option value="morning">Morgens</option>
+                      <option value="pre_workout">Pre-Workout</option>
+                      <option value="post_workout">Post-Workout</option>
+                      <option value="evening">Abends</option>
+                    </select>
+                  </div>
+                  <div class="resp-grid-3">
+                    <input id="nsDose" class="input-field" placeholder="Dosis (z.B. 2 Kapseln)" />
+                    <select id="nsNutrientKey" class="select-field">
+                      <option value="omega3_epa_dha_mg">Omega-3 EPA+DHA (mg)</option>
+                      <option value="vit_d_mcg">Vitamin D3 (µg)</option>
+                      <option value="magnesium_mg">Magnesium (mg)</option>
+                      <option value="zinc_mg">Zink (mg)</option>
+                      <option value="iron_mg">Eisen (mg)</option>
+                      <option value="vit_c_mg">Vitamin C (mg)</option>
+                      <option value="vit_b12_mcg">Vitamin B12 (µg)</option>
+                      <option value="creatine_g">Kreatin (g)</option>
+                      <option value="caffeine_mg">Koffein (mg)</option>
+                    </select>
+                    <input id="nsNutrientVal" type="number" step="0.1" class="input-field" placeholder="Menge (z.B. 450)" />
+                  </div>
+                  <button class="btn-pill sm primary" id="saveNewSuppBtn">Supplement hinzufügen</button>
+                </div>
+                <div id="supplementStackList" class="list-stack"></div>
                 <div class="card-footer">
-                  <span class="source-badge"><span class="source-dot"></span>Tages-Routine</span>
-                  <span>Auto-Save</span>
+                  <span class="source-badge"><span class="source-dot"></span>Auto-Sync → Supabase &amp; Notion</span>
+                  <span id="suppTakenSummary">0 / 10 genommen</span>
                 </div>
               </div>
             </details>
@@ -342,31 +388,15 @@
               <span id="reviewTotalsLabel">—</span>
             </div>
           </article>
-
-          <!-- QUICK SUPPLEMENTS CHECKLIST CARD RIGHT ON FOOD-LOGGING PAGE -->
-          <article class="card span-4">
-            <div class="card-head">
-              <span class="card-title">💊 Supplements heute (1-Klick Abhaken statt Suchen)</span>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                <span id="logSuppsCountPill" class="pill-tag ok">0 / 10</span>
-                <button class="btn-pill sm primary" id="logCheckAllSuppsBtn">Basis-Stack abhaken</button>
-              </div>
-            </div>
-            <div id="logQuickSuppsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Addiert automatisch auf Mikronährstoffe &amp; synchronisiert im Account</span>
-              <span>Kein manuelles Suchen nötig</span>
-            </div>
-          </article>
         </div>
       </section>
 
-      <!-- ==================== SCREEN 3: MICRONUTRIENTS & SUPPLEMENTS ==================== -->
+      <!-- ==================== SCREEN 3: FULL MACROS & MICRONUTRIENTS BREAKDOWN ==================== -->
       <section id="screen-micros" class="screen">
         <header class="screen-header">
-          <div class="screen-date">MIKRONÄHRSTOFFE &amp; SPORT-SUPPLEMENTS</div>
+          <div class="screen-date">MAKROS &amp; MIKRONÄHRSTOFFE (AUFKLAPPBARE QUELLEN)</div>
           <h1 class="screen-headline" id="microsHeadline">
-            Nahrung + Stack vereint. <span class="accent-part">Transparent bis ins Detail.</span>
+            Alle Makros &amp; Mikros im Detail. <span class="accent-part">Klick zeigt jede Quelle.</span>
           </h1>
           <div class="screen-facts">
             <span style="color:var(--c-sprint)">■ Aus Nahrung</span><span class="sep">/</span>
@@ -376,67 +406,25 @@
         </header>
 
         <div class="bento-grid">
-          <!-- Daily Supplement Stack Checklist -->
-          <article class="card span-2">
+          <!-- Full Expandable Macros & Micronutrients Source Matrix -->
+          <article class="card span-4">
             <div class="card-head">
-              <span class="card-title">Mein Supplement-Stack (Abhak-Liste)</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="btn-pill sm" id="toggleNewSuppBtn">+ Supplement</button>
-                <button class="btn-pill sm primary" id="checkAllSuppsBtn">Basis-Stack abhaken</button>
-              </div>
-            </div>
-            <div id="newSuppForm" style="display:none;padding:12px;border-radius:16px;background:var(--border-subtle)" class="list-stack">
-              <div class="resp-grid-2">
-                <input id="nsName" class="input-field" placeholder="Name (z.B. Vetain Omega-3 Algenöl)" />
-                <select id="nsTiming" class="select-field">
-                  <option value="morning">Morgens</option>
-                  <option value="pre_workout">Pre-Workout</option>
-                  <option value="post_workout">Post-Workout</option>
-                  <option value="evening">Abends</option>
-                </select>
-              </div>
-              <div class="resp-grid-3">
-                <input id="nsDose" class="input-field" placeholder="Dosis (z.B. 2 Kapseln)" />
-                <select id="nsNutrientKey" class="select-field">
-                  <option value="omega3_epa_dha_mg">Omega-3 EPA+DHA (mg)</option>
-                  <option value="vit_d_mcg">Vitamin D3 (µg)</option>
-                  <option value="magnesium_mg">Magnesium (mg)</option>
-                  <option value="zinc_mg">Zink (mg)</option>
-                  <option value="iron_mg">Eisen (mg)</option>
-                  <option value="vit_c_mg">Vitamin C (mg)</option>
-                  <option value="vit_b12_mcg">Vitamin B12 (µg)</option>
-                  <option value="creatine_g">Kreatin (g)</option>
-                  <option value="caffeine_mg">Koffein (mg)</option>
-                </select>
-                <input id="nsNutrientVal" type="number" step="0.1" class="input-field" placeholder="Menge (z.B. 450)" />
-              </div>
-              <button class="btn-pill sm primary" id="saveNewSuppBtn">Supplement zum Stack hinzufügen</button>
-            </div>
-            <div id="supplementStackList" class="list-stack"></div>
-            <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Automatische Addition auf Tages-Mikros</span>
-              <span id="suppTakenSummary">0 / 10 genommen</span>
-            </div>
-          </article>
-
-          <!-- Upper Limit & Gap Alerts + Vitamins -->
-          <article class="card span-2">
-            <div class="card-head">
-              <span class="card-title">Vitamine, Mineralstoffe &amp; Upper-Limit-Alerts</span>
+              <span class="card-title">Alle Makros &amp; Mikronährstoffe (Tippen = Herkunft aufklappen)</span>
               <span id="microAlertsPill" class="pill-tag ok">Keine Überdosierung</span>
             </div>
             <div id="microAlertsBox" class="list-stack"></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn-pill sm primary micro-filter-btn" data-mcat="all">Alle</button>
+              <button class="btn-pill sm primary micro-filter-btn" data-mcat="all">Alle (Makros + Mikros)</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="macro">Makros</button>
               <button class="btn-pill sm micro-filter-btn" data-mcat="vitamin">Vitamine</button>
               <button class="btn-pill sm micro-filter-btn" data-mcat="mineral">Mineralstoffe</button>
               <button class="btn-pill sm micro-filter-btn" data-mcat="electrolyte">Elektrolyte</button>
-              <button class="btn-pill sm micro-filter-btn" data-mcat="ergogenic">Ergogenics</button>
+              <button class="btn-pill sm micro-filter-btn" data-mcat="ergogenic">Ergogenics &amp; Omega-3</button>
             </div>
-            <div id="microMatrixContainer" class="list-stack" style="max-height:460px;overflow-y:auto"></div>
+            <div id="microMatrixContainer" class="list-stack"></div>
             <div class="card-footer">
-              <span class="source-badge"><span class="source-dot"></span>Nahrung vs. Supplement · NULL-sicher</span>
-              <span>Sportler-Ziele &amp; ULs</span>
+              <span class="source-badge"><span class="source-dot"></span>Jeder Nährstoff aufklappbar · Nahrung vs. Supplement · NULL-sicher</span>
+              <span>Supplements abhaken unter „Heute“</span>
             </div>
           </article>
         </div>
@@ -695,6 +683,6 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=1.8.0"></script>
+  <script type="module" src="./nutrition/app.js?v=10.7.0"></script>
 </body>
 </html>

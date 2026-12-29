@@ -35,7 +35,21 @@ const App = (() => {
     expandedPeriodRowId: null
   };
 
+  function syncViewportHeight() {
+    const h = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    if (h > 300) {
+      document.documentElement.style.setProperty('--app-h', h + 'px');
+    }
+  }
+
   async function init() {
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120), { passive: true });
+    window.addEventListener('pageshow', syncViewportHeight, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight, { passive: true });
+    }
     initTheme();
     setupNavigation();
     setupFilters();

@@ -702,10 +702,22 @@ const VideoBiomechanicsModule = (() => {
       }
     }
 
+    // Flight Trunk Stability (Athletics.AI Pro-Norm <= 7°, Luka ~17°): max - min trunk angle between TO and LAND!
+    let flightTrunkSwayDeg = null;
+    if (to && land && hist.length) {
+      const flSlice = hist.filter(p => p.t >= to.t && p.t <= land.t && typeof p.dlvRumpf === 'number');
+      if (flSlice.length >= 2) {
+        const minR = Math.min(...flSlice.map(p => p.dlvRumpf));
+        const maxR = Math.max(...flSlice.map(p => p.dlvRumpf));
+        flightTrunkSwayDeg = Number((maxR - minR).toFixed(1));
+      }
+    }
+
     return {
       stemmwinkel_deg: stemmTd !== null ? Number(stemmTd.toFixed(1)) : null,
       rumpfwinkel_td_deg: rumpfTd !== null ? Number(rumpfTd.toFixed(1)) : null,
       rumpfrotation_deg: rumpfRot,
+      flight_trunk_sway_deg: flightTrunkSwayDeg,
       kniewinkel_min_deg: minSupportKnee !== null ? Number(minSupportKnee.toFixed(1)) : null,
       abflugwinkel_deg: abflugTo,
       schwungbein_winkel_deg: swingThighDeg !== null ? Number(swingThighDeg.toFixed(1)) : null,
@@ -1878,7 +1890,7 @@ const VideoBiomechanicsModule = (() => {
     const bm = getSelectedBenchmark();
 
     // Collect up to 6 keyframe JPEGs from phaseSnaps (preferring skeleton overlay so Gemini can verify athlete lock!)
-    const orderedPhases = ['2L', '1L', 'TD', 'MKF', 'TO', 'LAND'];
+    const orderedPhases = ['1L', 'TD', 'MKF', 'TO', 'FLIGHT', 'LAND'];
     const frames = [];
     for (const ph of orderedPhases) {
       const s = snaps && snaps[ph];
@@ -1913,13 +1925,16 @@ const VideoBiomechanicsModule = (() => {
     box.innerHTML = `<div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 font-mono text-[11px]">🧠 Sende ${frames.length} Keyframe(s) + kalibrierte DLV-Metriken an Gemini Helium (Athletics.AI × DLV/OSP)...</div>`;
 
     try {
+      await CloudSync.ensureFreshSession();
       const cfg = CloudSync.getConfig();
+      const sess = CloudSync.getSession();
+      if (!sess?.access_token) throw new Error('Bitte zuerst oben über ⚙ Sync anmelden.');
       const resp = await fetch(`${cfg.url}/functions/v1/analyze-jump`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          apikey: cfg.key,
-          Authorization: `Bearer ${cfg.token}`
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${sess.access_token}`
         },
         body: JSON.stringify({
           frames,

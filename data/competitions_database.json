@@ -1,6 +1,6 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1025,
+  "total_competitions": 1030,
   "separated_by_year": true,
   "competitions": [
     {
@@ -34,6 +34,108 @@
       "total_results_count": 1,
       "best_mark": 6.36,
       "avg_mark": 6.36,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7248674,
+      "name": "Premier Track Classic, Norton Sports Center, Louisville, KY (USA)",
+      "raw_name": "Premier Track Classic",
+      "tour": "World Athletics Indoor Tour",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-12",
+      "category": "D",
+      "venue": "Norton Sports Center, Louisville, KY (USA)",
+      "indoor": true,
+      "dates_seen": [
+        "12 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Sterling WELDON",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "7.53",
+          "place": "1.",
+          "performance_score": 1078,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Cullen MCREYNOLDS",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "7.37",
+          "place": "2.",
+          "performance_score": 1043,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Miller JONES",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "7.19",
+          "place": "3.",
+          "performance_score": 1003,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Mohamed ALY NOUFAL",
+          "country": "QAT",
+          "date": "12 DEC 2026",
+          "mark": "7.01",
+          "place": "4.",
+          "performance_score": 964,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Vince DAVERO",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "6.73",
+          "place": "5.",
+          "performance_score": 903,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Carter OLMSTEAD",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "5.90",
+          "place": "6.",
+          "performance_score": 722,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "David TAIWO",
+          "country": "USA",
+          "date": "12 DEC 2026",
+          "mark": "DNS",
+          "place": "",
+          "performance_score": null,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        }
+      ],
+      "results_count": 7,
+      "total_results_count": 7,
+      "best_mark": 7.53,
+      "avg_mark": 6.95,
       "marks_over_8m": 0,
       "luka_mark": null,
       "has_top100": false,
@@ -2365,6 +2467,17 @@
           "wind": "+0.5"
         },
         {
+          "athlete": "Kirill LARKIN",
+          "country": "RUS",
+          "date": "29 AUG 2026",
+          "mark": "7.42",
+          "place": "4.",
+          "performance_score": 1054,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.5"
+        },
+        {
           "athlete": "Vladislav MATYUSHIN",
           "country": "RUS",
           "date": "29 AUG 2026",
@@ -2387,10 +2500,10 @@
           "wind": "-0.3"
         }
       ],
-      "results_count": 6,
-      "total_results_count": 6,
+      "results_count": 7,
+      "total_results_count": 7,
       "best_mark": 7.89,
-      "avg_mark": 7.51,
+      "avg_mark": 7.5,
       "marks_over_8m": 0,
       "luka_mark": null,
       "has_top100": true,
@@ -2472,6 +2585,185 @@
       "iso_date": "2026-08-27",
       "total_results_count": 5,
       "has_top100": true,
+      "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7235652,
+      "name": "Central Asian Open Championships, AFU Athletics Stadium, Tashkent (UZB)",
+      "raw_name": "Central Asian Open Championships",
+      "tour": "Area Regional Senior Championships",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-08-23",
+      "category": "D",
+      "venue": "AFU Athletics Stadium, Tashkent (UZB)",
+      "indoor": false,
+      "dates_seen": [
+        "23 AUG 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Sarvar MEYLIEV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "7.72",
+          "place": "1.",
+          "performance_score": 1119,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.3"
+        },
+        {
+          "athlete": "Abdurakhmon MAKHAMAJONOV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "7.38",
+          "place": "2.",
+          "performance_score": 1045,
+          "round": "Final",
+          "remark": "",
+          "wind": "0.0"
+        },
+        {
+          "athlete": "Ildar AKHMADIEV",
+          "country": "TJK",
+          "date": "23 AUG 2026",
+          "mark": "7.37",
+          "place": "3.",
+          "performance_score": 1043,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.3"
+        },
+        {
+          "athlete": "Timur ISAKOV",
+          "country": "KGZ",
+          "date": "23 AUG 2026",
+          "mark": "7.29",
+          "place": "4.",
+          "performance_score": 1025,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.2"
+        },
+        {
+          "athlete": "Daniil MOMOT",
+          "country": "KAZ",
+          "date": "23 AUG 2026",
+          "mark": "7.18",
+          "place": "5.",
+          "performance_score": 1001,
+          "round": "Final",
+          "remark": "",
+          "wind": "0.0"
+        },
+        {
+          "athlete": "Dilshod KUVVATOV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "7.02",
+          "place": "6.",
+          "performance_score": 966,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.5"
+        },
+        {
+          "athlete": "Shaxzodbek XOLMURADOV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "6.99",
+          "place": "7.",
+          "performance_score": 960,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.7"
+        },
+        {
+          "athlete": "Romeo PETROV",
+          "country": "KAZ",
+          "date": "23 AUG 2026",
+          "mark": "6.83",
+          "place": "8.",
+          "performance_score": 925,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.3"
+        },
+        {
+          "athlete": "Bakhtiyar ROZIYEV",
+          "country": "TKM",
+          "date": "23 AUG 2026",
+          "mark": "6.82",
+          "place": "9.",
+          "performance_score": 923,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.8"
+        },
+        {
+          "athlete": "Aleksandr STEPANOV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "6.82",
+          "place": "10.",
+          "performance_score": 923,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.4"
+        },
+        {
+          "athlete": "Asan AZAMATULY",
+          "country": "KAZ",
+          "date": "23 AUG 2026",
+          "mark": "6.81",
+          "place": "11.",
+          "performance_score": 921,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.5"
+        },
+        {
+          "athlete": "Alinur BAKHUTALY",
+          "country": "KAZ",
+          "date": "23 AUG 2026",
+          "mark": "6.46",
+          "place": "12.",
+          "performance_score": 844,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.9"
+        },
+        {
+          "athlete": "Feruz TESHAYEV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "6.29",
+          "place": "13.",
+          "performance_score": 807,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.9"
+        },
+        {
+          "athlete": "Zakhriddin SHOKIROV",
+          "country": "UZB",
+          "date": "23 AUG 2026",
+          "mark": "NM",
+          "place": "",
+          "performance_score": null,
+          "round": "Final",
+          "remark": "",
+          "wind": "NWI"
+        }
+      ],
+      "results_count": 14,
+      "total_results_count": 14,
+      "best_mark": 7.72,
+      "avg_mark": 7.0,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
       "is_tour_or_major": true
     },
     {
@@ -3087,15 +3379,15 @@
       "round": "Qualifikation",
       "year": 2026,
       "category": "GL",
-      "venue": "",
+      "venue": "Alexander Stadium, Birmingham (GBR)",
       "indoor": false,
       "dates_seen": [
         "10 AUG 2026"
       ],
-      "results_count": 6,
+      "results_count": 39,
       "best_mark": 8.34,
-      "avg_mark": 8.1,
-      "marks_over_8m": 3,
+      "avg_mark": 7.86,
+      "marks_over_8m": 10,
       "luka_mark": null,
       "results": [
         {
@@ -3121,6 +3413,17 @@
           "wind": "+2.4 m/s"
         },
         {
+          "athlete": "Miltiadis TENTOGLOU",
+          "country": "GRE",
+          "date": "10 AUG 2026",
+          "mark": "8.26",
+          "place": "2.",
+          "performance_score": 1237,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.2"
+        },
+        {
           "athlete": "Eusebio CÁCERES",
           "country": "ESP",
           "date": "10 AUG 2026",
@@ -3130,6 +3433,105 @@
           "round": "Qualifikation",
           "remark": "",
           "wind": "+3.1 m/s"
+        },
+        {
+          "athlete": "Bozhidar SARÂBOYUKOV",
+          "country": "BUL",
+          "date": "10 AUG 2026",
+          "mark": "8.20",
+          "place": "3.",
+          "performance_score": 1224,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.6"
+        },
+        {
+          "athlete": "Jaime GUERRA",
+          "country": "ESP",
+          "date": "10 AUG 2026",
+          "mark": "8.12",
+          "place": "4.",
+          "performance_score": 1206,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.7"
+        },
+        {
+          "athlete": "Simon EHAMMER",
+          "country": "SUI",
+          "date": "10 AUG 2026",
+          "mark": "8.10",
+          "place": "5.",
+          "performance_score": 1202,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.1"
+        },
+        {
+          "athlete": "Luka BOŠKOVIĆ",
+          "country": "SRB",
+          "date": "10 AUG 2026",
+          "mark": "8.04",
+          "place": "",
+          "performance_score": 1189,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.7"
+        },
+        {
+          "athlete": "Lester LESCAY",
+          "country": "ESP",
+          "date": "10 AUG 2026",
+          "mark": "8.03",
+          "place": "3.",
+          "performance_score": 1187,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.9"
+        },
+        {
+          "athlete": "Bozhidar SARÂBOYUKOV",
+          "country": "BUL",
+          "date": "10 AUG 2026",
+          "mark": "8.02",
+          "place": "",
+          "performance_score": 1184,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "-0.3"
+        },
+        {
+          "athlete": "Gerson BALDÉ",
+          "country": "POR",
+          "date": "10 AUG 2026",
+          "mark": "7.99",
+          "place": "4.",
+          "performance_score": 1178,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.7"
+        },
+        {
+          "athlete": "Yanni SAMPSON",
+          "country": "BEL",
+          "date": "10 AUG 2026",
+          "mark": "7.97",
+          "place": "6.",
+          "performance_score": 1173,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.5"
+        },
+        {
+          "athlete": "Eusebio CÁCERES",
+          "country": "ESP",
+          "date": "10 AUG 2026",
+          "mark": "7.94",
+          "place": "",
+          "performance_score": 1167,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.3"
         },
         {
           "athlete": "Archie YEO",
@@ -3154,6 +3556,39 @@
           "wind": "+2.0 m/s"
         },
         {
+          "athlete": "Yanni SAMPSON",
+          "country": "BEL",
+          "date": "10 AUG 2026",
+          "mark": "7.91",
+          "place": "",
+          "performance_score": 1160,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.4"
+        },
+        {
+          "athlete": "Thobias MONTLER",
+          "country": "SWE",
+          "date": "10 AUG 2026",
+          "mark": "7.90",
+          "place": "6.",
+          "performance_score": 1158,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.6"
+        },
+        {
+          "athlete": "Francesco Ettore INZOLI",
+          "country": "ITA",
+          "date": "10 AUG 2026",
+          "mark": "7.89",
+          "place": "",
+          "performance_score": 1156,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.2"
+        },
+        {
           "athlete": "Gabriel BITAN",
           "country": "ROU",
           "date": "10 AUG 2026",
@@ -3163,12 +3598,234 @@
           "round": "Qualifikation",
           "remark": "",
           "wind": "-0.3 m/s"
+        },
+        {
+          "athlete": "Stephen MACKENZIE",
+          "country": "GBR",
+          "date": "10 AUG 2026",
+          "mark": "7.85",
+          "place": "8.",
+          "performance_score": 1147,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.6"
+        },
+        {
+          "athlete": "Piotr TARKOWSKI",
+          "country": "POL",
+          "date": "10 AUG 2026",
+          "mark": "7.84",
+          "place": "8.",
+          "performance_score": 1145,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.8"
+        },
+        {
+          "athlete": "Kalle SALMINEN",
+          "country": "FIN",
+          "date": "10 AUG 2026",
+          "mark": "7.73",
+          "place": "9.",
+          "performance_score": 1121,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.6"
+        },
+        {
+          "athlete": "Mattia FURLANI",
+          "country": "ITA",
+          "date": "10 AUG 2026",
+          "mark": "7.73",
+          "place": "10.",
+          "performance_score": 1121,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Archie YEO",
+          "country": "GBR",
+          "date": "10 AUG 2026",
+          "mark": "7.72",
+          "place": "",
+          "performance_score": 1119,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "-0.7"
+        },
+        {
+          "athlete": "Jaime GUERRA",
+          "country": "ESP",
+          "date": "10 AUG 2026",
+          "mark": "7.69",
+          "place": "",
+          "performance_score": 1112,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "-1.7"
+        },
+        {
+          "athlete": "Piotr TARKOWSKI",
+          "country": "POL",
+          "date": "10 AUG 2026",
+          "mark": "7.65",
+          "place": "",
+          "performance_score": 1104,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.4"
+        },
+        {
+          "athlete": "Henrik FLÅTNES",
+          "country": "NOR",
+          "date": "10 AUG 2026",
+          "mark": "7.63",
+          "place": "9.",
+          "performance_score": 1099,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.4"
+        },
+        {
+          "athlete": "Filip PRAVDICA",
+          "country": "CRO",
+          "date": "10 AUG 2026",
+          "mark": "7.62",
+          "place": "11.",
+          "performance_score": 1097,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.3"
+        },
+        {
+          "athlete": "Simon PLITZKO",
+          "country": "GER",
+          "date": "10 AUG 2026",
+          "mark": "7.60",
+          "place": "12.",
+          "performance_score": 1093,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.5"
+        },
+        {
+          "athlete": "Nikolaos STAMATONIKOLOS",
+          "country": "GRE",
+          "date": "10 AUG 2026",
+          "mark": "7.55",
+          "place": "10.",
+          "performance_score": 1082,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.7"
+        },
+        {
+          "athlete": "Niklas WALL",
+          "country": "SWE",
+          "date": "10 AUG 2026",
+          "mark": "7.53",
+          "place": "11.",
+          "performance_score": 1078,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.3"
+        },
+        {
+          "athlete": "Kasperi VEHMAA",
+          "country": "FIN",
+          "date": "10 AUG 2026",
+          "mark": "7.50",
+          "place": "13.",
+          "performance_score": 1071,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.2"
+        },
+        {
+          "athlete": "Nikolaos STAMATONIKOLOS",
+          "country": "GRE",
+          "date": "10 AUG 2026",
+          "mark": "7.49",
+          "place": "",
+          "performance_score": 1069,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.4"
+        },
+        {
+          "athlete": "Kevin BRUCHA",
+          "country": "GER",
+          "date": "10 AUG 2026",
+          "mark": "7.47",
+          "place": "14.",
+          "performance_score": 1064,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "-0.2"
+        },
+        {
+          "athlete": "Marko ČEKO",
+          "country": "CRO",
+          "date": "10 AUG 2026",
+          "mark": "7.39",
+          "place": "12.",
+          "performance_score": 1047,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.5"
+        },
+        {
+          "athlete": "Simon BATZ",
+          "country": "GER",
+          "date": "10 AUG 2026",
+          "mark": "DNS",
+          "place": "",
+          "performance_score": null,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "NWI"
+        },
+        {
+          "athlete": "Kristian PULLI",
+          "country": "FIN",
+          "date": "10 AUG 2026",
+          "mark": "NM",
+          "place": "",
+          "performance_score": null,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "NWI"
+        },
+        {
+          "athlete": "Erwan KONATE",
+          "country": "FRA",
+          "date": "10 AUG 2026",
+          "mark": "NM",
+          "place": "",
+          "performance_score": null,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "NWI"
+        },
+        {
+          "athlete": "Kristóf PAP",
+          "country": "HUN",
+          "date": "10 AUG 2026",
+          "mark": "NM",
+          "place": "",
+          "performance_score": null,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "NWI"
         }
       ],
       "iso_date": "2026-08-10",
-      "total_results_count": 6,
+      "total_results_count": 39,
       "has_top100": true,
-      "is_tour_or_major": true
+      "is_tour_or_major": true,
+      "tour": "Area Senior Outdoor Championships",
+      "wa_id": 7192415
     },
     {
       "name": "World Athletics U20 Championships 2026, Hayward Field, Eugene, OR (Finale)",
@@ -3224,6 +3881,130 @@
       "iso_date": "2026-08-08",
       "total_results_count": 3,
       "has_top100": true,
+      "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7244895,
+      "name": "Argentinian Championships, Estadio Municipal Jorge Newbery, Rosario (ARG)",
+      "raw_name": "Argentinian Championships",
+      "tour": "National Senior Outdoor Championships",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-08-08",
+      "category": "B",
+      "venue": "Estadio Municipal Jorge Newbery, Rosario (ARG)",
+      "indoor": false,
+      "dates_seen": [
+        "08 AUG 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Martin SAAVEDRA",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "7.82",
+          "place": "1.",
+          "performance_score": 1141,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Benjamin AGUILERA",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "7.22",
+          "place": "2.",
+          "performance_score": 1010,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.2"
+        },
+        {
+          "athlete": "Nicolas COUSILLAS",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "7.19",
+          "place": "3.",
+          "performance_score": 1003,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.5"
+        },
+        {
+          "athlete": "Brian Agustín LÓPEZ",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "7.08",
+          "place": "4.",
+          "performance_score": 979,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.9"
+        },
+        {
+          "athlete": "Santiago Adolfo FORD",
+          "country": "CHI",
+          "date": "08 AUG 2026",
+          "mark": "7.04",
+          "place": "OC",
+          "performance_score": 823,
+          "round": "Combined - Group",
+          "remark": "",
+          "wind": "+0.9"
+        },
+        {
+          "athlete": "Sergio PANDIANI",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "6.94",
+          "place": "1.",
+          "performance_score": 799,
+          "round": "Combined - Group",
+          "remark": "",
+          "wind": "+1.5"
+        },
+        {
+          "athlete": "Santiago MADROÑAL",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "6.87",
+          "place": "5.",
+          "performance_score": 934,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.7"
+        },
+        {
+          "athlete": "Eric Patricio GILL",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "6.47",
+          "place": "2.",
+          "performance_score": 691,
+          "round": "Combined - Group",
+          "remark": "",
+          "wind": "+1.4"
+        },
+        {
+          "athlete": "Franco PEREZ",
+          "country": "ARG",
+          "date": "08 AUG 2026",
+          "mark": "6.16",
+          "place": "5.",
+          "performance_score": 621,
+          "round": "Combined - Group",
+          "remark": "",
+          "wind": "+2.4"
+        }
+      ],
+      "results_count": 9,
+      "total_results_count": 9,
+      "best_mark": 7.82,
+      "avg_mark": 6.98,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
       "is_tour_or_major": true
     },
     {
@@ -3328,6 +4109,108 @@
       "is_tour_or_major": true
     },
     {
+      "wa_id": 7239130,
+      "name": "Baltic Team Championships, Daugava Stadium, Riga (LAT)",
+      "raw_name": "Baltic Team Championships",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-08-01",
+      "category": "D",
+      "venue": "Daugava Stadium, Riga (LAT)",
+      "indoor": false,
+      "dates_seen": [
+        "01 AUG 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Hans-Christian HAUSENBERG",
+          "country": "EST",
+          "date": "01 AUG 2026",
+          "mark": "7.77",
+          "place": "1.",
+          "performance_score": 1130,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.3"
+        },
+        {
+          "athlete": "Aleksis GAILĪTIS",
+          "country": "LAT",
+          "date": "01 AUG 2026",
+          "mark": "7.61",
+          "place": "2.",
+          "performance_score": 1095,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.2"
+        },
+        {
+          "athlete": "Algirdas STRELČIŪNAS",
+          "country": "LTU",
+          "date": "01 AUG 2026",
+          "mark": "7.56",
+          "place": "3.",
+          "performance_score": 1084,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Marius VADEIKIS",
+          "country": "LTU",
+          "date": "01 AUG 2026",
+          "mark": "7.48",
+          "place": "4.",
+          "performance_score": 1067,
+          "round": "Final",
+          "remark": "",
+          "wind": "+0.8"
+        },
+        {
+          "athlete": "Rasmus JAANSON",
+          "country": "EST",
+          "date": "01 AUG 2026",
+          "mark": "7.42",
+          "place": "5.",
+          "performance_score": 1054,
+          "round": "Final",
+          "remark": "",
+          "wind": "+2.2"
+        },
+        {
+          "athlete": "Karims ALI",
+          "country": "LAT",
+          "date": "01 AUG 2026",
+          "mark": "7.00",
+          "place": "6.",
+          "performance_score": 962,
+          "round": "Final",
+          "remark": "",
+          "wind": "-0.3"
+        },
+        {
+          "athlete": "Rasmus JAANSON",
+          "country": "EST",
+          "date": "01 AUG 2026",
+          "mark": "6.59",
+          "place": "",
+          "performance_score": 873,
+          "round": "Final",
+          "remark": "",
+          "wind": "+1.4"
+        }
+      ],
+      "results_count": 7,
+      "total_results_count": 7,
+      "best_mark": 7.77,
+      "avg_mark": 7.35,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": true
+    },
+    {
       "name": "XXIII Commonwealth Games 2026, Scotstoun Stadium, Glasgow (Finale)",
       "raw_name": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow",
       "round": "Finale",
@@ -3424,6 +4307,251 @@
       ],
       "iso_date": "2026-07-29",
       "total_results_count": 7,
+      "has_top100": true,
+      "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7187518,
+      "name": "XXIII Commonwealth Games, Scotstoun Stadium, Glasgow (GBR)",
+      "raw_name": "XXIII Commonwealth Games",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-07-27",
+      "category": "A",
+      "venue": "Scotstoun Stadium, Glasgow (GBR)",
+      "indoor": false,
+      "dates_seen": [
+        "27 JUL 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Tajay GAYLE",
+          "country": "JAM",
+          "date": "27 JUL 2026",
+          "mark": "8.10",
+          "place": "1.",
+          "performance_score": 1202,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.1"
+        },
+        {
+          "athlete": "Uroy RYAN",
+          "country": "VIN",
+          "date": "27 JUL 2026",
+          "mark": "8.04",
+          "place": "2.",
+          "performance_score": 1189,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.1"
+        },
+        {
+          "athlete": "SREESHANKAR",
+          "country": "IND",
+          "date": "27 JUL 2026",
+          "mark": "8.01",
+          "place": "1.",
+          "performance_score": 1182,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.0"
+        },
+        {
+          "athlete": "Christopher MITREVSKI",
+          "country": "AUS",
+          "date": "27 JUL 2026",
+          "mark": "7.89",
+          "place": "2.",
+          "performance_score": 1156,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Regan CORRIN",
+          "country": "GBR",
+          "date": "27 JUL 2026",
+          "mark": "7.84",
+          "place": "3.",
+          "performance_score": 1145,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.6"
+        },
+        {
+          "athlete": "Jordan TURNER",
+          "country": "JAM",
+          "date": "27 JUL 2026",
+          "mark": "7.82",
+          "place": "3.",
+          "performance_score": 1141,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+4.2"
+        },
+        {
+          "athlete": "Lokesh SATHYANATHAN",
+          "country": "IND",
+          "date": "27 JUL 2026",
+          "mark": "7.77",
+          "place": "4.",
+          "performance_score": 1130,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.6"
+        },
+        {
+          "athlete": "Stephen MACKENZIE",
+          "country": "GBR",
+          "date": "27 JUL 2026",
+          "mark": "7.75",
+          "place": "4.",
+          "performance_score": 1125,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.8"
+        },
+        {
+          "athlete": "Kelsey DANIEL",
+          "country": "TTO",
+          "date": "27 JUL 2026",
+          "mark": "7.74",
+          "place": "5.",
+          "performance_score": 1123,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.4"
+        },
+        {
+          "athlete": "Liam ADCOCK",
+          "country": "AUS",
+          "date": "27 JUL 2026",
+          "mark": "7.74",
+          "place": "5.",
+          "performance_score": 1123,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.5"
+        },
+        {
+          "athlete": "Chenoult Lionel COETZEE",
+          "country": "NAM",
+          "date": "27 JUL 2026",
+          "mark": "7.66",
+          "place": "6.",
+          "performance_score": 1106,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.5"
+        },
+        {
+          "athlete": "Isaac Kirwa YEGO",
+          "country": "KEN",
+          "date": "27 JUL 2026",
+          "mark": "7.63",
+          "place": "6.",
+          "performance_score": 1099,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.7"
+        },
+        {
+          "athlete": "Raymond NKWEMY TCHOMFA",
+          "country": "CMR",
+          "date": "27 JUL 2026",
+          "mark": "7.57",
+          "place": "7.",
+          "performance_score": 1086,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.3"
+        },
+        {
+          "athlete": "Khybah DAWSON",
+          "country": "IVB",
+          "date": "27 JUL 2026",
+          "mark": "7.35",
+          "place": "7.",
+          "performance_score": 1038,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+1.6"
+        },
+        {
+          "athlete": "Appolinaire YINRA",
+          "country": "CMR",
+          "date": "27 JUL 2026",
+          "mark": "7.27",
+          "place": "8.",
+          "performance_score": 1021,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.1"
+        },
+        {
+          "athlete": "Johniff GUMBS",
+          "country": "AIA",
+          "date": "27 JUL 2026",
+          "mark": "7.11",
+          "place": "8.",
+          "performance_score": 986,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+3.2"
+        },
+        {
+          "athlete": "David OTIM",
+          "country": "UGA",
+          "date": "27 JUL 2026",
+          "mark": "7.09",
+          "place": "9.",
+          "performance_score": 982,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+2.6"
+        },
+        {
+          "athlete": "Ansar ABBAS",
+          "country": "PAK",
+          "date": "27 JUL 2026",
+          "mark": "7.06",
+          "place": "9.",
+          "performance_score": 975,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.8"
+        },
+        {
+          "athlete": "Piritau NGA",
+          "country": "COK",
+          "date": "27 JUL 2026",
+          "mark": "6.42",
+          "place": "10.",
+          "performance_score": 836,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+5.4"
+        },
+        {
+          "athlete": "Sydney MENDES",
+          "country": "MNT",
+          "date": "27 JUL 2026",
+          "mark": "6.42",
+          "place": "10.",
+          "performance_score": 836,
+          "round": "Qualification - Group",
+          "remark": "",
+          "wind": "+0.8"
+        }
+      ],
+      "results_count": 20,
+      "total_results_count": 20,
+      "best_mark": 8.1,
+      "avg_mark": 7.51,
+      "marks_over_8m": 3,
+      "luka_mark": null,
       "has_top100": true,
       "is_tour_or_major": true
     },
@@ -72179,6 +73307,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-23T23:24:47.215268",
+  "updated_at": "2026-12-29T11:55:11.793847",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }

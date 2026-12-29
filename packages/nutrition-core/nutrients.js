@@ -4,6 +4,18 @@
  * Supplements add seamlessly on top of Food micronutrients with full source breakdown.
  */
 
+export const MACRO_CATALOG = [
+  { key: "kcal", name: "Kalorien", category: "macro", unit: "kcal" },
+  { key: "protein_g", name: "Protein", category: "macro", unit: "g" },
+  { key: "carbs_g", name: "Kohlenhydrate", category: "macro", unit: "g" },
+  { key: "fiber_g", name: "Ballaststoffe", category: "macro", unit: "g" },
+  { key: "sugar_g", name: "Zucker", category: "macro", unit: "g" },
+  { key: "fat_g", name: "Fett gesamt", category: "macro", unit: "g" },
+  { key: "sat_fat_g", name: "Gesättigte Fettsäuren", category: "macro", unit: "g" },
+  { key: "unsat_fat_g", name: "Ungesättigte Fettsäuren", category: "macro", unit: "g" },
+  { key: "omega3_g", name: "Omega-3 Fettsäuren", category: "macro", unit: "g" },
+];
+
 export const NUTRIENT_CATALOG = [
   // Vitamins
   { key: "vit_a_mcg", name: "Vitamin A", category: "vitamin", unit: "µg", target: 900, upperLimit: 3000 },
@@ -86,6 +98,11 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
     undeclared_macro_items: 0,
   };
 
+  const macroSources = {};
+  for (const def of MACRO_CATALOG) {
+    macroSources[def.key] = [];
+  }
+
   const micros = {};
   for (const def of NUTRIENT_CATALOG) {
     const custom = customTargets[def.key] || {};
@@ -99,19 +116,35 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
       undeclaredCount: 0,
       pctTarget: 0,
       status: "ok",
+      sources: [],
     };
   }
 
+  const pushMacroSource = (key, name, val, kind, extra = {}) => {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return;
+    macroSources[key].push({ name, amount: Number(n.toFixed(key === "omega3_g" ? 3 : 1)), kind, ...extra });
+  };
+
   for (const item of mealItems) {
-    macros.kcal += Number(item.kcal) || 0;
-    macros.protein_g += Number(item.protein_g) || 0;
-    macros.carbs_g += Number(item.carbs_g) || 0;
-    macros.fat_g += Number(item.fat_g) || 0;
-    if (item.fiber_g != null) macros.fiber_g += Number(item.fiber_g);
-    if (item.sugar_g != null) macros.sugar_g += Number(item.sugar_g);
-    if (item.sat_fat_g != null) macros.sat_fat_g += Number(item.sat_fat_g);
-    if (item.unsat_fat_g != null) macros.unsat_fat_g += Number(item.unsat_fat_g);
-    if (item.omega3_g != null) macros.omega3_g += Number(item.omega3_g);
+    const itemName = item.item_name || item.name || "Lebensmittel";
+    const grams = item.grams ?? null;
+    const addMacro = (k) => {
+      const v = Number(item[k]);
+      if (item[k] != null && Number.isFinite(v)) {
+        macros[k] += v;
+        pushMacroSource(k, itemName, v, "food", { grams });
+      }
+    };
+    addMacro("kcal");
+    addMacro("protein_g");
+    addMacro("carbs_g");
+    addMacro("fat_g");
+    addMacro("fiber_g");
+    addMacro("sugar_g");
+    addMacro("sat_fat_g");
+    addMacro("unsat_fat_g");
+    addMacro("omega3_g");
     if (item.micro_source === "undeclared") macros.undeclared_macro_items += 1;
 
     const snap = item.micronutrients_snapshot || {};
@@ -121,7 +154,11 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
       if (val === null || val === undefined) {
         micros[def.key].undeclaredCount += 1;
       } else if (Number.isFinite(Number(val))) {
-        micros[def.key].fromFood += Number(val);
+        const nv = Number(val);
+        micros[def.key].fromFood += nv;
+        if (nv > 0) {
+          micros[def.key].sources.push({ name: itemName, amount: Number(nv.toFixed(2)), kind: "food", grams });
+        }
       }
     }
   }
@@ -130,15 +167,42 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
     if (s.taken === false) continue;
     const mult = Number(s.dose_multiplier ?? 1);
     const npd = s.nutrients_per_dose || {};
+    const sName = s.name || "Supplement";
+    const doseLabel = `${s.default_dose_amount || 1} ${s.default_dose_unit || "Portion"}`;
     for (const [k, rawVal] of Object.entries(npd)) {
       if (micros[k] && rawVal != null && Number.isFinite(Number(rawVal))) {
-        micros[k].fromSupplements += Number(rawVal) * mult;
+        const nv = Number(rawVal) * mult;
+        micros[k].fromSupplements += nv;
+        if (nv > 0) {
+          micros[k].sources.push({ name: sName, amount: Number(nv.toFixed(2)), kind: "supplement", dose: doseLabel });
+        }
       }
     }
-    // Supplements can also contain protein/kcal (e.g. Orthomol Protein / Collagen)
-    if (npd.kcal) macros.kcal += Number(npd.kcal) * mult;
-    if (npd.protein_g) macros.protein_g += Number(npd.protein_g) * mult;
-    if (npd.carbs_g) macros.carbs_g += Number(npd.carbs_g) * mult;
+    // Supplements can also contain protein/kcal/omega3 (e.g. Orthomol Protein / Collagen / Omega-3)
+    if (npd.kcal) {
+      const nv = Number(npd.kcal) * mult;
+      macros.kcal += nv;
+      pushMacroSource("kcal", sName, nv, "supplement", { dose: doseLabel });
+    }
+    if (npd.protein_g) {
+      const nv = Number(npd.protein_g) * mult;
+      macros.protein_g += nv;
+      pushMacroSource("protein_g", sName, nv, "supplement", { dose: doseLabel });
+    }
+    if (npd.carbs_g) {
+      const nv = Number(npd.carbs_g) * mult;
+      macros.carbs_g += nv;
+      pushMacroSource("carbs_g", sName, nv, "supplement", { dose: doseLabel });
+    }
+    if (npd.omega3_epa_dha_mg) {
+      const nvG = (Number(npd.omega3_epa_dha_mg) * mult) / 1000;
+      macros.omega3_g += nvG;
+      pushMacroSource("omega3_g", sName, nvG, "supplement", { dose: doseLabel });
+    }
+  }
+
+  for (const k of Object.keys(macroSources)) {
+    macroSources[k].sort((a, b) => b.amount - a.amount);
   }
 
   const alerts = [];
@@ -147,6 +211,7 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
     m.fromSupplements = Number(m.fromSupplements.toFixed(1));
     m.total = Number((m.fromFood + m.fromSupplements).toFixed(1));
     m.pctTarget = m.target > 0 ? Math.round((m.total / m.target) * 100) : 100;
+    m.sources.sort((a, b) => b.amount - a.amount);
 
     if (m.upperLimit != null && m.total > m.upperLimit) {
       m.status = "upper_limit";
@@ -166,6 +231,7 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
     macros: Object.fromEntries(
       Object.entries(macros).map(([k, v]) => [k, typeof v === "number" ? Number(v.toFixed(1)) : v])
     ),
+    macroSources,
     micros,
     alerts,
   };

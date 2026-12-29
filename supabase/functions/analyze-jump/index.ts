@@ -25,7 +25,9 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-const JUMP_MODEL = "gemini-helium";
+const JUMP_MODEL = "gemini-2.5-flash";
+const JUMP_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const JUMP_INTERACTIONS_FALLBACK = "gemini-helium";
 
 const JUMP_ANALYSIS_SCHEMA = {
   type: "object",
@@ -156,7 +158,7 @@ Deno.serve(async (req) => {
 BEKANNTE TECHNIK-SCHWERPUNKTE VON LUKA (aus 31 DLV-Diagnostiken + Bundestrainer Charles + Trainer Michael + Ehammer-Sessions):
 1. Anlauf & Vorbereitung (2L -> 1L): Häufig zu tiefe Hüfte / frequenzbetonter „Stakkato“-Anlauf statt druckvollem, raumgreifendem Schritt; KSP-Absenkung optimal 0,03–0,06 m (nicht zu tief!).
 2. Absprung (TD -> MKF -> TO): Tendenz zu etwas zu starker Rücklage im Absprung; Stemmwinkel Norm 26–33°, Rumpfwinkel TD Norm 85–95°, Rumpfrotation ≤ 12°, Amortisation Knie min. > 138°, Schwungbein-Oberschenkel vs. Horiz. > -13° & ω > 730 °/s.
-3. Arme & Kopf nach Take-off: Rechter Arm läuft oft nicht lang/eng über hinten durch (führt zu verfrühter Landeeinleitung!), Kopf/Blick sinkt nach Abflug gelegentlich nach unten ab (Kopf-Blickachse Ziel ≥ 0°).
+3. Arme, Kopf & Flug-Rumpfstabilität nach Take-off: Rechter Arm läuft oft nicht lang/eng über hinten durch (führt zu verfrühter Landeeinleitung!), Kopf/Blick sinkt nach Abflug gelegentlich nach unten ab (Kopf-Blickachse Ziel ≥ 0°). AKTUELLER HAUPTBEFUND (Athletics.AI, Dez 2026): Oberkörper im Flug zu instabil (17° Rumpf-Schwankung vs. Profi-Norm ≤ 7° — prüfe flight_trunk_sway_deg und den FLIGHT-Frame gezielt auf Rumpfspannung / Arm-Schwungbein-Timing!).
 4. Landung: Häufig 10–30 cm Landeverlust (Lande-Rumpfwinkel Norm 64–104°, Lande-Knie > 125°, Lande-Hüfte 70–114°, Landeweite > 0,43 m).
 
 DEINE AUFGABE:
@@ -192,47 +194,107 @@ Antworte ausschließlich auf Deutsch in validem JSON gemäß Schema.`;
       }
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 52000);
-    let resp: Response;
-    try {
-      resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-          "Api-Revision": "2026-05-20",
-        },
-        body: JSON.stringify({
-          model: JUMP_MODEL,
-          system_instruction: systemInstruction,
-          input: inputBlocks,
-          store: false,
-          generation_config: {
-            thinking_level: "low",
+    // Fast resilient model chain: gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-helium
+    let analysis: any = null;
+    let usedModel = JUMP_MODEL;
+    const errors: string[] = [];
+
+    const stdParts: unknown[] = [{ text: promptText }];
+    for (const fr of frames) {
+      if (fr?.image_base64) {
+        stdParts.push({ text: `Frame ${fr.phase || "SAMPLE"} (t=${fr.t_s ?? "?"}s):` });
+        stdParts.push({
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: String(fr.image_base64).replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, ""),
           },
-          response_format: {
-            type: "text",
-            mime_type: "application/json",
-            schema: JUMP_ANALYSIS_SCHEMA,
-          },
-        }),
-      });
-    } finally {
-      clearTimeout(timer);
+        });
+      }
     }
 
-    if (!resp.ok) {
-      const errText = await resp.text();
-      return jsonResponse({ error: `Gemini API Fehler (${resp.status}): ${errText.slice(0, 260)}` }, 502);
+    for (const m of JUMP_FALLBACK_MODELS) {
+      const ctrl = new AbortController();
+      const tmr = setTimeout(() => ctrl.abort(), 28000);
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            signal: ctrl.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: "user", parts: stdParts }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: "application/json",
+                responseSchema: JUMP_ANALYSIS_SCHEMA,
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            }),
+          }
+        );
+        if (resp.ok) {
+          const j = await resp.json();
+          const txt = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || "").join("");
+          analysis = parseJsonSafely(txt || "{}");
+          usedModel = m;
+          break;
+        }
+        errors.push(`${m} (${resp.status})`);
+      } catch (e: any) {
+        errors.push(`${m}: ${String(e?.message || e)}`);
+      } finally {
+        clearTimeout(tmr);
+      }
     }
 
-    const interaction = await resp.json();
-    const analysis = parseJsonSafely(extractInteractionText(interaction) || "{}");
+    if (!analysis) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      try {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+            "Api-Revision": "2026-05-20",
+          },
+          body: JSON.stringify({
+            model: JUMP_INTERACTIONS_FALLBACK,
+            system_instruction: systemInstruction,
+            input: inputBlocks,
+            store: false,
+            generation_config: { thinking_level: "minimal" },
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema: JUMP_ANALYSIS_SCHEMA,
+            },
+          }),
+        });
+        if (resp.ok) {
+          const interaction = await resp.json();
+          analysis = parseJsonSafely(extractInteractionText(interaction) || "{}");
+          usedModel = JUMP_INTERACTIONS_FALLBACK;
+        } else {
+          errors.push(`helium (${resp.status})`);
+        }
+      } catch (e: any) {
+        errors.push(`helium: ${String(e?.message || e)}`);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (!analysis) {
+      return jsonResponse({ error: `Gemini API aktuell überlastet — bitte kurz erneut versuchen (${errors.join(" | ").slice(0, 220)})` }, 502);
+    }
+
     return jsonResponse({
       ok: true,
-      model: JUMP_MODEL,
+      model: usedModel,
       frames_analyzed: frames.length,
       analysis,
     });

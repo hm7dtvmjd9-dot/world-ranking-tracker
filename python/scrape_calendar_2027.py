@@ -422,9 +422,10 @@ def fetch_tour_events_graphql(season, group_id, tour_name):
         print(f"⚠️ Error fetching {tour_name} via GraphQL: {e}")
         return []
 
-def fetch_master_calendar_events_graphql(start_date="2026-12-01", end_date="2027-09-30"):
+def fetch_master_calendar_events_graphql(start_date="2026-12-01", end_date="2028-12-31"):
     """Fetches ALL Track & Field (disciplineId: 5) events from the World Athletics Master Calendar
-    by iterating month-by-month so pagination NEVER truncates early-January or peak-summer meets."""
+    as far into the future as WA publishes them (through end of 2028 Olympic season),
+    iterating month-by-month so pagination NEVER truncates early-January or peak-summer meets."""
     month_windows = [
         ("2026-12-01", "2026-12-31"),
         ("2027-01-01", "2027-01-31"),
@@ -436,6 +437,9 @@ def fetch_master_calendar_events_graphql(start_date="2026-12-01", end_date="2027
         ("2027-07-01", "2027-07-31"),
         ("2027-08-01", "2027-08-31"),
         ("2027-09-01", "2027-09-30"),
+        ("2027-10-01", "2027-12-31"),
+        ("2028-01-01", "2028-06-30"),
+        ("2028-07-01", "2028-12-31"),
     ]
     all_ev = []
     seen_ids = set()
@@ -609,7 +613,7 @@ def main():
 
     cont_events = fetch_tour_events_graphql("2027", 3773, "World Athletics Continental Tour 2027")
     indoor_events = fetch_tour_events_graphql("2026/27", 3677, "World Athletics Indoor Tour 2027")
-    master_events = fetch_master_calendar_events_graphql("2026-12-01", "2027-09-30")
+    master_events = fetch_master_calendar_events_graphql("2026-12-01", "2028-12-31")
 
     by_id = {}
     for ev in cont_events + indoor_events + master_events:

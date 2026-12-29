@@ -1981,11 +1981,16 @@ const VenuesModule = (() => {
   let showAllMonthsInGrid = false;
 
   const CALENDAR_MONTHS = [
+    'Dezember 2026',
     'Januar 2027', 'Februar 2027', 'März 2027', 'April 2027',
-    'Mai 2027', 'Juni 2027', 'Juli 2027', 'August 2027', 'September 2027'
+    'Mai 2027', 'Juni 2027', 'Juli 2027', 'August 2027', 'September 2027',
+    'Oktober 2027', 'November 2027', 'Dezember 2027',
+    'Januar 2028', 'Februar 2028', 'März 2028', 'April 2028',
+    'Mai 2028', 'Juni 2028', 'Juli 2028', 'August 2028'
   ];
 
   const CALENDAR_MONTH_CONFIG = {
+    'Dezember 2026': { year: 2026, month: 12, days: 31 },
     'Januar 2027': { year: 2027, month: 1, days: 31 },
     'Februar 2027': { year: 2027, month: 2, days: 28 },
     'März 2027': { year: 2027, month: 3, days: 31 },
@@ -1994,7 +1999,18 @@ const VenuesModule = (() => {
     'Juni 2027': { year: 2027, month: 6, days: 30 },
     'Juli 2027': { year: 2027, month: 7, days: 31 },
     'August 2027': { year: 2027, month: 8, days: 31 },
-    'September 2027': { year: 2027, month: 9, days: 30 }
+    'September 2027': { year: 2027, month: 9, days: 30 },
+    'Oktober 2027': { year: 2027, month: 10, days: 31 },
+    'November 2027': { year: 2027, month: 11, days: 30 },
+    'Dezember 2027': { year: 2027, month: 12, days: 31 },
+    'Januar 2028': { year: 2028, month: 1, days: 31 },
+    'Februar 2028': { year: 2028, month: 2, days: 29 },
+    'März 2028': { year: 2028, month: 3, days: 31 },
+    'April 2028': { year: 2028, month: 4, days: 30 },
+    'Mai 2028': { year: 2028, month: 5, days: 31 },
+    'Juni 2028': { year: 2028, month: 6, days: 30 },
+    'Juli 2028': { year: 2028, month: 7, days: 31 },
+    'August 2028': { year: 2028, month: 8, days: 31 }
   };
 
   function setCalendarMonth(mName) {

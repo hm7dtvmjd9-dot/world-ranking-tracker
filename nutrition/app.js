@@ -6,6 +6,7 @@
  */
 
 import {
+  MACRO_CATALOG,
   NUTRIENT_CATALOG,
   estimateAdaptiveTdeeSeries,
   scaleFoodToGrams,
@@ -14,7 +15,7 @@ import {
   buildWeeklyCheckinProposal,
   HealthBridge,
   SupabaseAdapter,
-} from "../packages/nutrition-core/index.js";
+} from "../packages/nutrition-core/index.js?v=10.7.0";
 
 const LOCAL_STATE_KEY = "luka_nutrition_local_v1";
 const THEME_KEY = "luka_nutrition_theme_v1";
@@ -71,9 +72,29 @@ async function pullFullWeightHistoryFromCloud() {
   }
 }
 
+function getLocalTodayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function shiftIsoDate(iso, deltaDays) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + deltaDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+let userManuallySelectedDate = false;
+let lastKnownTodayIso = getLocalTodayIso();
+
 // Local interactive state (persisted in localStorage, synced to Supabase when connected)
 function loadLocalState() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayIso();
   const defaults = {
     selectedDate: today,
     activePhaseIdx: 2, // Hallen-Vorbereitung & ZUL-Peak
@@ -89,7 +110,9 @@ function loadLocalState() {
     acceptedTargets: null,
   };
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "{}") };
+    const saved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "{}");
+    // ALWAYS open on TODAY on fresh launch — never leave stale yesterday date from localStorage!
+    return { ...defaults, ...saved, selectedDate: today };
   } catch {
     return defaults;
   }
@@ -125,10 +148,19 @@ function buildTodayNutritionPayloadForNotion(dt = state.selectedDate) {
 function scheduleAutoNotionNutritionPush(dt = state.selectedDate) {
   if (!sb.isConnected() || !isAutoNotionSyncEnabled()) return;
   clearTimeout(notionAutoPushTimer);
+  const livePill = document.getElementById("nutrLiveNotionPill");
+  if (livePill) {
+    livePill.style.display = "inline-flex";
+    livePill.className = "pill-tag";
+    livePill.textContent = "Notion sync...";
+  }
   notionAutoPushTimer = setTimeout(async () => {
     try {
       const payload = buildTodayNutritionPayloadForNotion(dt);
-      if (payload.kcal <= 0 && payload.supplements.length === 0) return;
+      if (payload.kcal <= 0 && payload.supplements.length === 0) {
+        if (livePill) livePill.style.display = "none";
+        return;
+      }
       const res = await sb.invokeFunction("sync-notion", {
         mode: "push_nutrition",
         auto_nutrition_sync: true,
@@ -139,13 +171,36 @@ function scheduleAutoNotionNutritionPush(dt = state.selectedDate) {
       const st = document.getElementById("notionSyncStatus");
       if (res?.pushed > 0) {
         if (st) st.textContent = `✓ Auto-Sync → Notion (${dt}): ${payload.kcal} kcal · ${payload.protein_g}g P · ${payload.carbs_g}g C · ${payload.fat_g}g F · ${payload.supplements.length} Supps`;
-      } else if (res?.missing_page_dates?.length && st) {
-        st.textContent = `ℹ️ Noch keine Notion-Zeile für ${dt} vorhanden — sobald der Tag in Notion existiert, wird automatisch synchronisiert.`;
+        if (livePill) {
+          livePill.className = "pill-tag ok";
+          livePill.textContent = `Notion ✓ (${dt.slice(8)}.${dt.slice(5, 7)}.)`;
+        }
+      } else if (res?.missing_page_dates?.length) {
+        if (st) st.textContent = `ℹ️ Noch keine Notion-Zeile für ${dt} vorhanden — sobald der Tag in Notion existiert, wird automatisch synchronisiert.`;
+        if (livePill) {
+          livePill.className = "pill-tag warn";
+          livePill.textContent = `Kein Notion-Tag ${dt.slice(8)}.${dt.slice(5, 7)}.`;
+        }
+      } else if (res?.patch_errors?.length) {
+        if (st) st.textContent = `⚠️ Notion-Sync Fehler: ${res.patch_errors[0]}`;
+        if (livePill) {
+          livePill.className = "pill-tag danger";
+          livePill.textContent = "Notion Fehler";
+        }
+      } else {
+        if (livePill) {
+          livePill.className = "pill-tag ok";
+          livePill.textContent = "Notion aktuell ✓";
+        }
       }
     } catch (err) {
       console.warn("Auto Notion nutrition push skipped:", err.message);
+      if (livePill) {
+        livePill.className = "pill-tag warn";
+        livePill.textContent = "Notion Sync offen";
+      }
     }
-  }, 3500);
+  }, 900);
 }
 
 function saveLocalState({ skipCloud = false, syncNotion = false } = {}) {
@@ -201,8 +256,8 @@ async function pullNutritionFromCloud(force = false) {
     const remoteTs = remote?.updated_at || rows[0].updated_at || "";
     const localTs = state.updated_at || "";
     if (remote?.data && (force || !localTs || remoteTs > localTs)) {
-      const today = new Date().toISOString().slice(0, 10);
-      state = { ...loadLocalState(), ...remote.data, selectedDate: today, updated_at: remoteTs };
+      const keepDate = userManuallySelectedDate ? state.selectedDate : getLocalTodayIso();
+      state = { ...loadLocalState(), ...remote.data, selectedDate: keepDate, updated_at: remoteTs };
       localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
       if (bootstrap) {
         const phaseSel = document.getElementById("seasonPhaseSelect");
@@ -363,8 +418,35 @@ function getTodayTargets() {
   });
 }
 
+function renderDateBar() {
+  const dt = state.selectedDate;
+  const today = getLocalTodayIso();
+  const yesterday = shiftIsoDate(today, -1);
+  const pill = document.getElementById("nutrDateDisplayPill");
+  const inp = document.getElementById("nutrDateInput");
+  const todayBtn = document.getElementById("nutrTodayBtn");
+  const dObj = new Date(dt + "T12:00:00");
+  const fmt = dObj.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+  if (pill) {
+    const prefix = dt === today ? "📅 Heute · " : (dt === yesterday ? "📅 Gestern · " : "📅 ");
+    pill.textContent = prefix + fmt;
+    pill.className = dt === today ? "pill-tag accent" : "pill-tag warn";
+  }
+  if (inp && inp.value !== dt) inp.value = dt;
+  if (todayBtn) todayBtn.style.display = dt === today ? "none" : "inline-flex";
+}
+
+function setSelectedDate(newIso, isManual = true) {
+  if (!newIso || !/^\d{4}-\d{2}-\d{2}$/.test(newIso)) return;
+  state.selectedDate = newIso;
+  userManuallySelectedDate = isManual && newIso !== getLocalTodayIso();
+  saveLocalState({ skipCloud: true });
+  renderAll();
+}
+
 // ---------- RENDER: SCREEN 1 (TODAY) ----------
 function renderToday() {
+  renderDateBar();
   const dt = state.selectedDate;
   const targets = getTodayTargets();
   const agg = getTodayAggregation();
@@ -517,38 +599,6 @@ function renderToday() {
       const tInp = document.getElementById("mealTimeInput");
       if (tInp) tInp.value = el.dataset.logHour;
       switchScreen("log");
-    });
-  });
-
-  // Daily Non-Negotiables Checklist
-  const nonNegs = [
-    { id: "protein", label: `Protein ≥ ${Math.round(targets.proteinG * 0.95)} g`, auto: agg.macros.protein_g >= targets.proteinG * 0.95 },
-    { id: "supplements", label: "Basis-Supplements komplett", auto: getTodaySupplements().filter((s) => s.taken).length >= 5 },
-    { id: "water", label: "Flüssigkeit ≥ 2,5 L", auto: (state.waterByDate[dt] || 0) >= 2500 },
-    { id: "blackroll", label: "Blackroll / Mobility (+6,95 % Rec)", auto: false },
-    { id: "sleep_mask", label: "Schlafmaske & Schlafhygiene (+4,0 %)", auto: false },
-  ];
-  const savedChecks = state.checklistByDate[dt] || {};
-  let doneCnt = 0;
-  document.getElementById("dailyChecklist").innerHTML = nonNegs
-    .map((item) => {
-      const checked = savedChecks[item.id] !== undefined ? Boolean(savedChecks[item.id]) : item.auto;
-      if (checked) doneCnt++;
-      return `
-      <div class="check-item ${checked ? "checked" : ""}" data-check-id="${item.id}">
-        <span style="font-size:12.5px;font-weight:600">${item.label}</span>
-        <span class="check-box">${checked ? "✓" : ""}</span>
-      </div>`;
-    })
-    .join("");
-  document.getElementById("checklistScorePill").textContent = `${doneCnt} / ${nonNegs.length}`;
-  document.querySelectorAll("[data-check-id]").forEach((el) => {
-    el.addEventListener("click", () => {
-      const id = el.dataset.checkId;
-      state.checklistByDate[dt] = state.checklistByDate[dt] || {};
-      state.checklistByDate[dt][id] = !el.classList.contains("checked");
-      saveLocalState();
-      renderToday();
     });
   });
 }
@@ -906,49 +956,45 @@ function renderReviewPanel() {
   });
 }
 
-// ---------- RENDER: SCREEN 3 (MICROS & SUPPLEMENTS) ----------
+// ---------- RENDER: SUPPLEMENTS (ON HEUTE) & EXPANDABLE MACROS + MICROS BREAKDOWN ----------
 function renderMicrosAndSupps() {
   const dt = state.selectedDate;
   const supps = getTodaySupplements();
   const agg = getTodayAggregation();
+  const targets = getTodayTargets();
 
   const takenCount = supps.filter((s) => s.taken).length;
-  document.getElementById("suppTakenSummary").textContent = `${takenCount} / ${supps.length} genommen`;
+  const suppSumEl = document.getElementById("suppTakenSummary");
+  if (suppSumEl) suppSumEl.textContent = `${takenCount} / ${supps.length} genommen`;
+  const todaySuppsPill = document.getElementById("todaySuppsCountPill");
+  if (todaySuppsPill) todaySuppsPill.textContent = `${takenCount} / ${supps.length}`;
 
   const slotLabel = { morning: "Morgens", pre_workout: "Pre-Workout", post_workout: "Post-Workout", evening: "Abends" };
-  const renderSuppItemsHtml = (targetAttr) =>
-    supps
+  const suppListEl = document.getElementById("supplementStackList");
+  if (suppListEl) {
+    suppListEl.innerHTML = supps
       .map(
         (s) => `
-    <div class="check-item ${s.taken ? "checked" : ""}" ${targetAttr}="${s.name}">
-      <div style="min-width:0">
-        <div style="font-size:12.5px;font-weight:600">${s.name} <span class="pill-tag" style="font-size:9.5px;padding:1px 6px;margin-left:3px">${slotLabel[s.timing_slot] || s.timing_slot}</span></div>
-        <div style="font-size:11px;color:var(--text-muted)">${s.default_dose_amount} ${s.default_dose_unit}</div>
-      </div>
-      <span class="check-box">${s.taken ? "✓" : ""}</span>
-    </div>`
+      <div class="check-item ${s.taken ? "checked" : ""}" data-supp-name="${s.name}">
+        <div style="min-width:0">
+          <div style="font-size:12.5px;font-weight:600">${s.name} <span class="pill-tag" style="font-size:9.5px;padding:1px 6px;margin-left:3px">${slotLabel[s.timing_slot] || s.timing_slot}</span></div>
+          <div style="font-size:11px;color:var(--text-muted)">${s.default_dose_amount} ${s.default_dose_unit}</div>
+        </div>
+        <span class="check-box">${s.taken ? "✓" : ""}</span>
+      </div>`
       )
       .join("");
 
-  document.getElementById("supplementStackList").innerHTML = renderSuppItemsHtml("data-supp-name");
-
-  // Also populate Quick-Check Supplements Card directly on Food-Logging page!
-  const logSuppsGrid = document.getElementById("logQuickSuppsGrid");
-  const logSuppsPill = document.getElementById("logSuppsCountPill");
-  if (logSuppsPill) logSuppsPill.textContent = `${takenCount} / ${supps.length}`;
-  if (logSuppsGrid) {
-    logSuppsGrid.innerHTML = renderSuppItemsHtml("data-supp-name");
-  }
-
-  document.querySelectorAll("[data-supp-name]").forEach((el) => {
-    el.addEventListener("click", () => {
-      const name = el.dataset.suppName;
-      state.suppsByDate[dt] = state.suppsByDate[dt] || {};
-      state.suppsByDate[dt][name] = !state.suppsByDate[dt][name];
-      saveLocalState({ syncNotion: true });
-      renderAll();
+    suppListEl.querySelectorAll("[data-supp-name]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const name = el.dataset.suppName;
+        state.suppsByDate[dt] = state.suppsByDate[dt] || {};
+        state.suppsByDate[dt][name] = !state.suppsByDate[dt][name];
+        saveLocalState({ syncNotion: true });
+        renderAll();
+      });
     });
-  });
+  }
 
   // Alerts
   const alertPill = document.getElementById("microAlertsPill");
@@ -967,38 +1013,121 @@ function renderMicrosAndSupps() {
     alertBox.innerHTML = "";
   }
 
-  // Matrix
-  const list = NUTRIENT_CATALOG.filter((n) => activeMicroCategory === "all" || n.category === activeMicroCategory);
-  document.getElementById("microMatrixContainer").innerHTML = list
-    .map((def) => {
-      const m = agg.micros[def.key];
-      const maxBar = m.target > 0 ? m.target : (m.upperLimit || 100);
-      const foodPct = Math.min(100, (m.fromFood / maxBar) * 100);
-      const suppPct = Math.min(100 - foodPct, (m.fromSupplements / maxBar) * 100);
-      const isOverUl = m.status === "upper_limit";
-
-      return `
-      <div class="micro-row">
-        <div class="micro-row-top">
-          <strong>${m.name}</strong>
-          <span style="font-weight:700;color:${isOverUl ? "var(--c-danger)" : "var(--text-primary)"}">
-            ${m.total} ${m.unit}
-            <span style="color:var(--text-muted);font-weight:500">${m.target > 0 ? `/ ${m.target} ${m.unit} (${m.pctTarget}%)` : (m.upperLimit ? `UL ${m.upperLimit} ${m.unit}` : "")}</span>
-          </span>
-        </div>
-        <div class="bar-track">
-          ${isOverUl
-            ? `<div class="bar-fill-danger" style="width:100%"></div>`
-            : `<div class="bar-fill-food" style="width:${foodPct.toFixed(1)}%"></div><div class="bar-fill-supp" style="width:${suppPct.toFixed(1)}%"></div>`
-          }
-        </div>
-        <div class="micro-sub">
-          <span>Nahrung: <strong>${m.fromFood} ${m.unit}</strong> · Supplements: <strong style="color:var(--c-sleep)">${m.fromSupplements} ${m.unit}</strong></span>
-          <span>${m.undeclaredCount > 0 ? `⚠ ${m.undeclaredCount} Produkt(e) ohne Angabe` : (m.upperLimit ? `UL: ${m.upperLimit} ${m.unit}` : "")}</span>
-        </div>
+  // Helper to render expandable source rows inside each Macro / Micro
+  const renderSourcesListHtml = (sources, unit) => {
+    if (!sources || !sources.length) {
+      return `<div style="font-size:11.5px;color:var(--text-muted);padding:4px 0">Heute noch keine Einträge mit diesem Nährstoff geloggt.</div>`;
+    }
+    return `
+      <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle)">
+        ${sources
+          .map(
+            (src) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              <span style="color:${src.kind === "supplement" ? "var(--c-sleep)" : "var(--c-sprint)"};margin-right:5px">●</span>
+              ${src.name}
+              <span style="color:var(--text-muted);font-size:10.5px">${src.grams ? ` (${src.grams} g)` : (src.dose ? ` (${src.dose})` : "")}</span>
+            </span>
+            <strong style="flex-shrink:0;color:${src.kind === "supplement" ? "var(--c-sleep)" : "var(--text-primary)"}">+${src.amount} ${unit}</strong>
+          </div>`
+          )
+          .join("")}
       </div>`;
-    })
-    .join("");
+  };
+
+  // Build Macro rows (expandable with exact source breakdown!)
+  const macroTargetMap = {
+    kcal: targets.targetKcal,
+    protein_g: targets.proteinG,
+    carbs_g: targets.carbsG,
+    fiber_g: targets.fiberG || 30,
+    sugar_g: 80,
+    fat_g: targets.fatG,
+    sat_fat_g: Math.round((targets.fatG || 70) * 0.35),
+    unsat_fat_g: Math.round((targets.fatG || 70) * 0.65),
+    omega3_g: 2.0,
+  };
+
+  const rowsHtml = [];
+  if (activeMicroCategory === "all" || activeMicroCategory === "macro") {
+    const macroHeader = activeMicroCategory === "all"
+      ? `<div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);padding:4px 2px">Makronährstoffe (Tippen = Quellen)</div>`
+      : "";
+    if (macroHeader) rowsHtml.push(macroHeader);
+
+    for (const def of MACRO_CATALOG) {
+      const total = Number(agg.macros[def.key] || 0);
+      const tgt = macroTargetMap[def.key] || 0;
+      const pct = tgt > 0 ? Math.min(100, Math.round((total / tgt) * 100)) : 0;
+      const sources = (agg.macroSources && agg.macroSources[def.key]) || [];
+      rowsHtml.push(`
+        <details class="micro-row" style="cursor:pointer">
+          <summary style="list-style:none">
+            <div class="micro-row-top">
+              <strong>${def.name} <span style="font-size:10.5px;color:var(--text-muted);font-weight:500">(${sources.length} Quelle${sources.length === 1 ? "" : "n"} ▾)</span></strong>
+              <span style="font-weight:700;color:var(--text-primary)">
+                ${total} ${def.unit}
+                ${tgt > 0 ? `<span style="color:var(--text-muted);font-weight:500">/ ${tgt} ${def.unit} (${pct}%)</span>` : ""}
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill-food" style="width:${pct}%"></div>
+            </div>
+          </summary>
+          ${renderSourcesListHtml(sources, def.unit)}
+        </details>
+      `);
+    }
+  }
+
+  // Build Micronutrient rows (expandable with Food vs. Supplement source breakdown!)
+  const microList = NUTRIENT_CATALOG.filter((n) => {
+    if (activeMicroCategory === "all") return true;
+    if (activeMicroCategory === "macro") return false;
+    if (activeMicroCategory === "ergogenic") return n.category === "ergogenic" || n.category === "fatty_acid";
+    return n.category === activeMicroCategory;
+  });
+
+  if (microList.length > 0 && activeMicroCategory === "all") {
+    rowsHtml.push(`<div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--c-sleep);padding:10px 2px 4px 2px">Mikronährstoffe, Elektrolyte &amp; Ergogenics (Tippen = Quellen)</div>`);
+  }
+
+  for (const def of microList) {
+    const m = agg.micros[def.key];
+    const maxBar = m.target > 0 ? m.target : (m.upperLimit || 100);
+    const foodPct = Math.min(100, (m.fromFood / maxBar) * 100);
+    const suppPct = Math.min(100 - foodPct, (m.fromSupplements / maxBar) * 100);
+    const isOverUl = m.status === "upper_limit";
+    const srcCount = (m.sources || []).length;
+
+    rowsHtml.push(`
+      <details class="micro-row" style="cursor:pointer">
+        <summary style="list-style:none">
+          <div class="micro-row-top">
+            <strong>${m.name} <span style="font-size:10.5px;color:var(--text-muted);font-weight:500">(${srcCount} Quelle${srcCount === 1 ? "" : "n"} ▾)</span></strong>
+            <span style="font-weight:700;color:${isOverUl ? "var(--c-danger)" : "var(--text-primary)"}">
+              ${m.total} ${m.unit}
+              <span style="color:var(--text-muted);font-weight:500">${m.target > 0 ? `/ ${m.target} ${m.unit} (${m.pctTarget}%)` : (m.upperLimit ? `UL ${m.upperLimit} ${m.unit}` : "")}</span>
+            </span>
+          </div>
+          <div class="bar-track">
+            ${isOverUl
+              ? `<div class="bar-fill-danger" style="width:100%"></div>`
+              : `<div class="bar-fill-food" style="width:${foodPct.toFixed(1)}%"></div><div class="bar-fill-supp" style="width:${suppPct.toFixed(1)}%"></div>`
+            }
+          </div>
+          <div class="micro-sub">
+            <span>Nahrung: <strong>${m.fromFood} ${m.unit}</strong> · Supplements: <strong style="color:var(--c-sleep)">${m.fromSupplements} ${m.unit}</strong></span>
+            <span>${m.undeclaredCount > 0 ? `⚠ ${m.undeclaredCount} Produkt(e) ohne Angabe` : (m.upperLimit ? `UL: ${m.upperLimit} ${m.unit}` : "")}</span>
+          </div>
+        </summary>
+        ${renderSourcesListHtml(m.sources, m.unit)}
+      </details>
+    `);
+  }
+
+  document.getElementById("microMatrixContainer").innerHTML = rowsHtml.join("");
 }
 
 // ---------- RENDER: SCREEN 4 (TDEE & CHARTS) ----------
@@ -1275,13 +1404,34 @@ function wireEvents() {
     });
   }
 
-  // Quick Check All Basis Supplements directly from Food-Log page
-  const logAllSuppBtn = document.getElementById("logCheckAllSuppsBtn");
-  if (logAllSuppBtn) {
-    logAllSuppBtn.addEventListener("click", () => {
-      document.getElementById("checkAllSuppsBtn")?.click();
-    });
-  }
+  // Persistent Date Picker Bar (Prev / Calendar / Next / Today)
+  document.getElementById("nutrPrevDayBtn")?.addEventListener("click", () => {
+    setSelectedDate(shiftIsoDate(state.selectedDate, -1), true);
+  });
+  document.getElementById("nutrNextDayBtn")?.addEventListener("click", () => {
+    setSelectedDate(shiftIsoDate(state.selectedDate, 1), true);
+  });
+  document.getElementById("nutrTodayBtn")?.addEventListener("click", () => {
+    setSelectedDate(getLocalTodayIso(), false);
+  });
+  document.getElementById("nutrDateInput")?.addEventListener("change", (e) => {
+    if (e.target.value) setSelectedDate(e.target.value, true);
+  });
+
+  // Auto-advance to new local Today when PWA wakes up the next morning!
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      const nowToday = getLocalTodayIso();
+      if (nowToday !== lastKnownTodayIso) {
+        lastKnownTodayIso = nowToday;
+        if (!userManuallySelectedDate) {
+          state.selectedDate = nowToday;
+          renderAll();
+        }
+      }
+      pullNutritionFromCloud(false);
+    }
+  });
 
   // Weight Graph Time-Range Presets (30 T, 3 M, 6 M, 1 J, Alle) + Pan Left/Right
   document.querySelectorAll("[data-wrange]").forEach((btn) => {
@@ -1316,9 +1466,7 @@ function wireEvents() {
       renderSyncScreen();
     }
   });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") pullNutritionFromCloud(false);
-  });
+  // (visibilitychange auto-advance + cloud pull handled above)
 
   // Themes
   document.querySelectorAll(".theme-pill").forEach((b) => {
@@ -1436,7 +1584,7 @@ function wireEvents() {
         const img = new Image();
         img.onerror = () => resolve({ dataUrl: String(reader.result), mime: file.type || "image/jpeg" });
         img.onload = () => {
-          const maxDim = 1280;
+          const maxDim = 1024;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             const scale = maxDim / Math.max(w, h);
@@ -1447,7 +1595,7 @@ function wireEvents() {
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
           resolve({ dataUrl, mime: "image/jpeg" });
         };
         img.src = String(reader.result);

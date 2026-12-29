@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=10.5.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=10.7.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -1636,26 +1636,50 @@
           </div>
         </div>
 
-        <!-- Meter-Aufsteller Kalibrierung Bar -->
+        <!-- Meter-Aufsteller, Körpergröße, Echtzeit-Toggle & Clip-Trimming Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button id="bioScaleBtn" onclick="toggleMeterCalibration()" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-cyan-700 text-cyan-300 font-bold">📏 2-Punkt Meter-Aufsteller</button>
+            <button id="bioScaleBtn" onclick="toggleMeterCalibration()" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-cyan-700 text-cyan-300 font-bold">📏 2-Punkt Aufsteller</button>
             <button id="bioLockAthleteBtn" onclick="toggleAthleteLock()" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-emerald-700 text-emerald-300 font-bold" title="Bei mehreren Personen im Bild (z.B. Kampfrichter an der Grube) direkt auf dich klicken">🎯 Athlet fixieren</button>
+            <label class="flex items-center gap-1 text-slate-300" title="Körpergröße des Athleten für automatische Distanz-/Schrittlängen-Schätzung (für andere Springer anpassbar)">
+              <span>Größe:</span>
+              <input id="bioAthleteHeightM" type="number" step="0.01" min="1.40" max="2.20" value="1.85" onchange="refreshBioCurrentFrame()" class="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-cyan-300 font-bold text-center" />
+              <span>m</span>
+            </label>
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer bg-slate-900 border border-slate-700 rounded px-2 py-0.5" title="Für normale Videos (nicht Slow-Motion) AN: berechnet Kontaktzeit (ms) & Geschwindigkeiten (m/s). Für DLV-Biomechanik-Videos mit unbekannter Slo-Mo-Rate einfach AUS schalten!">
+              <input id="bioEnableTimeMetricsChk" type="checkbox" checked onchange="refreshBioFpsSetting()" class="rounded bg-slate-950 border-slate-600 text-emerald-400">
+              <span>⏱️ Zeiten/m·s⁻¹ aktiv</span>
+            </label>
             <label class="flex items-center gap-1 text-slate-300">
-              <span>Abstand:</span>
+              <span>2-Punkt:</span>
               <select id="bioScaleMeters" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-white">
                 <option value="1">1 m</option>
                 <option value="2">2 m</option>
                 <option value="3">3 m</option>
                 <option value="4">4 m</option>
-                <option value="5" selected>5 m (z.B. Brett → 5m-Hütchen)</option>
+                <option value="5" selected>5 m</option>
                 <option value="10">10 m</option>
               </select>
             </label>
-            <button onclick="resetMeterCalibration()" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-white">↺ Auto 1,85m</button>
+            <button onclick="resetMeterCalibration()" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-white">↺ Auto</button>
           </div>
-          <span id="bioScaleStatusBadge" class="text-amber-300">📐 Maßstab: Auto (Körpergröße 1,85m • 2-Punkt für m/s &amp; m empfohlen)</span>
+          <span id="bioScaleStatusBadge" class="text-amber-300">📐 Maßstab: Auto (1,85 m Körpergröße)</span>
         </div>
+
+        <!-- Clip-Trimming Tool (Kein 5s-Limit! Fokus auf letzte 4 Schritte -> Landung) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-cyan-300 font-bold">✂️ Clip-Fokus:</span>
+            <button onclick="setBioTrimPoint('start')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold">[ Start = jetzt</button>
+            <button onclick="setBioTrimPoint('end')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold">Ende = jetzt ]</button>
+            <button onclick="resetBioTrim()" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400">↺ Voll</button>
+            <span id="bioTrimReadout" class="text-slate-300 ml-1">Bereich: Vollständiges Video</span>
+          </div>
+          <button id="bioAutoKeyframesBtn" onclick="runAutoKeyframeDetection()" class="px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-[11px] shadow">
+            ✨ Auto-Keyframes (1L · TD · MKF · TO · Flug · Landung)
+          </button>
+        </div>
+        <div id="bioKeyframeJumpBar" class="hidden flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono bg-slate-950/80 border border-emerald-500/40 rounded-lg px-2.5 py-1.5"></div>
 
         <!-- Video Canvas + Overlay -->
         <div class="relative w-full bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center min-h-[260px]">
@@ -1671,12 +1695,13 @@
         <!-- Phase Markers & Status -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="markTakeoffPhase('2L')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold" title="Optional: Vorletzter Stütz">👣 2L TD</button>
-            <button onclick="markTakeoffPhase('1L')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold" title="Optional: Letzter Anlaufschritt">👣 1L TD</button>
-            <button onclick="markTakeoffPhase('TD')" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-700 text-emerald-300 font-bold">📌 1. TD (Brett)</button>
-            <button onclick="markTakeoffPhase('MKF')" class="px-2.5 py-1.5 rounded-lg bg-amber-950 hover:bg-amber-900 border border-amber-700 text-amber-300 font-bold">📐 2. MKF</button>
-            <button onclick="markTakeoffPhase('TO')" class="px-2.5 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-700 text-cyan-300 font-bold">🚀 3. TO (Abflug)</button>
-            <button onclick="markTakeoffPhase('LAND')" class="px-2.5 py-1.5 rounded-lg bg-purple-950 hover:bg-purple-900 border border-purple-700 text-purple-300 font-bold">🏖️ 4. Landung</button>
+            <button onclick="markTakeoffPhase('2L')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold" title="Vorletzter Schritt">👣 2L</button>
+            <button onclick="markTakeoffPhase('1L')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold" title="Penultimate Step (Letzter Schritt)">👣 1L</button>
+            <button onclick="markTakeoffPhase('TD')" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-700 text-emerald-300 font-bold">📌 TD (Brett)</button>
+            <button onclick="markTakeoffPhase('MKF')" class="px-2.5 py-1.5 rounded-lg bg-amber-950 hover:bg-amber-900 border border-amber-700 text-amber-300 font-bold">📐 MKF</button>
+            <button onclick="markTakeoffPhase('TO')" class="px-2.5 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-700 text-cyan-300 font-bold">🚀 TO</button>
+            <button onclick="markTakeoffPhase('FLIGHT')" class="px-2.5 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-700 text-indigo-300 font-bold">🕊️ Flug</button>
+            <button onclick="markTakeoffPhase('LAND')" class="px-2.5 py-1.5 rounded-lg bg-purple-950 hover:bg-purple-900 border border-purple-700 text-purple-300 font-bold">🏖️ Landung</button>
             <button onclick="exportBioSnapshot()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold">📸 PNG</button>
           </div>
           <div class="flex items-center gap-2">
@@ -1685,8 +1710,8 @@
           </div>
         </div>
 
-        <!-- Live OSP/DLV Telemetry Tiles -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 font-mono text-center">
+        <!-- Live OSP/DLV & Athletics.AI Telemetry Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 font-mono text-center">
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
             <div class="text-[9px] text-slate-400 uppercase">Stemmwinkel (TD)</div>
             <div id="angPlantAngle" class="text-base font-black text-cyan-400">—°</div>
@@ -1703,14 +1728,19 @@
             <div class="text-[9px] text-slate-500">Min Norm: &gt;134°</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
-            <div class="text-[9px] text-slate-400 uppercase">Schwung-Obersch. Horiz.</div>
+            <div class="text-[9px] text-slate-400 uppercase">Schwung-Obersch.</div>
             <div id="angSwingThigh" class="text-base font-black text-sky-400">—°</div>
-            <div id="angRightKnee" class="text-[9px] text-slate-500">Zusatz Knie: —° (≤95°)</div>
+            <div id="angRightKnee" class="text-[9px] text-slate-500">Knie: —° (≤95°)</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
             <div class="text-[9px] text-slate-400 uppercase">Schwung ω / Abflug</div>
             <div id="angSwingVel" class="text-base font-black text-purple-400">— °/s</div>
             <div class="text-[9px] text-slate-500">DLV &gt;730 °/s • &gt;19°</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+            <div class="text-[9px] text-slate-400 uppercase">Rumpf-Stabilität Flug</div>
+            <div id="angFlightSway" class="text-base font-black text-indigo-300">—°</div>
+            <div class="text-[9px] text-slate-500">Profi-Norm: ≤ 7°</div>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
             <div class="text-[9px] text-slate-400 uppercase">Kopf / Blickachse</div>
@@ -2578,7 +2608,7 @@
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v10.6) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v10.7) -->
   <script src="js/cloud_sync.js?v=1.2.0"></script>
   <script src="js/next_session.js?v=9.1.0"></script>
   <script src="js/rankings.js?v=10.6.0"></script>
@@ -2586,8 +2616,8 @@
   <script src="js/qualification.js?v=10.4.0"></script>
   <script src="js/venues.js?v=10.6.0"></script>
   <script src="js/training_plan.js?v=10.4.0"></script>
-  <script src="js/video_biomechanics.js?v=10.5.0"></script>
-  <script src="js/app.js?v=10.6.0"></script>
+  <script src="js/video_biomechanics.js?v=10.7.0"></script>
+  <script src="js/app.js?v=10.7.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">
@@ -2603,10 +2633,12 @@
     let currentMetrics = null;
     let prevSwingState = null;
     let prevComState = null;
-    let phaseMarks = { '2L': null, '1L': null, TD: null, MKF: null, TO: null, LAND: null };
+    let phaseMarks = { '2L': null, '1L': null, TD: null, MKF: null, TO: null, FLIGHT: null, LAND: null };
     let phaseSnaps = {};
     let autoPanoSnaps = [];
     let angleHistory = [];
+    let trimStartSec = 0;
+    let trimEndSec = null;
 
     // Video FPS, Run Direction Auto-Detect, Multi-Person Athlete Lock & 2-Point Meter Scale State
     let detectedContainerFps = null;
@@ -2671,9 +2703,11 @@
     }
 
     function resolveFpsConfig() {
+      const timeToggle = document.getElementById("bioEnableTimeMetricsChk");
+      const timeEnabled = timeToggle ? timeToggle.checked : true;
       const sel = document.getElementById("bioFpsSelect")?.value || "auto";
       const cFps = detectedContainerFps || 50;
-      if (sel === "unknown") {
+      if (!timeEnabled || sel === "unknown") {
         return { containerFps: cFps, cameraFps: null, timeScale: 1, fpsKnown: false };
       }
       if (sel === "auto") {
@@ -2690,6 +2724,220 @@
       const cam = parseFloat(sel);
       return { containerFps: detectedContainerFps || cam, cameraFps: cam, timeScale: (detectedContainerFps || cam) / cam, fpsKnown: true };
     }
+
+    function getAthleteHeightM() {
+      const val = parseFloat(document.getElementById("bioAthleteHeightM")?.value || "1.85");
+      return Number.isFinite(val) && val >= 1.4 && val <= 2.2 ? val : 1.85;
+    }
+
+    function updateTrimReadout() {
+      const el = document.getElementById("bioTrimReadout");
+      if (!el) return;
+      const dur = videoEl?.duration || 0;
+      const s = trimStartSec || 0;
+      const e = trimEndSec != null ? trimEndSec : dur;
+      if (!dur) { el.textContent = "Bereich: Vollständiges Video"; return; }
+      const span = Math.max(0, e - s);
+      el.textContent = `Bereich: ${s.toFixed(2)}s → ${e.toFixed(2)}s (${span.toFixed(2)}s Clip)`;
+    }
+
+    window.setBioTrimPoint = function(which) {
+      if (!videoEl || !videoEl.duration) return;
+      const t = videoEl.currentTime;
+      if (which === "start") {
+        trimStartSec = Math.max(0, Math.min(t, (trimEndSec ?? videoEl.duration) - 0.1));
+      } else {
+        trimEndSec = Math.min(videoEl.duration, Math.max(t, trimStartSec + 0.1));
+      }
+      updateTrimReadout();
+    };
+
+    window.resetBioTrim = function() {
+      trimStartSec = 0;
+      trimEndSec = videoEl?.duration || null;
+      updateTrimReadout();
+    };
+
+    function renderKeyframeJumpBar() {
+      const bar = document.getElementById("bioKeyframeJumpBar");
+      if (!bar) return;
+      const order = [
+        { k: '1L', label: '1L Penultimate', col: 'border-slate-600 text-slate-200' },
+        { k: 'TD', label: 'TD Brett', col: 'border-emerald-600 text-emerald-300' },
+        { k: 'MKF', label: 'MKF Amort.', col: 'border-amber-600 text-amber-300' },
+        { k: 'TO', label: 'TO Abflug', col: 'border-cyan-600 text-cyan-300' },
+        { k: 'FLIGHT', label: 'Flug-Peak', col: 'border-indigo-500 text-indigo-300' },
+        { k: 'LAND', label: 'Landung', col: 'border-purple-500 text-purple-300' }
+      ];
+      const active = order.filter(o => phaseMarks[o.k]);
+      if (!active.length) { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      bar.innerHTML = `<span class="text-emerald-400 font-black mr-1">🎯 Keyframes (Klick = anspringen):</span>` + active.map(o => {
+        const mk = phaseMarks[o.k];
+        return `<button onclick="jumpToBioKeyframe('${o.k}')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border ${o.col} font-bold">${o.label} (${mk.t.toFixed(2)}s)</button>`;
+      }).join('');
+    }
+
+    window.jumpToBioKeyframe = function(key) {
+      const mk = phaseMarks[key];
+      if (!mk || !videoEl) return;
+      videoEl.pause();
+      videoEl.currentTime = mk.t;
+    };
+
+    function updateFlightSwayTile() {
+      const el = document.getElementById("angFlightSway");
+      if (!el) return;
+      if (!phaseMarks.TO || !phaseMarks.LAND || !angleHistory.length) {
+        el.textContent = "—°";
+        el.className = "text-base font-black text-indigo-300";
+        return;
+      }
+      const flPts = angleHistory.filter(p => p.t >= phaseMarks.TO.t && p.t <= phaseMarks.LAND.t && typeof p.dlvRumpf === "number");
+      if (flPts.length < 2) { el.textContent = "—°"; return; }
+      const minR = Math.min(...flPts.map(p => p.dlvRumpf));
+      const maxR = Math.max(...flPts.map(p => p.dlvRumpf));
+      const sway = Number((maxR - minR).toFixed(1));
+      el.textContent = `${sway.toFixed(1)}°`;
+      el.className = `text-base font-black ${sway <= 7 ? "text-emerald-400" : sway <= 12 ? "text-amber-400" : "text-rose-400"}`;
+    }
+
+    window.runAutoKeyframeDetection = async function() {
+      if (!videoEl || !videoEl.duration) {
+        alert("Bitte zuerst ein Sprung-Video laden.");
+        return;
+      }
+      const btn = document.getElementById("bioAutoKeyframesBtn");
+      const oldTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Scanne Clip & erkenne Keyframes..."; }
+      videoEl.pause();
+      await initPoseEngine();
+
+      const t0 = Math.max(0.02, trimStartSec || 0);
+      const t1 = Math.min(videoEl.duration - 0.02, trimEndSec != null ? trimEndSec : videoEl.duration);
+      const span = Math.max(0.4, t1 - t0);
+      const nSamples = Math.min(64, Math.max(28, Math.round(span * 14)));
+
+      angleHistory = [];
+      phaseMarks = { '2L': null, '1L': null, TD: null, MKF: null, TO: null, FLIGHT: null, LAND: null };
+      phaseSnaps = {};
+      autoPanoSnaps = [];
+      const scanned = [];
+
+      for (let i = 0; i < nSamples; i++) {
+        const ts = t0 + (i / (nSamples - 1)) * span;
+        await new Promise(resolve => {
+          const onS = () => { videoEl.removeEventListener("seeked", onS); resolve(); };
+          videoEl.addEventListener("seeked", onS);
+          videoEl.currentTime = ts;
+        });
+        await processCurrentFrame();
+        if (currentMetrics) {
+          scanned.push({ ...currentMetrics, rawPts: window.__bioLastRawPts || null });
+        }
+      }
+
+      if (scanned.length < 6) {
+        alert("Zu wenige gültige Körper-Poses im gewählten Clip gefunden — bitte Clip-Fokus auf Anlauf → Landung setzen oder Athlet fixieren.");
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+        return;
+      }
+
+      // 1) FLIGHT Peak: minimum kspPx.y (= highest body COM in the air!) in central 15%..90% of clip
+      const iMinF = Math.floor(scanned.length * 0.15);
+      const iMaxF = Math.ceil(scanned.length * 0.90);
+      let flightIdx = iMinF;
+      for (let i = iMinF; i < iMaxF; i++) {
+        if ((scanned[i].kspPx?.y ?? 1e9) < (scanned[flightIdx].kspPx?.y ?? 1e9)) {
+          flightIdx = i;
+        }
+      }
+
+      // Ground baseline ankle Y from approach frames
+      const appSlice = scanned.slice(0, Math.max(3, Math.floor(flightIdx * 0.75)));
+      const groundAnkY = appSlice.length
+        ? appSlice.reduce((mx, s) => Math.max(mx, s.supAnklePx?.y || 0), 0)
+        : (scanned[0].supAnklePx?.y || 300);
+      const bodyH = Math.max(60, scanned[flightIdx].hipHeightPx || 160);
+
+      // 2) TO (Toe-Off): walk backwards from FLIGHT peak to last frame where takeoff foot leaves ground / steepest upward COM velocity
+      let toIdx = Math.max(1, flightIdx - 2);
+      for (let i = flightIdx - 1; i >= 1; i--) {
+        const ankY = scanned[i].supAnklePx?.y || 0;
+        if (ankY >= groundAnkY - 0.16 * bodyH) {
+          toIdx = i;
+          break;
+        }
+      }
+
+      // 3) TD (Plant / Touchdown): walk backwards from TO (1..6 samples before TO) -> max forward plant angle (dlvStemm) with ankle near ground
+      const tdSearchStart = Math.max(0, toIdx - Math.max(4, Math.round(nSamples * 0.12)));
+      let tdIdx = Math.max(0, toIdx - 2);
+      let bestTdScore = -1e9;
+      for (let i = tdSearchStart; i < toIdx; i++) {
+        const ankNear = (scanned[i].supAnklePx?.y || 0) >= groundAnkY - 0.22 * bodyH ? 25 : 0;
+        const stemm = scanned[i].dlvStemm || 0;
+        const sc = ankNear + stemm;
+        if (sc > bestTdScore) { bestTdScore = sc; tdIdx = i; }
+      }
+
+      // 4) MKF (Amortisation): minimum support knee between TD and TO
+      let mkfIdx = Math.round(0.5 * (tdIdx + toIdx));
+      let minKnee = 999;
+      for (let i = tdIdx; i <= toIdx; i++) {
+        const k = scanned[i].supportKnee || 180;
+        if (k > 95 && k < minKnee) { minKnee = k; mkfIdx = i; }
+      }
+
+      // 5) 1L (Penultimate Step): lowest COM (max kspPx.y) shortly before TD
+      const penStart = Math.max(0, tdIdx - Math.max(5, Math.round(nSamples * 0.18)));
+      let penIdx = Math.max(0, tdIdx - 2);
+      for (let i = penStart; i < tdIdx; i++) {
+        if ((scanned[i].kspPx?.y ?? -1) > (scanned[penIdx].kspPx?.y ?? -1)) {
+          penIdx = i;
+        }
+      }
+
+      // 6) LAND (Landing): walk forward from FLIGHT peak to first frame where feet drop back to sand/ground level
+      let landIdx = Math.min(scanned.length - 1, flightIdx + 2);
+      for (let i = flightIdx + 1; i < scanned.length; i++) {
+        const ankY = scanned[i].supAnklePx?.y || 0;
+        if (ankY >= groundAnkY - 0.10 * bodyH) {
+          landIdx = i;
+          break;
+        }
+        landIdx = i;
+      }
+
+      const detected = [
+        ['1L', scanned[penIdx]],
+        ['TD', scanned[tdIdx]],
+        ['MKF', scanned[mkfIdx]],
+        ['TO', scanned[toIdx]],
+        ['FLIGHT', scanned[flightIdx]],
+        ['LAND', scanned[landIdx]]
+      ];
+
+      for (const [ph, mk] of detected) {
+        if (!mk) continue;
+        await new Promise(resolve => {
+          const onS = () => { videoEl.removeEventListener("seeked", onS); resolve(); };
+          videoEl.addEventListener("seeked", onS);
+          videoEl.currentTime = mk.t;
+        });
+        await processCurrentFrame();
+        phaseMarks[ph] = { ...(currentMetrics || mk), rawPts: window.__bioLastRawPts || mk.rawPts || null };
+        await capturePhaseSnap(ph, phaseMarks[ph]);
+      }
+
+      renderKeyframeJumpBar();
+      updateFlightSwayTile();
+      refreshBioFpsSetting();
+      if (window.VideoBiomechanicsModule) {
+        VideoBiomechanicsModule.updateComparisonTable(phaseMarks, angleHistory);
+      }
+      if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+    };
 
     function updateScaleStatusBadge() {
       const el = document.getElementById("bioScaleStatusBadge");
@@ -3595,16 +3843,18 @@
         drawJoint(midShNorm, vw, vh, "#fbbf24", 4);
         drawJoint(kspNorm, vw, vh, "#ef4444", 5.5);
 
-        // Aufrechter Körper-Maßstab (1.85m Lukas -> ~1.65m Nase–Knöchel); schützt davor, dass geduckte Lande-Frames den Maßstab schrumpfen!
+        // Aufrechter Körper-Maßstab (dynamisch aus Körpergröße, Default 1,85m -> ~89.2% Nase–Knöchel)
+        const athH = getAthleteHeightM();
+        const noseToAnkleM = athH * 0.892;
         const lowAnkY = Math.max(pLA.y, pRA.y) * vh;
         const bodyPixH = lowAnkY - (pNose.y * vh);
         const isUprightFrame = bodyPixH > 55 && Math.abs(midHip.x - midSh.x) < 0.32 * bodyPixH && (lowAnkY - midHip.y) > 0.44 * bodyPixH;
         if (isUprightFrame) {
-          const estPxM = bodyPixH / 1.65;
+          const estPxM = bodyPixH / noseToAnkleM;
           autoBodyPxPerMeter = autoBodyPxPerMeter ? Math.max(autoBodyPxPerMeter, estPxM) : estPxM;
           updateScaleStatusBadge();
         } else if (!autoBodyPxPerMeter && bodyPixH > 35) {
-          autoBodyPxPerMeter = bodyPixH / 1.65;
+          autoBodyPxPerMeter = bodyPixH / noseToAnkleM;
           updateScaleStatusBadge();
         }
 
@@ -3805,6 +4055,10 @@
       await initPoseEngine();
       videoEl.onloadeddata = () => {
         videoEl.currentTime = 0;
+        trimStartSec = 0;
+        trimEndSec = videoEl.duration || null;
+        updateTrimReadout();
+        renderKeyframeJumpBar();
         refreshBioFpsSetting();
         updateScaleStatusBadge();
         setTimeout(() => processCurrentFrame(), 120);
@@ -4005,6 +4259,8 @@
     window.markTakeoffPhase = async function(phase) {
       if (!currentMetrics) return;
       phaseMarks[phase] = { ...currentMetrics, rawPts: window.__bioLastRawPts || null };
+      renderKeyframeJumpBar();
+      updateFlightSwayTile();
       refreshBioFpsSetting();
       if (window.VideoBiomechanicsModule) {
         VideoBiomechanicsModule.updateComparisonTable(phaseMarks, angleHistory);

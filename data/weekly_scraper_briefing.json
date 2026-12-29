@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28",
+  "generated_at": "2026-12-29",
   "rank_date": "2026-12-22",
   "prev_rank_date": "2026-12-15",
   "luka": {
@@ -11,19 +11,19 @@
     "ger_rank": 4,
     "rank_date": "2026-12-22"
   },
-  "summary_note": "WA Ranking-Stand (2026-12-22): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 0 Top-100 Änderungen seit 2026-12-15 (Off-Season). Kalender: 1304 Meetings (+565 neu / -0 entfernt / 0 Datums-Updates / 0 Kat.-Updates).",
+  "summary_note": "WA Ranking-Stand (2026-12-22): Luka auf #69 Welt (1144 Pkt • #27 Europa • #4 GER, Δ +0 Plätze). 0 Top-100 Änderungen seit 2026-12-15 (Off-Season). Kalender: 1335 Meetings (+32 neu / -1 entfernt / 1 Datums-Updates / 0 Kat.-Updates).",
   "ranking_diff_summary": "0 Top-100 Änderungen seit 2026-12-15 (Off-Season)",
   "calendar_diff": {
-    "total_kept": 1304,
+    "total_kept": 1335,
     "removed_unrelevant": 0,
-    "added_count": 565,
-    "removed_count": 0,
-    "date_changed_count": 0,
+    "added_count": 32,
+    "removed_count": 1,
+    "date_changed_count": 1,
     "category_changed_count": 0,
     "category_counts": {
-      "F": 1137,
+      "F": 1166,
       "E": 15,
-      "D": 56,
+      "D": 58,
       "B": 34,
       "C": 42,
       "A": 13,
@@ -34,613 +34,354 @@
     },
     "notable_added": [
       {
-        "id": "wa-7247555",
-        "date": "2026-12-01",
-        "displayDate": "01.–03. DEZ 2026",
-        "name": "Iranian Club Championships - Third Leg - Men",
-        "city": "Tehran",
-        "country": "IRI",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245417",
-        "date": "2026-12-02",
-        "displayDate": "02. DEZ 2026",
-        "name": "Track & Field Live - NIA",
-        "city": "Dublin",
-        "country": "IRL",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245892",
-        "date": "2026-12-03",
-        "displayDate": "03.–05. DEZ 2026",
-        "name": "Silver State Invitational & Combined Event",
-        "city": "NV",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248407",
-        "date": "2026-12-03",
-        "displayDate": "03.–04. DEZ 2026",
-        "name": "Liberty Kickoff",
-        "city": "VA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245627",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "Chuck Peterson Open",
-        "city": "MN",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247550",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "Clemson Opener",
-        "city": "SC",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245964",
-        "date": "2026-12-04",
-        "displayDate": "04.–05. DEZ 2026",
-        "name": "Penn Opener",
-        "city": "PA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245673",
-        "date": "2026-12-04",
-        "displayDate": "04.–05. DEZ 2026",
-        "name": "Crimson and Gold Invitational",
-        "city": "KS",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7249506",
-        "date": "2026-12-04",
-        "displayDate": "04.–06. DEZ 2026",
-        "name": "50th National Sports Festival",
-        "city": "Diyagama",
-        "country": "SRI",
-        "category": "E",
-        "tier": "Area / National"
-      },
-      {
-        "id": "wa-7245533",
-        "date": "2026-12-04",
-        "displayDate": "04.–05. DEZ 2026",
-        "name": "Boston University Sharon Colyear-Danville Season Opener",
-        "city": "MA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245399",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "Armory Collegiate Distance Carnival",
-        "city": "NY",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248570",
-        "date": "2026-12-04",
-        "displayDate": "04.–06. DEZ 2026",
-        "name": "Campeonatos Regionais de Provas Combinadas - Inverno",
-        "city": "Funchal",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247712",
-        "date": "2026-12-04",
-        "displayDate": "04.–11. DEZ 2026",
-        "name": "23rd National Sports Festival",
-        "city": "Enugu",
-        "country": "NGR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248449",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "1e soirée du Cdavo",
-        "city": "Eaubonne",
-        "country": "FRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248459",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "Notre Dame Blue and Gold",
-        "city": "IN",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248456",
-        "date": "2026-12-04",
-        "displayDate": "04. DEZ 2026",
-        "name": "Air Force Holiday Open",
-        "city": "CO",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248410",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Meeting cd03",
-        "city": "Aubière",
-        "country": "FRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247812",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Mangekampstevne i Sandneshallen",
-        "city": "Sandnes",
-        "country": "NOR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247684",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "International Youth Meet of Champions",
-        "city": "Toronto",
-        "country": "CAN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248274",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "George Tanner Memorial Classic",
-        "city": "Winnipeg",
-        "country": "CAN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247181",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "PR First Chance Meet",
-        "city": "Saskatoon",
-        "country": "CAN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248166",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "5ta copa invernal, Ing. Rafael Escobar Córdoba",
-        "city": "Monterrey",
-        "country": "MEX",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247925",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Interregional Competitions",
-        "city": "Izhevsk",
-        "country": "RUS",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247180",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Regina Friendship Games",
-        "city": "Regina",
-        "country": "CAN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7236939",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Låvefesten",
-        "city": "Hvam",
-        "country": "NOR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248441",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Torneio de Preparação",
-        "city": "Braga",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248207",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Meeting de Esoi",
-        "city": "L'etang sale",
-        "country": "FRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248162",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Commodore Winter Challenge",
-        "city": "TN",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247384",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Loughborough Indoor Open",
-        "city": "Loughborough",
-        "country": "GBR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248081",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Alfa Sports Similar Events",
-        "city": "San Lorenzo",
-        "country": "PUR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247383",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Northern Athletics December Indoor Open",
-        "city": "Sheffield",
-        "country": "GBR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245017",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Ranking Nacional 10 Troneo Inter Clubs U16, U18, U20 y Mayor",
-        "city": "San Salvador",
-        "country": "ESA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245727",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "HBCU & New England Challenge",
-        "city": "MA",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245737",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Festival Piauiense de Atletismo Pista e Campo",
-        "city": "Parnaiba",
-        "country": "BRA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7246825",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "Rouge et Or invitation",
-        "city": "Quebec City",
-        "country": "CAN",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7246621",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "Tomtespelen",
-        "city": "Karlskrona",
-        "country": "SWE",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7246636",
-        "date": "2026-12-05",
-        "displayDate": "05.–06. DEZ 2026",
-        "name": "LVIII Juegos Interpolitecnicos de Atletismo",
+        "id": "wa-7251652",
+        "date": "2027-01-23",
+        "displayDate": "23. JAN 2027",
+        "name": "RunTime Performance Tour",
         "city": "Ciudad de México",
         "country": "MEX",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7247887",
-        "date": "2026-12-05",
-        "displayDate": "05. DEZ 2026",
-        "name": "TCAA Open Athletics Championships Round 6",
-        "city": "Hong Kong",
-        "country": "HKG",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7246424",
-        "date": "2026-12-06",
-        "displayDate": "06. DEZ 2026",
-        "name": "ASICS Early Bird Invitational",
-        "city": "NC",
+        "id": "wa-7251579",
+        "date": "2027-01-29",
+        "displayDate": "29.–30. JAN 2027",
+        "name": "6th Annual Brant Tolsma Invitational",
+        "city": "VA",
         "country": "USA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7248411",
-        "date": "2026-12-06",
-        "displayDate": "06. DEZ 2026",
-        "name": "Meeting Zone FC C/J/E/S",
-        "city": "Vittel",
-        "country": "FRA",
+        "id": "wa-7251642",
+        "date": "2027-01-29",
+        "displayDate": "29.–31. JAN 2027",
+        "name": "Campeonato Estatal de Pista y Campo Guanajuato",
+        "city": "León",
+        "country": "MEX",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7247895",
-        "date": "2026-12-08",
-        "displayDate": "08. DEZ 2026",
-        "name": "Emek Hefer Invite 1",
-        "city": "Neurim",
-        "country": "ISR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7244708",
-        "date": "2026-12-09",
-        "displayDate": "09. DEZ 2026",
-        "name": "Cuarto TIF Universidad de Chile",
-        "city": "Santiago de Chile",
+        "id": "wa-7251644",
+        "date": "2027-01-30",
+        "displayDate": "30. JAN 2027",
+        "name": "Regional Evaluativo Short Track",
+        "city": "Valdivia",
         "country": "CHI",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7248906",
-        "date": "2026-12-10",
-        "displayDate": "10.–11. DEZ 2026",
-        "name": "BYU December Invite",
-        "city": "UT",
-        "country": "USA",
+        "id": "wa-7251591",
+        "date": "2027-02-04",
+        "displayDate": "04.–05. FEB 2027",
+        "name": "I Prueba de Confrontación",
+        "city": "La Habana",
+        "country": "CUB",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7247411",
-        "date": "2026-12-10",
-        "displayDate": "10. DEZ 2026",
-        "name": "Bobcat PReview",
-        "city": "MT",
-        "country": "USA",
+        "id": "wa-7251645",
+        "date": "2027-02-05",
+        "displayDate": "05. FEB 2027",
+        "name": "Memorial Carlos Baez",
+        "city": "Villalba",
+        "country": "PUR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7248698",
-        "date": "2026-12-10",
-        "displayDate": "10.–11. DEZ 2026",
-        "name": "Dakota Alumni Classic",
-        "city": "ND",
-        "country": "USA",
+        "id": "wa-7251646",
+        "date": "2027-02-06",
+        "displayDate": "06. FEB 2027",
+        "name": "AAJIPR Similar Events Semi-Long Distance Jumping Events",
+        "city": "Juana Diaz",
+        "country": "PUR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7245642",
-        "date": "2026-12-11",
-        "displayDate": "11.–12. DEZ 2026",
-        "name": "Adventshallensportfest",
-        "city": "Potsdam",
-        "country": "GER",
+        "id": "wa-7251593",
+        "date": "2027-02-06",
+        "displayDate": "06.–07. FEB 2027",
+        "name": "Spanish U23 Indoor Championships",
+        "city": "Ourense",
+        "country": "ESP",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7247978",
-        "date": "2026-12-11",
-        "displayDate": "11.–13. DEZ 2026",
-        "name": "Stars of Student Sports",
-        "city": "Moskva",
-        "country": "RUS",
+        "id": "wa-7251601",
+        "date": "2027-02-09",
+        "displayDate": "09.–10. FEB 2027",
+        "name": "Üniversiteler Salon Türkiye Şampiyonası",
+        "city": "Istanbul",
+        "country": "TUR",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7249061",
-        "date": "2026-12-11",
-        "displayDate": "11. DEZ 2026",
-        "name": "Grand Valley State Holiday Open",
-        "city": "MI",
-        "country": "USA",
+        "id": "wa-7251588",
+        "date": "2027-02-11",
+        "displayDate": "11.–12. FEB 2027",
+        "name": "II Prueba de Confrontación",
+        "city": "La Habana",
+        "country": "CUB",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7248340",
-        "date": "2026-12-11",
-        "displayDate": "11.–12. DEZ 2026",
-        "name": "Athletics MB Last Chance",
-        "city": "Winnipeg",
-        "country": "CAN",
+        "id": "wa-7251648",
+        "date": "2027-02-11",
+        "displayDate": "11. FEB 2027",
+        "name": "Evaluativo Regional de Lanzamientos y Saltos",
+        "city": "Valdivia",
+        "country": "CHI",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7246425",
-        "date": "2026-12-11",
-        "displayDate": "11. DEZ 2026",
-        "name": "'Twas the Meet Before Christmas",
-        "city": "NC",
-        "country": "USA",
+        "id": "wa-7251604",
+        "date": "2027-02-13",
+        "displayDate": "13. FEB 2027",
+        "name": "Balkan Athletics Indoor Championships",
+        "city": "Istanbul",
+        "country": "TUR",
+        "category": "D",
+        "tier": "Challenger"
+      },
+      {
+        "id": "wa-7251640",
+        "date": "2027-02-18",
+        "displayDate": "18.–20. FEB 2027",
+        "name": "2nd Qualifying Athletic Meet for Men Senior & 1st Female Senior & U18 Female",
+        "city": "Qatif",
+        "country": "KSA",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7248161",
-        "date": "2026-12-11",
-        "displayDate": "11. DEZ 2026",
-        "name": "Minnesota Open",
-        "city": "MN",
-        "country": "USA",
+        "id": "wa-7251615",
+        "date": "2027-02-20",
+        "displayDate": "20. FEB 2027",
+        "name": "ABAA Development Meet Series - Meet #4",
+        "city": "St. John's",
+        "country": "ANT",
         "category": "F",
         "tier": "National Permit"
       },
       {
-        "id": "wa-7247832",
-        "date": "2026-12-11",
-        "displayDate": "11. DEZ 2026",
-        "name": "Blue-White Classic",
-        "city": "IN",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248913",
-        "date": "2026-12-11",
-        "displayDate": "11.–12. DEZ 2026",
-        "name": "Campeonato de Inverno de Provas Combinadas - Provas de Observação",
-        "city": "Angra do Heroismo",
-        "country": "POR",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7245628",
-        "date": "2026-12-11",
-        "displayDate": "11.–12. DEZ 2026",
-        "name": "Dartmouth December Invite",
-        "city": "NH",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7246816",
-        "date": "2026-12-11",
-        "displayDate": "11. DEZ 2026",
-        "name": "Indiana Early Bird",
-        "city": "IN",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248961",
-        "date": "2026-12-11",
-        "displayDate": "11.–12. DEZ 2026",
-        "name": "UW-Oshkosh Early Bird Invitational/Multi",
-        "city": "WI",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248971",
-        "date": "2026-12-12",
-        "displayDate": "12.–13. DEZ 2026",
-        "name": "Hong Kong Athletics Challenge",
-        "city": "Hong Kong",
-        "country": "HKG",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7248962",
-        "date": "2026-12-12",
-        "displayDate": "12. DEZ 2026",
-        "name": "Ski High Open",
-        "city": "CO",
-        "country": "USA",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7247918",
-        "date": "2026-12-12",
-        "displayDate": "12.–13. DEZ 2026",
-        "name": "Interregional Competitions",
-        "city": "Penza",
-        "country": "RUS",
-        "category": "F",
-        "tier": "National Permit"
-      },
-      {
-        "id": "wa-7249703",
-        "date": "2026-12-12",
-        "displayDate": "12. DEZ 2026",
-        "name": "Festival de Pista y Campo Team Naranjo",
-        "city": "León",
+        "id": "wa-7251611",
+        "date": "2027-02-26",
+        "displayDate": "26.–28. FEB 2027",
+        "name": "XI Encuentro Atlético de Pista y Campo Mazatlán",
+        "city": "Mazatlán",
         "country": "MEX",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251606",
+        "date": "2027-02-27",
+        "displayDate": "27.–28. FEB 2027",
+        "name": "Torneio Paralelo Adulto",
+        "city": "Boa Vista",
+        "country": "BRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251613",
+        "date": "2027-03-06",
+        "displayDate": "06.–07. MRZ 2027",
+        "name": "Torneio Paralelo Adulto",
+        "city": "Boa Vista",
+        "country": "BRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251610",
+        "date": "2027-03-13",
+        "displayDate": "13. MRZ 2027",
+        "name": "Capital Athletics Summer Series Meet #11",
+        "city": "Canberra",
+        "country": "AUS",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251609",
+        "date": "2027-03-27",
+        "displayDate": "27.–28. MRZ 2027",
+        "name": "Torneio Paralelo Adulto",
+        "city": "Boa Vista",
+        "country": "BRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251617",
+        "date": "2027-04-02",
+        "displayDate": "02.–03. APR 2027",
+        "name": "Stanford Invitational",
+        "city": "CA",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251628",
+        "date": "2027-04-03",
+        "displayDate": "03.–04. APR 2027",
+        "name": "Torneio Paralelo Adulto",
+        "city": "Boa Vista",
+        "country": "BRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251619",
+        "date": "2027-04-03",
+        "displayDate": "03. APR 2027",
+        "name": "Miramar Invitational",
+        "city": "FL",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251627",
+        "date": "2027-04-04",
+        "displayDate": "04. APR 2027",
+        "name": "The 60th Tokyo Big6 Track and Field League",
+        "city": "Yokohama",
+        "country": "JPN",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251620",
+        "date": "2027-04-23",
+        "displayDate": "23. APR 2027",
+        "name": "Payton Jordan Invitational",
+        "city": "CA",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251629",
+        "date": "2027-04-24",
+        "displayDate": "24.–25. APR 2027",
+        "name": "Torneio Paralelo Adulto",
+        "city": "Boa Vista",
+        "country": "BRA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251612",
+        "date": "2027-04-30",
+        "displayDate": "30. APR – 01. MAI 2027",
+        "name": "Texas Invitational",
+        "city": "TX",
+        "country": "USA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251621",
+        "date": "2027-06-05",
+        "displayDate": "05.–06. JUN 2027",
+        "name": "Bulgarian U23 Championships",
+        "city": "Sofia",
+        "country": "BUL",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251622",
+        "date": "2027-06-12",
+        "displayDate": "12.–13. JUN 2027",
+        "name": "Campeonato Navarro aire libre",
+        "city": "Pamplona",
+        "country": "ESP",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251034",
+        "date": "2027-10-12",
+        "displayDate": "12. OKT 2027",
+        "name": "ACNW League Meeting",
+        "city": "Potchefstroom",
+        "country": "RSA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251035",
+        "date": "2027-10-23",
+        "displayDate": "23. OKT 2027",
+        "name": "ACNW League Meeting",
+        "city": "Potchefstroom",
+        "country": "RSA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7251036",
+        "date": "2027-10-30",
+        "displayDate": "30. OKT 2027",
+        "name": "ACNW League Meeting",
+        "city": "Potchefstroom",
+        "country": "RSA",
+        "category": "F",
+        "tier": "National Permit"
+      },
+      {
+        "id": "wa-7244275",
+        "date": "2028-01-14",
+        "displayDate": "14.–23. JAN 2028",
+        "name": "Micronesian Games",
+        "city": "Aiwo",
+        "country": "NRU",
+        "category": "D",
+        "tier": "Challenger"
+      }
+    ],
+    "notable_removed": [
+      {
+        "id": "wa-7249022",
+        "date": "2027-01-30",
+        "displayDate": "30.–31. JAN 2027",
+        "name": "Estonian U23 Indoor Championships",
+        "city": "Tallinn",
+        "country": "EST",
         "category": "F",
         "tier": "National Permit"
       }
     ],
-    "notable_removed": [],
-    "date_changes": [],
+    "date_changes": [
+      {
+        "id": "wa-7246099",
+        "name": "XXIX Trofeo de Atletismo Ciudad de Salamanca - Memorial Carlos Gil Perez",
+        "city": "Salamanca",
+        "country": "ESP",
+        "category": "F",
+        "old_date": "2027-06-05",
+        "new_date": "2027-06-12",
+        "old_display": "05. JUN 2027",
+        "new_display": "12. JUN 2027"
+      }
+    ],
     "category_changes": [],
     "top_venue_alerts": [
-      "🆕 Top-Anlage Castellón: V Trofeu Nadal (19. DEZ 2026, Kat. F)",
-      "🆕 Top-Anlage Salamanca: Campeonato U23 Castilla y León Shot Track (16.–17. JAN 2027, Kat. F)",
-      "🆕 Top-Anlage Salamanca: III Trofeo Atletismo Ciudad de Salamanca short track (23. JAN 2027, Kat. F)"
+      "📅 Datumsänderung Top-Anlage Salamanca: XXIX Trofeo de Atletismo Ciudad de Salamanca - Memorial Carlos Gil Perez → 12. JUN 2027"
     ],
     "top_venue_summary": [
       {
@@ -791,8 +532,8 @@
           },
           {
             "id": "wa-7246099",
-            "date": "2027-06-05",
-            "displayDate": "05. JUN 2027",
+            "date": "2027-06-12",
+            "displayDate": "12. JUN 2027",
             "name": "XXIX Trofeo de Atletismo Ciudad de Salamanca - Memorial Carlos Gil Perez",
             "category": "F",
             "city": "Salamanca"
@@ -800,7 +541,7 @@
         ]
       }
     ],
-    "summary_text": "Kalender: 1304 Meetings (+565 neu / -0 entfernt / 0 Datums-Updates / 0 Kat.-Updates)"
+    "summary_text": "Kalender: 1335 Meetings (+32 neu / -1 entfernt / 1 Datums-Updates / 0 Kat.-Updates)"
   },
   "ranking_movers": [],
   "recent_relevant_results": [
@@ -814,6 +555,17 @@
       "marks_over_8m": 0,
       "results_count": 1,
       "winner": "František KUBR (CZE) – 6.36m"
+    },
+    {
+      "date": "2026-12-12",
+      "name": "Premier Track Classic, Norton Sports Center, Louisville, KY (USA)",
+      "venue": "Norton Sports Center, Louisville, KY (USA)",
+      "category": "D",
+      "best_mark": 7.53,
+      "luka_mark": null,
+      "marks_over_8m": 0,
+      "results_count": 7,
+      "winner": "Sterling WELDON (USA) – 7.53m"
     },
     {
       "date": "2026-12-11",
@@ -902,17 +654,6 @@
       "marks_over_8m": 1,
       "results_count": 1,
       "winner": "Vladyslav MAZUR (UKR) – 8.11m"
-    },
-    {
-      "date": "2026-09-08",
-      "name": "Dinamo Zrinjevac - International Athletics Meeting, Sports Park Mladost, Zagreb (CRO)",
-      "venue": "Sports Park Mladost, Zagreb (CRO)",
-      "category": "C",
-      "best_mark": 7.78,
-      "luka_mark": null,
-      "marks_over_8m": 0,
-      "results_count": 9,
-      "winner": "Roko FARKAŠ (CRO) – 7.78m"
     }
   ],
   "upcoming_meetings": [
@@ -985,35 +726,13 @@
     {
       "date": "2027-01-02",
       "displayDate": "02. JAN 2027",
-      "name": "Aleksander Tšikini Auhinnavõistlus",
-      "city": "Tallinn",
-      "country": "EST",
+      "name": "Zahajovací závody a Silezian mítink",
+      "city": "Ostrava",
+      "country": "CZE",
       "category": "F",
       "tier": "National Permit",
       "tour": "World Athletics Indoor Tour 2027",
       "promisingRunway": true
-    },
-    {
-      "date": "2027-01-02",
-      "displayDate": "02. JAN 2027",
-      "name": "Tauranga Twilight",
-      "city": "Tauranga",
-      "country": "NZL",
-      "category": "F",
-      "tier": "National Permit",
-      "tour": "World Athletics Indoor Tour 2027",
-      "promisingRunway": false
-    },
-    {
-      "date": "2027-01-02",
-      "displayDate": "02. JAN 2027",
-      "name": "PK Antwerpen en Vlaams Brabant",
-      "city": "Gent",
-      "country": "BEL",
-      "category": "F",
-      "tier": "National Permit",
-      "tour": "World Athletics Indoor Tour 2027",
-      "promisingRunway": false
     },
     {
       "date": "2027-01-02",
@@ -1029,9 +748,20 @@
     {
       "date": "2027-01-02",
       "displayDate": "02. JAN 2027",
-      "name": "Golden Bears and Pandas Preview",
-      "city": "Edmonton",
-      "country": "CAN",
+      "name": "Aleksander Tšikini Auhinnavõistlus",
+      "city": "Tallinn",
+      "country": "EST",
+      "category": "F",
+      "tier": "National Permit",
+      "tour": "World Athletics Indoor Tour 2027",
+      "promisingRunway": true
+    },
+    {
+      "date": "2027-01-02",
+      "displayDate": "02. JAN 2027",
+      "name": "PK Antwerpen en Vlaams Brabant",
+      "city": "Gent",
+      "country": "BEL",
       "category": "F",
       "tier": "National Permit",
       "tour": "World Athletics Indoor Tour 2027",
@@ -1040,13 +770,24 @@
     {
       "date": "2027-01-02",
       "displayDate": "02. JAN 2027",
-      "name": "Zahajovací závody a Silezian mítink",
-      "city": "Ostrava",
-      "country": "CZE",
+      "name": "Tauranga Twilight",
+      "city": "Tauranga",
+      "country": "NZL",
       "category": "F",
       "tier": "National Permit",
       "tour": "World Athletics Indoor Tour 2027",
-      "promisingRunway": true
+      "promisingRunway": false
+    },
+    {
+      "date": "2027-01-02",
+      "displayDate": "02. JAN 2027",
+      "name": "Golden Bears and Pandas Preview",
+      "city": "Edmonton",
+      "country": "CAN",
+      "category": "F",
+      "tier": "National Permit",
+      "tour": "World Athletics Indoor Tour 2027",
+      "promisingRunway": false
     }
   ]
 }

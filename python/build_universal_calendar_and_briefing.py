@@ -127,8 +127,8 @@ def main():
                 removed_comps += 1
                 continue
 
-        # 3) Even for Cat D, require either >= 7.70m with Top-100 or World Tour
-        if not (is_tour_or_major or has_top100 or has_luka):
+        # 3) Keep Cat D+/Tour/Top100/Luka, plus for current season (>=2026-12-01) ALSO keep any >=8.00m or GER meet!
+        if not (is_tour_or_major or has_top100 or has_luka or (is_current_season_2027 and (best_mark >= 8.00 or is_ger_dlv))):
             removed_comps += 1
             continue
 

@@ -242,6 +242,7 @@ Deno.serve(async (req) => {
     // Only touches Nutrition properties (Calories, Protein, Carbs, Fat, Supplements, optional Weight/BF).
     // NEVER modifies Trainingseinheit, Protokoll, Learnings, Whoop, or any other Notion columns!
     const skippedExisting: Record<string, string[]> = {};
+    const patchErrors: string[] = [];
     let missingPageDates: string[] = [];
     if ((mode === "push" || mode === "both" || mode === "push_nutrition")) {
       const isAutoNutrition = body.auto_nutrition_sync === true || mode === "push_nutrition";
@@ -255,23 +256,39 @@ Deno.serve(async (req) => {
         ? [String(body.log_date).slice(0, 10)]
         : Object.keys(pageIdByDate).slice(0, 1);
 
-      for (const dt of targetDates) {
-        let pageId = pageIdByDate[dt];
-        // Direct lookup in Notion by Date so auto-sync works even without prior pull!
-        if (!pageId) {
-          const findRes = await fetch(`https://api.notion.com/v1/databases/${notionDbId}/query`, {
-            method: "POST",
-            headers: notionHeaders,
-            body: JSON.stringify({
-              filter: { property: "Date", date: { equals: dt } },
-              page_size: 1,
-            }),
-          });
-          if (findRes.ok) {
-            const findData = await findRes.json();
-            pageId = findData?.results?.[0]?.id;
+      // Query last 21 days from Notion once and match start.slice(0, 10) === dt in JS
+      // (Handles BOTH date-only "2026-12-29" AND datetime "2026-12-28T16:06:00.000Z" reliably!)
+      const recentPagesByDate: Record<string, string> = { ...pageIdByDate };
+      if (targetDates.some((dt) => !recentPagesByDate[dt])) {
+        const minTarget = [...targetDates].sort()[0];
+        const minDateObj = new Date(minTarget + "T00:00:00Z");
+        minDateObj.setUTCDate(minDateObj.getUTCDate() - 2);
+        const queryFrom = minDateObj.toISOString().slice(0, 10);
+        const findRes = await fetch(`https://api.notion.com/v1/databases/${notionDbId}/query`, {
+          method: "POST",
+          headers: notionHeaders,
+          body: JSON.stringify({
+            filter: { property: "Date", date: { on_or_after: queryFrom } },
+            sorts: [{ property: "Date", direction: "descending" }],
+            page_size: 40,
+          }),
+        });
+        if (findRes.ok) {
+          const findData = await findRes.json();
+          for (const pg of findData?.results || []) {
+            const rawStart = pg?.properties?.Date?.date?.start || "";
+            const pgDate = String(rawStart).slice(0, 10);
+            if (pgDate && !recentPagesByDate[pgDate]) {
+              recentPagesByDate[pgDate] = pg.id;
+            }
           }
+        } else {
+          patchErrors.push(`Notion Query ${findRes.status}: ${(await findRes.text()).slice(0, 160)}`);
         }
+      }
+
+      for (const dt of targetDates) {
+        let pageId = recentPagesByDate[dt];
         if (!pageId) {
           const { data: tl } = await supabase
             .from("training_load_daily")
@@ -287,7 +304,10 @@ Deno.serve(async (req) => {
         }
 
         const curPageRes = await fetch(`https://api.notion.com/v1/pages/${pageId}`, { headers: notionHeaders });
-        if (!curPageRes.ok) continue;
+        if (!curPageRes.ok) {
+          patchErrors.push(`Notion Page Read ${curPageRes.status}`);
+          continue;
+        }
         const curProps = (await curPageRes.json())?.properties || {};
 
         const directNutr = body.nutrition_totals && typeof body.nutrition_totals === "object" ? body.nutrition_totals : null;
@@ -306,7 +326,7 @@ Deno.serve(async (req) => {
             fatVal = Number(macros.total_fat_g);
           }
         }
-        if (!directSuppNames.length) {
+        if (!directSuppNames.length && directNutr?.supplements === undefined) {
           const { data: supps } = await supabase
             .from("supplement_logs")
             .select("supplement_definitions(name)")
@@ -360,7 +380,7 @@ Deno.serve(async (req) => {
             .filter(Boolean) as string[];
           // Merge (union) — NEVER deletes existing tags in Notion!
           const mergedTags = Array.from(new Set([...existingTags, ...mappedTags]));
-          if (mergedTags.length > existingTags.length) {
+          if (mergedTags.length > existingTags.length || (existingTags.length === 0 && mergedTags.length > 0)) {
             patchProps["Supplements"] = { multi_select: mergedTags.map((name) => ({ name })) };
           }
         }
@@ -380,18 +400,21 @@ Deno.serve(async (req) => {
             notion_synced_at: new Date().toISOString(),
           }, { onConflict: "user_id,log_date" });
           pushedCount++;
+        } else {
+          patchErrors.push(`Notion PATCH ${pRes.status}: ${(await pRes.text()).slice(0, 180)}`);
         }
       }
     }
 
     return jsonResponse({
-      ok: true,
+      ok: patchErrors.length === 0,
       mode,
       pulled: pulledCount,
       pulled_strength_sets: pulledStrengthCount,
       pushed: pushedCount,
       missing_page_dates: missingPageDates,
       skipped_existing_cells: skippedExisting,
+      patch_errors: patchErrors,
     });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
