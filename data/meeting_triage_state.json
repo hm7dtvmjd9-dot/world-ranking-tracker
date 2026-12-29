@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T14:39:09.087Z",
+  "updated_at": "2026-12-29T14:39:24.830Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -975,6 +975,8 @@
     "dlv-pfungstadt-flutlicht-2027": "hidden",
     "dlv-dresden-goldenes-oval-2027": "watchlist",
     "dlv-inneringen-schlossberg-2027": "watchlist",
-    "wa-7251593": "hidden"
+    "wa-7251593": "hidden",
+    "wa-7251601": "hidden",
+    "wa-7251604": "feasible"
   }
 }
