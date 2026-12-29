@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T14:39:24.830Z",
+  "updated_at": "2026-12-29T14:39:49.955Z",
   "source": "Web-App Live Triage Sync",
   "statuses": {
     "wa-7204665": "goal",
@@ -977,6 +977,9 @@
     "dlv-inneringen-schlossberg-2027": "watchlist",
     "wa-7251593": "hidden",
     "wa-7251601": "hidden",
-    "wa-7251604": "feasible"
+    "wa-7251604": "feasible",
+    "wa-7251627": "hidden",
+    "wa-7251621": "hidden",
+    "wa-7251622": "hidden"
   }
 }
