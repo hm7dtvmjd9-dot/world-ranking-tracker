@@ -1,8 +1,77 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1030,
+  "total_competitions": 1032,
   "separated_by_year": true,
   "competitions": [
+    {
+      "wa_id": 7246752,
+      "name": "Xmas-Cup, Helmut-Körnig-Halle, Dortmund (GER)",
+      "raw_name": "Xmas-Cup",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-19",
+      "category": "F",
+      "venue": "Helmut-Körnig-Halle, Dortmund (GER)",
+      "indoor": true,
+      "dates_seen": [
+        "19 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Mario SCHÜTTE",
+          "country": "GER",
+          "date": "19 DEC 2026",
+          "mark": "6.68",
+          "place": "1.",
+          "performance_score": 892,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Patrick HÜSKEN",
+          "country": "GER",
+          "date": "19 DEC 2026",
+          "mark": "6.67",
+          "place": "2.",
+          "performance_score": 890,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Henry Prince CHUKWUNEDOZIE",
+          "country": "GER",
+          "date": "19 DEC 2026",
+          "mark": "6.23",
+          "place": "1.",
+          "performance_score": 794,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Jasper LAKEMPER",
+          "country": "GER",
+          "date": "19 DEC 2026",
+          "mark": "6.06",
+          "place": "3.",
+          "performance_score": 757,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        }
+      ],
+      "results_count": 4,
+      "total_results_count": 4,
+      "best_mark": 6.68,
+      "avg_mark": 6.41,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": false
+    },
     {
       "wa_id": 7248235,
       "name": "Otevřený Vánoční přebor oddílů JAC a BYAC Brno, Atletická hala, Ruská, Ostrava (CZE)",
@@ -140,6 +209,64 @@
       "luka_mark": null,
       "has_top100": false,
       "is_tour_or_major": true
+    },
+    {
+      "wa_id": 7246751,
+      "name": "Jahresabschlusssportfest Dresdner SC 1898, DSC-Trainingshalle, Dresden (GER)",
+      "raw_name": "Jahresabschlusssportfest Dresdner SC 1898",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-12",
+      "category": "F",
+      "venue": "DSC-Trainingshalle, Dresden (GER)",
+      "indoor": true,
+      "dates_seen": [
+        "12 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Steve MISKE",
+          "country": "GER",
+          "date": "12 DEC 2026",
+          "mark": "6.70",
+          "place": "1.",
+          "performance_score": 897,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Ben SIMON",
+          "country": "GER",
+          "date": "12 DEC 2026",
+          "mark": "6.43",
+          "place": "2.",
+          "performance_score": 838,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Jannes KÖNIG",
+          "country": "GER",
+          "date": "12 DEC 2026",
+          "mark": "6.34",
+          "place": "3.",
+          "performance_score": 818,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        }
+      ],
+      "results_count": 3,
+      "total_results_count": 3,
+      "best_mark": 6.7,
+      "avg_mark": 6.49,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": false,
+      "is_tour_or_major": false
     },
     {
       "wa_id": 7246588,
@@ -73307,6 +73434,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-29T11:55:11.793847",
+  "updated_at": "2026-12-29T12:01:10.217284",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
