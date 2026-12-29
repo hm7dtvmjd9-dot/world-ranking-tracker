@@ -1354,11 +1354,17 @@ const NextSessionModule = (() => {
     }
   }
 
-  // ================= C. DLV BIOMECHANIK (EHAMMER VS LUKA) & 87x 1080 SPRINTS =================
+  let vbtResChartInst = null;
+  let vbtZulChartInst = null;
+
+  // ================= C. DLV BIOMECHANIK (EHAMMER VS LUKA) & 1080 VBT SPRINTS =================
   function setDlvSubTab(tab) {
     dlvSubTab = tab;
     const card = document.getElementById('dlvAnd1080MasterCard');
     if (card) card.innerHTML = renderDlvAnd1080InnerHtml();
+    if (tab === 'sprint1080') {
+      requestAnimationFrame(() => render1080VbtCharts());
+    }
   }
 
   function setEhammerCompareJump(jumpKey) {
@@ -1371,6 +1377,216 @@ const NextSessionModule = (() => {
     filter1080Query = val || '';
     const card = document.getElementById('dlvAnd1080MasterCard');
     if (card) card.innerHTML = renderDlvAnd1080InnerHtml();
+    if (dlvSubTab === 'sprint1080') {
+      requestAnimationFrame(() => render1080VbtCharts());
+    }
+  }
+
+  function render1080VbtCharts() {
+    if (typeof Chart === 'undefined' || !dlv1080Bundle?.vbt_profile) return;
+    const vbt = dlv1080Bundle.vbt_profile;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'olympic-light';
+    const gridCol = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(148,163,184,0.14)';
+    const tickCol = isLight ? '#475569' : '#94a3b8';
+
+    // 1) Resisted Sprint Load-Velocity Scatter + Regression Line
+    const cRes = document.getElementById('chart1080VbtResisted');
+    if (cRes) {
+      if (vbtResChartInst) vbtResChartInst.destroy();
+      const isoPts = (vbt.resisted_points || []).filter(p => p.mode === 'Isotonic').map(p => ({ x: p.load_kg, y: p.v_ms, meta: p }));
+      const nfwPts = (vbt.resisted_points || []).filter(p => p.mode === 'NFW').map(p => ({ x: p.load_kg, y: p.v_ms, meta: p }));
+      const alkPts = (vbt.anlaufkontrolle_points || []).map(p => ({ x: p.load_kg, y: p.v_ms, meta: p }));
+      const reg = vbt.regression_combined;
+      const isoReg = vbt.regression_isotonic;
+      const regLine = reg ? [
+        { x: 0, y: Number(reg.v0_ms.toFixed(2)) },
+        { x: 16, y: Number((reg.v0_ms + reg.slope_ms_per_kg * 16).toFixed(2)) }
+      ] : [];
+      const isoLine = isoReg ? [
+        { x: 0, y: Number(isoReg.v0_ms.toFixed(2)) },
+        { x: 16, y: Number((isoReg.v0_ms + isoReg.slope_ms_per_kg * 16).toFixed(2)) }
+      ] : [];
+
+      vbtResChartInst = new Chart(cRes, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: `Isotonic All-Out (${isoPts.length})`,
+              data: isoPts,
+              backgroundColor: 'rgba(34, 211, 238, 0.85)',
+              borderColor: '#06b6d4',
+              pointRadius: 5,
+              pointHoverRadius: 7
+            },
+            {
+              label: `NFW All-Out (${nfwPts.length})`,
+              data: nfwPts,
+              backgroundColor: 'rgba(251, 191, 36, 0.85)',
+              borderColor: '#f59e0b',
+              pointRadius: 5,
+              pointHoverRadius: 7
+            },
+            {
+              label: `Anlaufkontrolle 28.01. (${alkPts.length})`,
+              data: alkPts,
+              backgroundColor: 'rgba(52, 211, 153, 0.95)',
+              borderColor: '#10b981',
+              pointStyle: 'triangle',
+              pointRadius: 7,
+              pointHoverRadius: 9
+            },
+            {
+              label: reg ? `L-V Gerade Gesamt (V0=${reg.v0_ms.toFixed(2)} • R²=${reg.r2.toFixed(2)})` : 'L-V Gerade',
+              type: 'line',
+              data: regLine,
+              borderColor: '#f43f5e',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              fill: false,
+              tension: 0
+            },
+            {
+              label: isoReg ? `L-V Isotonic (R²=${isoReg.r2.toFixed(2)})` : 'Isotonic',
+              type: 'line',
+              data: isoLine,
+              borderColor: 'rgba(34, 211, 238, 0.65)',
+              borderWidth: 1.6,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+              tension: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: tickCol, font: { size: 10, family: 'Manrope, monospace' }, boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const m = ctx.raw?.meta;
+                  if (!m) return `${ctx.dataset.label}: ${ctx.raw.x} kg → ${ctx.raw.y} m/s`;
+                  return `${m.folder} · ${m.load_kg} kg ${m.mode}: ${m.v_ms} m/s (${m.dist_m}m${m.p_max_W ? `, ${m.p_max_W} W` : ''})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: '1080 Widerstand / Last (kg)', color: tickCol, font: { size: 10, weight: 'bold' } },
+              min: 0,
+              max: 16,
+              grid: { color: gridCol },
+              ticks: { color: tickCol }
+            },
+            y: {
+              title: { display: true, text: 'Peak-Geschwindigkeit (m/s)', color: tickCol, font: { size: 10, weight: 'bold' } },
+              min: 5.5,
+              max: 11.2,
+              grid: { color: gridCol },
+              ticks: { color: tickCol }
+            }
+          }
+        }
+      });
+    }
+
+    // 2) Assisted Overspeed (ZUL) Scatter Plot: Speed-Limit vs Achieved Vmax
+    const cZul = document.getElementById('chart1080VbtAssisted');
+    if (cZul) {
+      if (vbtZulChartInst) vbtZulChartInst.destroy();
+      const zAll = vbt.assisted_points || [];
+      const z3 = zAll.filter(p => p.load_kg <= 3.1).map(p => ({ x: p.spd_limit_ms, y: p.v_ms, meta: p }));
+      const z35 = zAll.filter(p => p.load_kg > 3.1 && p.load_kg < 3.8).map(p => ({ x: p.spd_limit_ms, y: p.v_ms, meta: p }));
+      const z4 = zAll.filter(p => p.load_kg >= 3.8).map(p => ({ x: p.spd_limit_ms, y: p.v_ms, meta: p }));
+      const v0 = vbt.regression_combined?.v0_ms || 10.48;
+
+      vbtZulChartInst = new Chart(cZul, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: `ZUL 3.0 kg (~2.2 N · Optimal, n=${z3.length})`,
+              data: z3,
+              backgroundColor: 'rgba(168, 85, 247, 0.90)',
+              borderColor: '#c084fc',
+              pointRadius: 6,
+              pointHoverRadius: 8
+            },
+            {
+              label: `ZUL 3.5 kg (~8 N, n=${z35.length})`,
+              data: z35,
+              backgroundColor: 'rgba(56, 189, 248, 0.85)',
+              borderColor: '#38bdf8',
+              pointRadius: 6,
+              pointHoverRadius: 8
+            },
+            {
+              label: `ZUL 4.0 kg (~8.6 N · schwer, n=${z4.length})`,
+              data: z4,
+              backgroundColor: 'rgba(244, 63, 94, 0.85)',
+              borderColor: '#fb7185',
+              pointStyle: 'rectRot',
+              pointRadius: 6,
+              pointHoverRadius: 8
+            },
+            {
+              label: `Sweet Spot +6% (${(v0 * 1.06).toFixed(2)} m/s)`,
+              type: 'line',
+              data: [{ x: 11.1, y: Number((v0 * 1.06).toFixed(2)) }, { x: 12.0, y: Number((v0 * 1.06).toFixed(2)) }],
+              borderColor: '#10b981',
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0
+            },
+            {
+              label: `Freies V0 (${v0.toFixed(2)} m/s)`,
+              type: 'line',
+              data: [{ x: 11.1, y: Number(v0.toFixed(2)) }, { x: 12.0, y: Number(v0.toFixed(2)) }],
+              borderColor: 'rgba(148, 163, 184, 0.6)',
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: tickCol, font: { size: 10, family: 'Manrope, monospace' }, boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const m = ctx.raw?.meta;
+                  if (!m) return ctx.dataset.label;
+                  return `${m.folder} · ${m.load_kg} kg @ Lim ${m.spd_limit_ms}: ${m.v_ms} m/s (+${m.overspeed_pct}% über V0 · Zug ${m.f_mean_N} N)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: '1080 Speed-Limit (m/s)', color: tickCol, font: { size: 10, weight: 'bold' } },
+              min: 11.1,
+              max: 12.0,
+              grid: { color: gridCol },
+              ticks: { color: tickCol }
+            },
+            y: {
+              title: { display: true, text: 'Erreichte Vmax (m/s)', color: tickCol, font: { size: 10, weight: 'bold' } },
+              min: 10.3,
+              max: 11.4,
+              grid: { color: gridCol },
+              ticks: { color: tickCol }
+            }
+          }
+        }
+      });
+    }
   }
 
   function renderDlvAnd1080InnerHtml() {
@@ -1594,7 +1810,54 @@ const NextSessionModule = (() => {
       ` : ''}
 
       ${dlvSubTab === 'sprint1080' ? `
-        <div class="space-y-2.5">
+        <div class="space-y-4">
+          ${bundle.vbt_profile ? (() => {
+            const vbt = bundle.vbt_profile;
+            const reg = vbt.regression_combined || {};
+            const sw = vbt.assisted_sweet_spot || {};
+            return `
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+              <!-- Chart 1: Resisted Load-Velocity Profile -->
+              <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-black text-cyan-300 font-mono uppercase">📈 Sprint Load–Velocity Profil (VBT Wolkendiagramm)</div>
+                    <div class="text-[10px] text-slate-400 font-mono">n = ${reg.n || 0} reine All-Out Sprints · v(L) = ${reg.v0_ms?.toFixed(2)} ${reg.slope_ms_per_kg?.toFixed(3)}·L · <b>R² = ${reg.r2?.toFixed(2)}</b></div>
+                  </div>
+                  <div class="flex gap-1.5 text-[10px] font-mono">
+                    <span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-200 font-bold">V0: ${reg.v0_ms?.toFixed(2)} m/s</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-700 text-amber-200 font-bold">L0: ${reg.l0_kg} kg</span>
+                  </div>
+                </div>
+                <div style="height:245px;position:relative"><canvas id="chart1080VbtResisted"></canvas></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono">
+                  ${(vbt.vdec_zones || []).map(z => `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-1.5">
+                      <div class="text-cyan-300 font-black">${z.vdec_pct}% Vdec → ${z.target_v_ms} m/s</div>
+                      <div class="text-white font-bold">Iso ~${z.load_iso_kg} kg · NFW ~${z.load_nfw_kg} kg</div>
+                      <div class="text-[9px] text-slate-400">${z.dist_rec}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Chart 2: Assisted Overspeed (ZUL) Profile -->
+              <div class="bg-slate-950/90 border border-purple-500/30 rounded-xl p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-black text-purple-300 font-mono uppercase">⚡ Assisted Overspeed Profil (ZUL · n = ${(vbt.assisted_points || []).length})</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Sweet Spot: <b>${sw.recommended_load_kg} kg @ ${sw.recommended_limit_ms} m/s</b> → <b>${sw.target_v_ms} m/s (${sw.target_overspeed_pct})</b></div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[10px] font-mono font-bold">Peak: 11.23 m/s @ 3kg / 11.7</span>
+                </div>
+                <div style="height:245px;position:relative"><canvas id="chart1080VbtAssisted"></canvas></div>
+                <div class="text-[10.5px] font-mono text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg p-2">
+                  🎯 <b>VBT-Steuerung ZUL:</b> ${sw.caution_note || ''}
+                </div>
+              </div>
+            </div>`;
+          })() : ''}
+
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <input type="text" value="${filter1080Query}" oninput="NextSessionModule.on1080FilterInput(this.value)" placeholder="Suche nach Datum (z.B. 2026-11-19, 2026-11-12), ZUL, Assisted, Resisted, 12kg..." class="w-full sm:w-96 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-purple-500" />
             <span class="text-[10px] font-mono text-purple-300">🎯 Primärwert = <b>1080 Konsole (1 Dez.)</b> • Darunter App Step-Peak &amp; Raw • Neueste Läufe oben</span>

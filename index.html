@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=10.8.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=10.9.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -1675,9 +1675,14 @@
             <button onclick="resetBioTrim()" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400">↺ Voll</button>
             <span id="bioTrimReadout" class="text-slate-300 ml-1">Bereich: Vollständiges Video</span>
           </div>
-          <button id="bioAutoKeyframesBtn" onclick="runAutoKeyframeDetection()" class="px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-[11px] shadow">
-            ✨ Auto-Keyframes (1L · TD · MKF · TO · Flug · Landung)
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="bioIdealOverlayBtn" onclick="toggleBioIdealOverlay()" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/50 text-emerald-300 font-bold text-[11px]" title="Zeigt grünes Athletics.AI IDEAL-Skelett über deiner Pose (Plant / Toe-Off / Landung)">
+              🎯 IDEAL-Overlay: AUS
+            </button>
+            <button id="bioAutoKeyframesBtn" onclick="runAutoKeyframeDetection()" class="px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-[11px] shadow">
+              ✨ Auto-Keyframes (1L · TD · MKF · TO · Flug · Landung)
+            </button>
+          </div>
         </div>
         <div id="bioKeyframeJumpBar" class="hidden flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono bg-slate-950/80 border border-emerald-500/40 rounded-lg px-2.5 py-1.5"></div>
 
@@ -1753,6 +1758,9 @@
             <div id="angHipSep" class="text-[9px] text-slate-500">Norm R 64–104° • H 70–114°</div>
           </div>
         </div>
+
+        <!-- Athletics.AI 5-Phase Scorecard (0-100 Score, #1 FIX, 5 Phasen + 5-Sprünge-Referenzabgleich) -->
+        <div id="bioAthleticsAiScorecard" class="bg-slate-950/90 border border-emerald-500/35 rounded-xl p-3 space-y-2.5"></div>
 
         <!-- OSP Anlaufbahn-Panorama-Kinogramm (Durchgehendes Bahn + Grube Panorama wie DLV) -->
         <div class="space-y-1.5 bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
@@ -2608,16 +2616,16 @@
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v10.7) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v10.9) -->
   <script src="js/cloud_sync.js?v=1.2.0"></script>
-  <script src="js/next_session.js?v=9.1.0"></script>
+  <script src="js/next_session.js?v=10.9.0"></script>
   <script src="js/rankings.js?v=10.6.0"></script>
   <script src="js/analytics.js?v=9.1.0"></script>
   <script src="js/qualification.js?v=10.4.0"></script>
   <script src="js/venues.js?v=10.6.0"></script>
   <script src="js/training_plan.js?v=10.4.0"></script>
-  <script src="js/video_biomechanics.js?v=10.7.0"></script>
-  <script src="js/app.js?v=10.8.0"></script>
+  <script src="js/video_biomechanics.js?v=10.9.0"></script>
+  <script src="js/app.js?v=10.9.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">
@@ -2757,6 +2765,88 @@
       trimEndSec = videoEl?.duration || null;
       updateTrimReadout();
     };
+
+    let showIdealGhostOverlay = false;
+
+    window.toggleBioIdealOverlay = function() {
+      showIdealGhostOverlay = !showIdealGhostOverlay;
+      const btn = document.getElementById("bioIdealOverlayBtn");
+      if (btn) {
+        btn.textContent = showIdealGhostOverlay ? "🎯 IDEAL-Overlay: AN" : "🎯 IDEAL-Overlay: AUS";
+        btn.className = showIdealGhostOverlay
+          ? "px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 border border-emerald-400 font-black text-[11px]"
+          : "px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/50 text-emerald-300 font-bold text-[11px]";
+      }
+      if (videoEl && videoEl.readyState >= 2) processCurrentFrame();
+    };
+
+    function drawIdealGhostPosture(ctx, vw, vh, dirSign, midHip, midSh, pSupH, pSupK, pSupA, pSwH, pSwK, curT) {
+      if (!showIdealGhostOverlay) return;
+      const near = (k) => phaseMarks[k] && Math.abs(curT - phaseMarks[k].t) <= 0.14;
+      let mode = null;
+      if (near('TD') || near('MKF')) mode = 'PLANT';
+      else if (near('TO')) mode = 'TOE';
+      else if (near('LAND')) mode = 'LAND';
+      if (!mode) return;
+
+      const torsoLen = Math.max(40, Math.hypot(midSh.x - midHip.x, midSh.y - midHip.y));
+      const thighLen = Math.max(32, Math.hypot((pSupK.x - pSupH.x) * vw, (pSupK.y - pSupH.y) * vh));
+      const shinLen = Math.max(32, Math.hypot((pSupA.x - pSupK.x) * vw, (pSupA.y - pSupK.y) * vh));
+      const rad = (d) => (d * Math.PI) / 180;
+      const projDown = (ox, oy, len, degFwd) => ({
+        x: ox + dirSign * Math.sin(rad(degFwd)) * len,
+        y: oy + Math.cos(rad(degFwd)) * len
+      });
+      const projUp = (ox, oy, len, degFwd) => ({
+        x: ox + dirSign * Math.sin(rad(degFwd)) * len,
+        y: oy - Math.cos(rad(degFwd)) * len
+      });
+
+      let sh, kSup, aSup, kSw, aSw, labelTxt;
+      if (mode === 'PLANT') {
+        sh = projUp(midHip.x, midHip.y, torsoLen, -4.0);
+        kSup = projDown(midHip.x, midHip.y, thighLen, 30);
+        aSup = projDown(kSup.x, kSup.y, shinLen, -4);
+        kSw = projDown(midHip.x, midHip.y, thighLen, -12);
+        aSw = projDown(kSw.x, kSw.y, shinLen, -75);
+        labelTxt = "IDEAL PLANT: Knie 146° · Lean -4°";
+      } else if (mode === 'TOE') {
+        sh = projUp(midHip.x, midHip.y, torsoLen, 0);
+        kSup = projDown(midHip.x, midHip.y, thighLen, -15);
+        aSup = projDown(kSup.x, kSup.y, shinLen, -25);
+        kSw = projDown(midHip.x, midHip.y, thighLen, 78);
+        aSw = projDown(kSw.x, kSw.y, shinLen, -6);
+        labelTxt = "IDEAL TOE-OFF: Knie 170° · Hip 195° · Drive 78°";
+      } else {
+        sh = projUp(midHip.x, midHip.y, torsoLen, 14);
+        kSup = projDown(midHip.x, midHip.y, thighLen, 68);
+        aSup = projDown(kSup.x, kSup.y, shinLen, 13);
+        kSw = projDown(midHip.x, midHip.y, thighLen, 64);
+        aSw = projDown(kSw.x, kSw.y, shinLen, 10);
+        labelTxt = "IDEAL LANDUNG: Knie 125° · Heel Reach 62 cm";
+      }
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.92)";
+      ctx.fillStyle = "rgba(52, 211, 153, 0.95)";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 4]);
+      const seg = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+      seg(sh, midHip);
+      seg(midHip, kSup); seg(kSup, aSup);
+      seg(midHip, kSw); seg(kSw, aSw);
+      ctx.setLineDash([]);
+      [sh, midHip, kSup, aSup, kSw, aSw].forEach(pt => {
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.font = "700 12px Manrope, monospace";
+      const tw = ctx.measureText(labelTxt).width;
+      ctx.fillStyle = "rgba(6, 78, 59, 0.88)";
+      ctx.fillRect(vw - tw - 26, 12, tw + 16, 24);
+      ctx.fillStyle = "#6ee7b7";
+      ctx.fillText(labelTxt, vw - tw - 18, 28);
+      ctx.restore();
+    }
 
     function renderKeyframeJumpBar() {
       const bar = document.getElementById("bioKeyframeJumpBar");
@@ -3863,9 +3953,18 @@
         const dyHeadUp = (midEarNorm.y - gazePtNorm.y) * vh;
         const kopfBlickDeg = Math.atan2(dyHeadUp, Math.max(4, dxHead)) * (180 / Math.PI);
 
-        // 1. OSP Rumpfwinkel beim Absprung (>90° = Rücklage)
+        // 1. OSP Rumpfwinkel beim Absprung (>90° = Rücklage) + Athletics.AI Signed Trunk Lean (- = Rücklage, + = Vorlage)
         const backLeanRad = Math.atan2(dirSign * (midHip.x - midSh.x), Math.max(1e-5, midHip.y - midSh.y));
         const dlvRumpf = 90 + backLeanRad * (180 / Math.PI);
+        const signedTrunkLean = Number((-backLeanRad * (180 / Math.PI)).toFixed(1));
+
+        // 1b. Athletics.AI Hip Extension (180° + Streckung des Stützoberschenkels hinter die Rumpfachse; Ideal TO 188–202°)
+        const tVecX = midHip.x - midSh.x, tVecY = midHip.y - midSh.y;
+        const lVecX = (pSupK.x - pSupH.x) * vw, lVecY = (pSupK.y - pSupH.y) * vh;
+        const crossTL = dirSign * (tVecX * lVecY - tVecY * lVecX);
+        const dotTL = tVecX * lVecX + tVecY * lVecY;
+        const hipExtOffsetDeg = Math.atan2(crossTL, Math.max(1e-5, dotTL)) * (180 / Math.PI);
+        const hipExtDeg = Number((180 + hipExtOffsetDeg).toFixed(1));
 
         // 2. OSP Stemmwinkel (KSP-Projektion über mittlerer Stützfuß-Auflage vs Vertikale)
         const supFootMidPx = {
@@ -3890,6 +3989,7 @@
         const swingThighHorizDeg = (swAngRaw < -35 && supAngRaw > -25 && supAhead > swAhead + 0.02)
           ? supAngRaw
           : swAngRaw;
+        const kneeDriveDeg = Number(Math.max(0, Math.min(125, 90 + swingThighHorizDeg)).toFixed(1));
 
         let swingVelDegS = 0;
         if (fpsCfg.fpsKnown && prevSwingState && curT > prevSwingState.t && (curT - prevSwingState.t) < 0.2) {
@@ -3939,10 +4039,12 @@
         const showSwingVel = fpsCfg.fpsKnown ? applyCal('schwungbein_deg_s', swingVelDegS) : null;
         const showTakeoff = takeoffAngle !== null ? applyCal('abflugwinkel_deg', takeoffAngle) : null;
 
-        if (showSupportKnee !== null) drawAngleLabel(pSupK, vw, vh, `Stütz (${isLeftSupport ? 'L' : 'R'}): ${showSupportKnee.toFixed(0)}°`, "rgba(16,185,129,0.92)", "#020617", -64, -6);
-        drawAngleLabel(pSwK, vw, vh, `Obersch: ${showSwingThigh.toFixed(0)}°`, "rgba(56,189,248,0.92)", "#020617", 10, -6);
-        drawAngleLabel(midShNorm, vw, vh, `Rumpf: ${showRumpf.toFixed(1)}°`, "rgba(245,158,11,0.92)", "#020617", 8, -10);
+        if (showSupportKnee !== null) drawAngleLabel(pSupK, vw, vh, `KNEE ${showSupportKnee.toFixed(0)}°`, "rgba(16,185,129,0.92)", "#020617", -64, -6);
+        drawAngleLabel(pSwK, vw, vh, `DRIVE ${kneeDriveDeg.toFixed(0)}°`, "rgba(56,189,248,0.92)", "#020617", 10, -6);
+        drawAngleLabel(midShNorm, vw, vh, `LEAN ${signedTrunkLean >= 0 ? '+' : ''}${signedTrunkLean.toFixed(1)}°`, "rgba(245,158,11,0.92)", "#020617", 8, -10);
+        drawAngleLabel(midHipNorm, vw, vh, `HIP ${hipExtDeg.toFixed(0)}°`, "rgba(168,85,247,0.90)", "#ffffff", -64, 4);
         drawAngleLabel(midEarNorm, vw, vh, `Kopf: ${kopfBlickDeg >= 0 ? '+' : ''}${kopfBlickDeg.toFixed(0)}°`, kopfBlickDeg < -10 ? "rgba(244,63,94,0.92)" : "rgba(244,114,182,0.92)", "#020617", -22, -22);
+        drawIdealGhostPosture(ctx, vw, vh, dirSign, midHip, midSh, pSupH, pSupK, pSupA, pSwH, pSwK, curT);
 
         document.getElementById("angPlantAngle").textContent = `${showStemm.toFixed(1)}°`;
         document.getElementById("angTrunkTilt").textContent = `${showRumpf.toFixed(1)}°`;
@@ -3975,6 +4077,9 @@
           swingKnee: swingKnee || 0,
           kopfBlickDeg: Number(kopfBlickDeg.toFixed(1)),
           dlvRumpf,
+          signedTrunkLean,
+          hipExtDeg,
+          kneeDriveDeg,
           dlvStemm,
           swingThighHorizDeg,
           swingVelDegS,

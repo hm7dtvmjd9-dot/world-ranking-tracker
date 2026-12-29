@@ -2857,5 +2857,271 @@
         "video_meta": null
       }
     }
+  ],
+  "athletics_ai_normbereich": {
+    "pen_contact_ms": {
+      "min": 115,
+      "max": 145,
+      "unit": "ms",
+      "phase": "PEN",
+      "label": "Penultimate Contact Time"
+    },
+    "plant_knee_deg": {
+      "min": 140,
+      "max": 150,
+      "unit": "°",
+      "phase": "PLANT",
+      "label": "Plant Knee Angle"
+    },
+    "plant_trunk_lean_deg": {
+      "min": -6.0,
+      "max": -2.0,
+      "unit": "°",
+      "phase": "PLANT",
+      "label": "Plant Trunk Lean"
+    },
+    "plant_contact_ms": {
+      "min": 120,
+      "max": 145,
+      "unit": "ms",
+      "phase": "PLANT",
+      "label": "Board Contact Time"
+    },
+    "to_knee_deg": {
+      "min": 162,
+      "max": 174,
+      "unit": "°",
+      "phase": "TOE",
+      "label": "Take-Off Knee Angle"
+    },
+    "to_hip_ext_deg": {
+      "min": 188,
+      "max": 202,
+      "unit": "°",
+      "phase": "TOE",
+      "label": "Take-Off Hip Extension"
+    },
+    "to_knee_drive_deg": {
+      "min": 72,
+      "max": 90,
+      "unit": "°",
+      "phase": "TOE",
+      "label": "Swing Knee Drive"
+    },
+    "to_angle_deg": {
+      "min": 19,
+      "max": 24,
+      "unit": "°",
+      "phase": "TOE",
+      "label": "Take-Off Angle"
+    },
+    "flight_trunk_stability_deg": {
+      "min": 0,
+      "max": 7.0,
+      "unit": "°",
+      "phase": "FLIGHT",
+      "label": "Flight Trunk Stability"
+    },
+    "flight_time_s": {
+      "min": 0.72,
+      "max": 0.95,
+      "unit": "s",
+      "phase": "FLIGHT",
+      "label": "Flight Time"
+    },
+    "land_heel_reach_cm": {
+      "min": 55,
+      "max": 73,
+      "unit": "cm",
+      "phase": "LAND",
+      "label": "Landing Heel Reach"
+    },
+    "land_knee_flex_deg": {
+      "min": 115,
+      "max": 133,
+      "unit": "°",
+      "phase": "LAND",
+      "label": "Landing Knee Flexion"
+    }
+  },
+  "athletics_ai_benchmarks": [
+    {
+      "id": "aai-2026-12-09-10-49",
+      "video_match": "2026-12-09_10-49",
+      "date": "2026-12-09",
+      "label": "Athletics.AI • Stellenbosch 09.12.2026 (10:49)",
+      "direction": "LTR",
+      "overall_score": 87,
+      "phase_scores": {
+        "PEN": 99,
+        "PLANT": 71,
+        "TOE": 98,
+        "FLIGHT": 68,
+        "LAND": 100
+      },
+      "top_fix": "Fix the long board contact and the wobbly upper body in the air.",
+      "metrics": {
+        "pen_contact_ms": 146,
+        "plant_knee_deg": 155,
+        "plant_trunk_lean_deg": -6.3,
+        "plant_contact_ms": 182,
+        "to_knee_deg": 172,
+        "to_hip_ext_deg": 196,
+        "to_knee_drive_deg": 79,
+        "to_angle_deg": 25,
+        "flight_trunk_stability_deg": 15.9,
+        "flight_time_s": 0.8,
+        "land_heel_reach_cm": 55.8,
+        "land_knee_flex_deg": 123
+      }
+    },
+    {
+      "id": "aai-2026-12-14-9-38",
+      "video_match": "2026-12-14_9-38",
+      "date": "2026-12-14",
+      "label": "Athletics.AI • Stellenbosch w/ Ehammer 14.12. (09:38 • Score 84)",
+      "direction": "LTR",
+      "overall_score": 84,
+      "phase_scores": {
+        "PEN": 100,
+        "PLANT": 100,
+        "TOE": 91,
+        "FLIGHT": 80,
+        "LAND": 55
+      },
+      "top_fix": "Reach your heels out further",
+      "keyframes_s": {
+        "1L": 1.18,
+        "TD": 1.38,
+        "TO": 1.45,
+        "FLIGHT": 1.72,
+        "LAND": 2.25
+      },
+      "runup_speed_est_ms": 9.8,
+      "metrics": {
+        "pen_contact_ms": 133,
+        "plant_knee_deg": 150,
+        "plant_trunk_lean_deg": -3.3,
+        "plant_contact_ms": 133,
+        "to_knee_deg": 171,
+        "to_hip_ext_deg": 192,
+        "to_knee_drive_deg": 65,
+        "to_angle_deg": null,
+        "flight_trunk_stability_deg": 12.4,
+        "flight_time_s": 0.8,
+        "land_heel_reach_cm": 34.1,
+        "land_knee_flex_deg": 137
+      }
+    },
+    {
+      "id": "aai-2026-12-14-9-53",
+      "video_match": "2026-12-14_9-53",
+      "date": "2026-12-14",
+      "label": "Athletics.AI • Stellenbosch w/ Ehammer 14.12. (09:53 • Score 87)",
+      "direction": "LTR",
+      "overall_score": 87,
+      "phase_scores": {
+        "PEN": 100,
+        "PLANT": 84,
+        "TOE": 96,
+        "FLIGHT": 77,
+        "LAND": 71
+      },
+      "top_fix": "Steady your body in the air",
+      "keyframes_s": {
+        "1L": 1.12,
+        "TD": 1.32,
+        "TO": 1.38,
+        "FLIGHT": 1.62,
+        "LAND": 2.15
+      },
+      "runup_speed_est_ms": 10.5,
+      "metrics": {
+        "pen_contact_ms": 133,
+        "plant_knee_deg": 157,
+        "plant_trunk_lean_deg": -5.6,
+        "plant_contact_ms": 133,
+        "to_knee_deg": 171,
+        "to_hip_ext_deg": 196,
+        "to_knee_drive_deg": 77,
+        "to_angle_deg": 25,
+        "flight_trunk_stability_deg": 13.1,
+        "flight_time_s": 0.77,
+        "land_heel_reach_cm": 40.2,
+        "land_knee_flex_deg": 128
+      }
+    },
+    {
+      "id": "aai-2026-12-28-18-42",
+      "video_match": "2026-12-28_18-42",
+      "date": "2026-12-28",
+      "label": "Athletics.AI • Kalbach 15er 28.12.2026 (18:42)",
+      "direction": "RTL",
+      "overall_score": 74,
+      "phase_scores": {
+        "PEN": null,
+        "PLANT": 44,
+        "TOE": 86,
+        "FLIGHT": 67,
+        "LAND": 97
+      },
+      "top_fix": "Stay quieter in the air (17.0°) & load the plant knee more (165° -> 150°).",
+      "keyframes_s": {
+        "TD": 1.79,
+        "TO": 1.87,
+        "FLIGHT": 2.06,
+        "LAND": 2.75
+      },
+      "metrics": {
+        "pen_contact_ms": null,
+        "plant_knee_deg": 165,
+        "plant_trunk_lean_deg": -8.9,
+        "plant_contact_ms": null,
+        "to_knee_deg": 157,
+        "to_hip_ext_deg": 201,
+        "to_knee_drive_deg": 79,
+        "to_angle_deg": null,
+        "flight_trunk_stability_deg": 17.0,
+        "flight_time_s": 0.77,
+        "land_heel_reach_cm": 62.4,
+        "land_knee_flex_deg": 135
+      }
+    },
+    {
+      "id": "aai-2026-12-28-19-13",
+      "video_match": "2026-12-28_19-13",
+      "date": "2026-12-28",
+      "label": "Athletics.AI • Kalbach 15er 28.12.2026 (19:13)",
+      "direction": "RTL",
+      "overall_score": 80,
+      "phase_scores": {
+        "PEN": null,
+        "PLANT": 72,
+        "TOE": 94,
+        "FLIGHT": 61,
+        "LAND": 94
+      },
+      "top_fix": "Steady upper body in flight (16.0°) & bend plant knee slightly more (158° -> 150°).",
+      "keyframes_s": {
+        "TD": 1.59,
+        "TO": 1.73,
+        "FLIGHT": 1.89,
+        "LAND": 2.47
+      },
+      "metrics": {
+        "pen_contact_ms": null,
+        "plant_knee_deg": 158,
+        "plant_trunk_lean_deg": -6.8,
+        "plant_contact_ms": null,
+        "to_knee_deg": 167,
+        "to_hip_ext_deg": 207,
+        "to_knee_drive_deg": 78,
+        "to_angle_deg": null,
+        "flight_trunk_stability_deg": 16.0,
+        "flight_time_s": 0.7,
+        "land_heel_reach_cm": 76.0,
+        "land_knee_flex_deg": 133
+      }
+    }
   ]
 }

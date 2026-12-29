@@ -1186,7 +1186,191 @@ const VideoBiomechanicsModule = (() => {
       }
       feedbackBox.innerHTML = notes.map(n => `<div>${n}</div>`).join('');
     }
+    renderAthleticsAiScorecard(summary, phaseMarks, angleHistory);
     renderGraphicalDlvCharts(summary, bm);
+  }
+
+  // ================= ATHLETICS.AI 5-PHASE AUTO-SCORECARD & 5-JUMP REFERENCE CALIBRATION =================
+  let selectedAaiPhase = 'FLIGHT';
+  let selectedAaiBenchmarkId = 'aai-2026-12-14-9-53';
+
+  function scoreAgainstCorridor(val, min, max, penaltyPerUnit) {
+    if (val === null || val === undefined || !Number.isFinite(Number(val))) return null;
+    const v = Number(val);
+    if (v >= min && v <= max) return 100;
+    const dist = v < min ? (min - v) : (v - max);
+    return Math.max(0, Math.round(100 - dist * penaltyPerUnit));
+  }
+
+  function computeAthleticsAiScorecard(summary, phaseMarks, angleHistory) {
+    const td = phaseMarks?.TD;
+    const to = phaseMarks?.TO;
+    const land = phaseMarks?.LAND;
+    const scaleInfo = runtime.getScaleInfo ? runtime.getScaleInfo() : { fpsKnown: true, timeScale: 1 };
+
+    const plantKnee = td?.supportKnee != null ? Number(td.supportKnee.toFixed(0)) : (summary.kniewinkel_min_deg != null ? Number(summary.kniewinkel_min_deg.toFixed(0)) : null);
+    const plantLean = td?.signedTrunkLean != null
+      ? Number(td.signedTrunkLean.toFixed(1))
+      : (summary.rumpfwinkel_td_deg != null ? Number((90 - summary.rumpfwinkel_td_deg).toFixed(1)) : null);
+    const plantContact = scaleInfo.fpsKnown && summary.kontaktzeit_ms != null ? Math.round(summary.kontaktzeit_ms) : null;
+
+    const toKnee = to?.supportKnee != null ? Number(to.supportKnee.toFixed(0)) : null;
+    const toHipExt = to?.hipExtDeg != null ? Number(to.hipExtDeg.toFixed(0)) : null;
+    const toKneeDrive = to?.kneeDriveDeg != null
+      ? Number(to.kneeDriveDeg.toFixed(0))
+      : (summary.schwungbein_winkel_deg != null ? Number((90 + summary.schwungbein_winkel_deg).toFixed(0)) : null);
+    const toAngle = summary.abflugwinkel_deg != null ? Number(summary.abflugwinkel_deg.toFixed(1)) : null;
+
+    const flightTrunkStab = summary.flight_trunk_sway_deg != null ? Number(summary.flight_trunk_sway_deg.toFixed(1)) : null;
+    const flightTime = (to && land && scaleInfo.fpsKnown && land.t > to.t)
+      ? Number(((land.t - to.t) * (scaleInfo.timeScale || 1)).toFixed(2))
+      : null;
+
+    const landHeelReach = summary.landeweite_m != null ? Number((summary.landeweite_m * 100).toFixed(1)) : null;
+    const landKneeFlex = summary.lande_kniewinkel_deg != null ? Number(summary.lande_kniewinkel_deg.toFixed(0)) : null;
+
+    const metrics = {
+      plant_knee_deg: { val: plantKnee, unit: '°', ideal: '140–150°', score: scoreAgainstCorridor(plantKnee, 140, 150, 5.2), label: 'Plant Knee Angle', fix: 'Absprung-Knie beim Brettkontakt etwas aktiver laden (140–150° statt gestreckt stemmen)' },
+      plant_trunk_lean_deg: { val: plantLean, unit: '°', ideal: '-6 bis -2°', score: scoreAgainstCorridor(plantLean, -6, -2, 6.0), label: 'Plant Trunk Lean', fix: 'Rücklage beim Brettkontakt begrenzen (-6° bis -2° statt stark zurücklehnen)' },
+      plant_contact_ms: { val: plantContact, unit: 'ms', ideal: '120–145 ms', score: scoreAgainstCorridor(plantContact, 120, 145, 1.4), label: 'Board Contact Time', fix: 'Bodenkontakt am Brett verkürzen (120–145 ms)' },
+      to_knee_deg: { val: toKnee, unit: '°', ideal: '162–174°', score: scoreAgainstCorridor(toKnee, 162, 174, 4.5), label: 'Take-Off Knee Angle', fix: 'Absprungbein beim Toe-Off vollständig durchstrecken (162–174°)' },
+      to_hip_ext_deg: { val: toHipExt, unit: '°', ideal: '188–202°', score: scoreAgainstCorridor(toHipExt, 188, 202, 5.0), label: 'Hip Extension', fix: 'Hüftstreckung im Absprung sauber halten (188–202°)' },
+      to_knee_drive_deg: { val: toKneeDrive, unit: '°', ideal: '72–90°', score: scoreAgainstCorridor(toKneeDrive, 72, 90, 4.5), label: 'Swing Knee Drive', fix: 'Schwungbein-Knie höher durchziehen (72–90°)' },
+      to_angle_deg: { val: toAngle, unit: '°', ideal: '19–24°', score: scoreAgainstCorridor(toAngle, 19, 24, 6.5), label: 'Take-Off Angle', fix: 'Abflugwinkel in den 19–24°-Korridor steuern' },
+      flight_trunk_stability_deg: { val: flightTrunkStab, unit: '°', ideal: '0–7°', score: scoreAgainstCorridor(flightTrunkStab, 0, 7, 7.6), label: 'Trunk Stability (Flug)', fix: 'Oberkörper im Flug ruhiger stabilisieren (Ziel ≤ 7°, rechter Arm lang blocken!)' },
+      flight_time_s: { val: flightTime, unit: 's', ideal: '≥ 0.72 s', score: scoreAgainstCorridor(flightTime, 0.72, 1.15, 220), label: 'Flight Time', fix: 'Mehr Vertikalimpuls für ≥ 0.72 s Flugzeit erzeugen' },
+      land_heel_reach_cm: { val: landHeelReach, unit: 'cm', ideal: '55–73 cm', score: scoreAgainstCorridor(landHeelReach, 55, 73, 2.8), label: 'Heel Reach (Landung)', fix: 'Fersen bei der Landung weiter nach vorn ausfahren (55–73 cm)' },
+      land_knee_flex_deg: { val: landKneeFlex, unit: '°', ideal: '115–133°', score: scoreAgainstCorridor(landKneeFlex, 115, 133, 3.8), label: 'Knee Flexion (Landung)', fix: 'Landebeine sauber im 115–133°-Korridor abwinkeln' }
+    };
+
+    const avgScores = (keys) => {
+      const vals = keys.map(k => metrics[k]?.score).filter(s => s !== null && s !== undefined);
+      return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+    };
+
+    const phases = {
+      PEN: { key: '1L', title: '01 PEN', score: phaseMarks?.['1L'] ? 100 : null, metricKeys: [] },
+      PLANT: { key: 'TD', title: '02 PLANT', score: avgScores(['plant_knee_deg', 'plant_trunk_lean_deg', 'plant_contact_ms']), metricKeys: ['plant_knee_deg', 'plant_trunk_lean_deg', 'plant_contact_ms'] },
+      TOE: { key: 'TO', title: '03 TOE-OFF', score: avgScores(['to_knee_deg', 'to_hip_ext_deg', 'to_knee_drive_deg', 'to_angle_deg']), metricKeys: ['to_knee_deg', 'to_hip_ext_deg', 'to_knee_drive_deg', 'to_angle_deg'] },
+      FLIGHT: { key: 'FLIGHT', title: '04 FLIGHT', score: avgScores(['flight_trunk_stability_deg', 'flight_time_s']), metricKeys: ['flight_trunk_stability_deg', 'flight_time_s'] },
+      LAND: { key: 'LAND', title: '05 LAND', score: avgScores(['land_heel_reach_cm', 'land_knee_flex_deg']), metricKeys: ['land_heel_reach_cm', 'land_knee_flex_deg'] }
+    };
+
+    const validPhaseScores = Object.values(phases).map(p => p.score).filter(s => s !== null);
+    const overall = validPhaseScores.length ? Math.round(validPhaseScores.reduce((a, b) => a + b, 0) / validPhaseScores.length) : null;
+
+    // #1 FIX = lowest scoring measured metric across all phases
+    let worst = null;
+    for (const [k, m] of Object.entries(metrics)) {
+      if (m.score !== null && (worst === null || m.score < worst.score)) {
+        worst = { key: k, ...m };
+      }
+    }
+
+    return { overall, phases, metrics, topFix: worst };
+  }
+
+  function renderAthleticsAiScorecard(summary, phaseMarks, angleHistory) {
+    const box = document.getElementById('bioAthleticsAiScorecard');
+    if (!box) return;
+    const aaiBms = calibrationProfile?.athletics_ai_benchmarks || [];
+    const curFile = (runtime.getCurrentVideoName ? runtime.getCurrentVideoName() : '') || '';
+    const autoMatch = aaiBms.find(b => b.video_match && curFile.includes(b.video_match));
+    if (autoMatch) selectedAaiBenchmarkId = autoMatch.id;
+    const refBm = aaiBms.find(b => b.id === selectedAaiBenchmarkId) || aaiBms[2] || aaiBms[0] || null;
+
+    const sc = computeAthleticsAiScorecard(summary, phaseMarks, angleHistory);
+    const hasLive = sc.overall !== null;
+    const scoreTone = (s) => s === null ? 'text-slate-500 border-slate-800' : (s >= 85 ? 'text-emerald-300 border-emerald-500/60 bg-emerald-950/35' : s >= 68 ? 'text-amber-300 border-amber-500/60 bg-amber-950/35' : 'text-rose-300 border-rose-500/60 bg-rose-950/35');
+
+    const activePhaseObj = sc.phases[selectedAaiPhase] || sc.phases.FLIGHT;
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-12 h-12 rounded-full border-2 ${hasLive ? (sc.overall >= 85 ? 'border-emerald-400 text-emerald-300' : sc.overall >= 70 ? 'border-amber-400 text-amber-300' : 'border-rose-400 text-rose-300') : 'border-slate-700 text-slate-500'} flex flex-col items-center justify-center font-mono">
+            <span class="text-base font-black leading-none">${hasLive ? sc.overall : (refBm ? refBm.overall_score : '—')}</span>
+            <span class="text-[8px] text-slate-400">/100</span>
+          </div>
+          <div>
+            <div class="text-xs font-black text-white font-mono uppercase tracking-wider">⚡ Athletics.AI 5-Phasen Scorecard ${hasLive ? '(Live-Video)' : '(Referenz-Vorschau)'}</div>
+            <div class="text-[10.5px] font-mono text-slate-400">Kalibriert an deinen 5 Athletics.AI-Sprüngen (Stellenbosch &amp; Kalbach) · Parallel zu 31 DLV/OSP-Diagnostiken</div>
+          </div>
+        </div>
+        <select onchange="VideoBiomechanicsModule.selectAaiBenchmark(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-amber-200">
+          ${aaiBms.map(b => `<option value="${b.id}" ${b.id === refBm?.id ? 'selected' : ''}>${b.label}</option>`).join('')}
+        </select>
+      </div>
+
+      ${(hasLive && sc.topFix && sc.topFix.score < 95) ? `
+        <div class="px-2.5 py-1.5 rounded-lg bg-rose-950/50 border border-rose-500/45 text-[11px] font-mono text-rose-200">
+          🎯 <b>#1 FIX (Score ${sc.topFix.score}/100):</b> ${sc.topFix.fix}
+        </div>
+      ` : (refBm?.top_fix ? `
+        <div class="px-2.5 py-1.5 rounded-lg bg-amber-950/40 border border-amber-500/35 text-[11px] font-mono text-amber-200">
+          📋 <b>Referenz #1 FIX (${refBm.video_match}):</b> ${refBm.top_fix}
+        </div>
+      ` : '')}
+
+      <!-- 5 Clickable Phase Tiles (Klick springt direkt zum Keyframe!) -->
+      <div class="grid grid-cols-5 gap-1.5 font-mono text-center">
+        ${Object.entries(sc.phases).map(([pKey, p]) => {
+          const isAct = pKey === selectedAaiPhase;
+          const refS = refBm?.phase_scores?.[pKey];
+          const disp = p.score !== null ? p.score : (refS != null ? refS : '—');
+          return `
+            <button onclick="VideoBiomechanicsModule.selectAaiPhase('${pKey}')" class="p-2 rounded-xl border transition-all ${isAct ? 'ring-2 ring-cyan-400 ' : ''}${scoreTone(typeof disp === 'number' ? disp : null)}">
+              <div class="text-[9px] uppercase text-slate-400">${p.title}</div>
+              <div class="text-base font-black">${disp}</div>
+              ${(p.score !== null && refS != null) ? `<div class="text-[8.5px] text-slate-400">Ref ${refS}</div>` : `<div class="text-[8.5px] text-slate-500">${phaseMarks?.[p.key] ? `${phaseMarks[p.key].t.toFixed(2)}s` : 'Auto'}</div>`}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Selected Phase Metrics vs Ideal Corridor & Athletics.AI Reference -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono">
+        ${(activePhaseObj.metricKeys.length ? activePhaseObj.metricKeys : ['flight_trunk_stability_deg', 'plant_knee_deg', 'plant_trunk_lean_deg', 'land_heel_reach_cm']).map(mk => {
+          const m = sc.metrics[mk];
+          const refVal = refBm?.metrics?.[mk];
+          const vShow = m.val !== null ? `${m.val}${m.unit}` : '—';
+          const rShow = refVal !== null && refVal !== undefined ? `${refVal}${m.unit}` : '—';
+          const pct = m.score !== null ? m.score : 0;
+          const barCol = pct >= 85 ? 'bg-emerald-400' : pct >= 65 ? 'bg-amber-400' : 'bg-rose-400';
+          return `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 space-y-1">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="text-slate-300 font-bold">${m.label}</span>
+                <span class="font-black ${m.score === null ? 'text-slate-500' : (m.score >= 85 ? 'text-emerald-300' : m.score >= 65 ? 'text-amber-300' : 'text-rose-300')}">${vShow}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${barCol}" style="width:${m.score !== null ? pct : 0}%"></div></div>
+              <div class="flex items-center justify-between text-[9px] text-slate-400">
+                <span>Ideal: ${m.ideal}</span>
+                <span>Ref: <b class="text-amber-300">${rShow}</b></span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function selectAaiPhase(phaseKey) {
+    selectedAaiPhase = phaseKey;
+    const mapKey = { PEN: '1L', PLANT: 'TD', TOE: 'TO', FLIGHT: 'FLIGHT', LAND: 'LAND' }[phaseKey];
+    if (mapKey && window.jumpToBioKeyframe) window.jumpToBioKeyframe(mapKey);
+    const marks = runtime.getPhaseMarks ? runtime.getPhaseMarks() : {};
+    const hist = runtime.getAngleHistory ? runtime.getAngleHistory() : [];
+    const summary = computeSummaryFromState(marks, hist);
+    renderAthleticsAiScorecard(summary, marks, hist);
+  }
+
+  function selectAaiBenchmark(id) {
+    selectedAaiBenchmarkId = id;
+    const marks = runtime.getPhaseMarks ? runtime.getPhaseMarks() : {};
+    const hist = runtime.getAngleHistory ? runtime.getAngleHistory() : [];
+    const summary = computeSummaryFromState(marks, hist);
+    renderAthleticsAiScorecard(summary, marks, hist);
   }
 
   function renderGraphicalDlvCharts(summary, bm) {
@@ -2064,6 +2248,8 @@ const VideoBiomechanicsModule = (() => {
     syncVideoBioFromCloud,
     pushVideoBioToGitHub,
     runGeminiJumpAnalysis,
+    selectAaiPhase,
+    selectAaiBenchmark,
     onBenchmarkChange: (id) => {
       selectedTrialId = id;
       renderSelectedTrialHint();
