@@ -25,9 +25,9 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-const MEAL_MODEL = "gemini-2.5-flash";
-const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
-const INTERACTIONS_FALLBACK_MODEL = "gemini-helium";
+const MEAL_MODEL = "gemini-helium";
+const INTERACTION_MODEL_CHAIN = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+const SEARCH_MODEL_CHAIN = ["gemini-helium", "gemini-3.5-flash-lite"];
 
 const USDA_NUTRIENT_MAP: Record<number, string> = {
   1008: "kcal", 1003: "protein_g", 1005: "carbs_g", 1079: "fiber_g", 2000: "sugar_g",
@@ -165,47 +165,42 @@ function parseJsonSafely(rawText: string) {
   return JSON.parse(cleaned || "{}");
 }
 
-async function callGeminiStandardGenerate({
+async function callGeminiInteraction({
   model,
   apiKey,
   systemInstruction,
-  promptText,
-  imageBase64 = null,
-  mimeType = "image/jpeg",
+  inputBlocks,
   schema,
-  timeoutMs = 18000,
+  thinkingLevel = "minimal",
+  timeoutMs = 20000,
 }: {
   model: string;
   apiKey: string;
   systemInstruction: string;
-  promptText: string;
-  imageBase64?: string | null;
-  mimeType?: string;
+  inputBlocks: unknown[];
   schema: unknown;
+  thinkingLevel?: "minimal" | "low";
   timeoutMs?: number;
 }) {
-  const parts: unknown[] = [{ text: promptText }];
-  if (imageBase64) {
-    parts.push({
-      inline_data: {
-        mime_type: mimeType || "image/jpeg",
-        data: imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, ""),
-      },
-    });
-  }
   const resp = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    "https://generativelanguage.googleapis.com/v1/interactions",
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+        "Api-Revision": "2026-05-20",
+      },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0.15,
-          responseMimeType: "application/json",
-          responseSchema: schema,
-          thinkingConfig: { thinkingBudget: 0 },
+        model,
+        system_instruction: systemInstruction,
+        input: inputBlocks,
+        store: false,
+        generation_config: { thinking_level: thinkingLevel },
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema,
         },
       }),
     },
@@ -217,11 +212,8 @@ async function callGeminiStandardGenerate({
     err.status = resp.status;
     throw err;
   }
-  const json = await resp.json();
-  const txt = (json?.candidates?.[0]?.content?.parts || [])
-    .map((p: any) => p?.text || "")
-    .join("");
-  return { parsed: parseJsonSafely(txt || "{}"), model };
+  const interaction = await resp.json();
+  return { parsed: parseJsonSafely(extractInteractionText(interaction) || "{}"), model };
 }
 
 async function callGeminiDecomposer(imageBase64: string | null, mimeType: string, userNote: string) {
@@ -247,31 +239,6 @@ REGELN:
     ? `Zerlege die auf dem Foto sichtbare Mahlzeit in einzelne Zutaten (deutscher Markt, realistische Haushaltsmaße & Grammzahlen).\nNotiz des Athleten: "${userNote || "Keine Zusatznotiz"}"`
     : `Zerlege diese Beschreibung einer Mahlzeit/eines Snacks (deutscher Markt, realistische Haushaltsmaße & Grammzahlen):\n"${userNote}"`;
 
-  const errors: string[] = [];
-  // 1) Fast resilient generateContent chain: gemini-2.5-flash -> gemini-2.5-flash-lite (2-4s latency, avoids 50s spikes!)
-  for (const model of FALLBACK_MODELS) {
-    try {
-      const { parsed } = await callGeminiStandardGenerate({
-        model,
-        apiKey,
-        systemInstruction,
-        promptText,
-        imageBase64,
-        mimeType,
-        schema: MEAL_SCHEMA,
-        timeoutMs: imageBase64 ? 22000 : 14000,
-      });
-      if (parsed && Array.isArray(parsed.items)) {
-        parsed._used_model = model;
-        return parsed;
-      }
-    } catch (e: any) {
-      errors.push(String(e?.message || e));
-      await new Promise((r) => setTimeout(r, 350));
-    }
-  }
-
-  // 2) Final fallback: Gemini Helium Interactions API
   const inputBlocks: unknown[] = [{ type: "text", text: promptText }];
   if (imageBase64) {
     inputBlocks.push({
@@ -280,39 +247,39 @@ REGELN:
       data: imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, ""),
     });
   }
-  try {
-    const resp = await fetchWithTimeout(
-      "https://generativelanguage.googleapis.com/v1/interactions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-          "Api-Revision": "2026-05-20",
-        },
-        body: JSON.stringify({
-          model: INTERACTIONS_FALLBACK_MODEL,
-          system_instruction: systemInstruction,
-          input: inputBlocks,
-          store: false,
-          generation_config: { thinking_level: "minimal" },
-          response_format: { type: "text", mime_type: "application/json", schema: MEAL_SCHEMA },
-        }),
-      },
-      25000
-    );
-    if (resp.ok) {
-      const interaction = await resp.json();
-      const parsed = parseJsonSafely(extractInteractionText(interaction) || "{}");
-      parsed._used_model = INTERACTIONS_FALLBACK_MODEL;
-      return parsed;
+
+  // Modern Gemini Interactions API chain: gemini-helium (with 1 fast retry) -> gemini-4-hydrogen -> gemini-3.5-flash-lite
+  const attempts: Array<{ model: string; timeoutMs: number }> = [
+    { model: "gemini-helium", timeoutMs: imageBase64 ? 22000 : 14000 },
+    { model: "gemini-helium", timeoutMs: imageBase64 ? 20000 : 13000 },
+    { model: "gemini-4-hydrogen", timeoutMs: 18000 },
+    { model: "gemini-3.5-flash-lite", timeoutMs: 14000 },
+  ];
+
+  const errors: string[] = [];
+  for (let i = 0; i < attempts.length; i++) {
+    const att = attempts[i];
+    try {
+      const { parsed, model } = await callGeminiInteraction({
+        model: att.model,
+        apiKey,
+        systemInstruction,
+        inputBlocks,
+        schema: MEAL_SCHEMA,
+        thinkingLevel: "minimal",
+        timeoutMs: att.timeoutMs,
+      });
+      if (parsed && Array.isArray(parsed.items)) {
+        parsed._used_model = model;
+        return parsed;
+      }
+    } catch (e: any) {
+      errors.push(String(e?.message || e));
+      await new Promise((r) => setTimeout(r, i === 0 ? 550 : 300));
     }
-    errors.push(`helium (${resp.status})`);
-  } catch (e: any) {
-    errors.push(String(e?.message || e));
   }
 
-  throw new Error(`Gemini aktuell überlastet — bitte in 5 Sek. erneut tippen (${errors.slice(0, 2).join(" | ").slice(0, 180)})`);
+  throw new Error(`Gemini Helium aktuell ausgelastet — bitte in 3 Sek. erneut tippen (${errors.slice(0, 2).join(" | ").slice(0, 180)})`);
 }
 
 async function analyzeSearchQueryWithGemini(rawQuery: string) {
@@ -324,19 +291,20 @@ async function analyzeSearchQueryWithGemini(rawQuery: string) {
 - de_search_queries: 2–3 kurze Suchstrings für Open Food Facts DE (z.B. für "REWE Apfelmark mit Banane" -> ["apfelmark banane", "rewe apfelmark", "apfelmark"]).
 - Falls eine Menge/Einheit im Text steht (z.B. "1 EL körniger Frischkäse"), extrahiere suggested_unit ("g"|"ml"|"TL"|"EL"|"Scheibe"|"Stück"|"Cup"|"Handvoll"|"Portion"), suggested_amount und grams_per_unit.`;
 
-  for (const model of ["gemini-2.5-flash-lite", "gemini-2.5-flash"]) {
+  for (const model of SEARCH_MODEL_CHAIN) {
     try {
-      const { parsed } = await callGeminiStandardGenerate({
+      const { parsed } = await callGeminiInteraction({
         model,
         apiKey,
         systemInstruction: sys,
-        promptText: `Suchanfrage: "${rawQuery}"`,
+        inputBlocks: [{ type: "text", text: `Suchanfrage: "${rawQuery}"` }],
         schema: SEARCH_INTENT_SCHEMA,
+        thinkingLevel: "minimal",
         timeoutMs: 6500,
       });
       if (parsed?.name_de) return parsed;
     } catch {
-      // try next model
+      // try next modern model
     }
   }
   return null;
@@ -634,14 +602,15 @@ Deno.serve(async (req) => {
       let geminiOk = false;
       if (hasGemini) {
         const gRes = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/${MEAL_MODEL}:generateContent?key=${encodeURIComponent(Deno.env.get("GEMINI_API_KEY")!)}`,
+          "https://generativelanguage.googleapis.com/v1/interactions",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: "Antworte mit OK." }] }],
-              generationConfig: { thinkingConfig: { thinkingBudget: 0 } },
-            }),
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")!,
+              "Api-Revision": "2026-05-20",
+            },
+            body: JSON.stringify({ model: MEAL_MODEL, input: "Antworte mit OK.", store: false, generation_config: { thinking_level: "minimal" } }),
           },
           8000
         ).catch(() => null);

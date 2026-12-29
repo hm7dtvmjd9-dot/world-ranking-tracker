@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./nutrition/styles.css?v=1.8.0" />
+  <link rel="stylesheet" href="./nutrition/styles.css?v=10.8.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
@@ -681,8 +681,71 @@ Body: {"log_date":"2026-12-23","scale_weight_kg":83.2,"steps":11400,"sleep_hours
     </main>
   </div>
 
+  <!-- MacroFactor-Style Long-Press Meal Edit & Copy-to-Today Sheet -->
+  <div id="mealEditModal" class="meal-edit-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mealEditTitle">
+    <div class="meal-edit-sheet">
+      <div class="card-head" style="margin-bottom:4px">
+        <span class="card-title" id="mealEditTitle">Eintrag bearbeiten</span>
+        <button class="btn-pill sm" id="closeMealEditBtn" aria-label="Schließen" style="height:28px;padding:0 10px">✕</button>
+      </div>
+      <div id="mealEditLiveMacros" style="font-size:12px;color:var(--text-secondary);padding:8px 10px;border-radius:12px;background:var(--border-subtle)"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Menge</label>
+          <input id="mealEditAmount" type="number" step="0.5" min="0.1" class="input-field" style="padding:8px 10px;font-size:14px" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Einheit</label>
+          <select id="mealEditUnit" class="select-field" style="padding:8px 10px;font-size:13px">
+            <option value="g">g</option>
+            <option value="ml">ml</option>
+            <option value="TL">TL</option>
+            <option value="EL">EL</option>
+            <option value="Scheibe">Scheibe</option>
+            <option value="Stück">Stück</option>
+            <option value="Cup">Cup</option>
+            <option value="Handvoll">Handvoll</option>
+            <option value="Portion">Portion</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Datum</label>
+          <input id="mealEditDate" type="date" class="input-field" style="padding:7px 8px;font-size:12.5px" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Uhrzeit</label>
+          <input id="mealEditTime" type="time" class="input-field" style="padding:7px 8px;font-size:12.5px" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Mahlzeit</label>
+          <select id="mealEditSlot" class="select-field" style="padding:7px 8px;font-size:12px">
+            <option value="breakfast">Frühstück</option>
+            <option value="pre_workout">Pre-WO</option>
+            <option value="lunch">Mittag</option>
+            <option value="post_workout">Post-WO</option>
+            <option value="dinner">Abend</option>
+            <option value="snack">Snack</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px">
+        <button class="btn-pill sm primary" id="mealEditSaveBtn" style="width:100%">Änderungen speichern</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <button class="btn-pill sm" id="mealEditCopyTodayBtn" style="width:100%">📋 Auf heute kopieren</button>
+          <button class="btn-pill sm" id="mealEditCopyHourBtn" style="width:100%">🍳 Ganze Stunde → Heute</button>
+        </div>
+        <button class="btn-pill sm" id="mealEditDeleteBtn" style="width:100%;color:var(--c-danger);border-color:rgba(248,113,113,0.45)">🗑 Eintrag löschen</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./nutrition/app.js?v=10.7.0"></script>
+  <script type="module" src="./nutrition/app.js?v=10.8.0"></script>
 </body>
 </html>

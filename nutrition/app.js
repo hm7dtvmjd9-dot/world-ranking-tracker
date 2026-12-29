@@ -570,14 +570,22 @@ function renderToday() {
         <div class="mf-hour-items">
           ${bucket
             .map(
-              ({ it, idx, tStr }) => `
-            <div class="mf-meal-chip">
-              <div style="min-width:0">
-                <div style="font-size:12.5px;font-weight:600"><span style="color:var(--accent);font-size:11px;margin-right:5px">${tStr}</span>${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${it.grams} g)</span></div>
+              ({ it, idx, tStr }) => {
+                const qtyTxt = it.unit && it.unit !== "g" && it.unit_amount
+                  ? `${it.unit_amount} ${it.unit} · ${it.grams} g`
+                  : `${it.grams} g`;
+                return `
+            <div class="mf-meal-chip" data-meal-idx="${idx}" data-meal-hour="${h}" title="Gedrückt halten oder ⋯ tippen zum Bearbeiten &amp; Kopieren">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:12.5px;font-weight:600"><span style="color:var(--accent);font-size:11px;margin-right:5px">${tStr}</span>${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${qtyTxt})</span></div>
                 <div class="meal-meta">${Math.round(it.kcal)} kcal · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g ${it.micro_source === "undeclared" ? '· <span style="color:var(--c-warn)">Mikros n.d.</span>' : ""}</div>
               </div>
-              <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen" style="height:26px;padding:0 8px">✕</button>
-            </div>`
+              <div class="mf-meal-actions">
+                <button class="btn-pill sm" data-edit-meal="${idx}" aria-label="Bearbeiten oder kopieren" style="height:26px;padding:0 8px">⋯</button>
+                <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen" style="height:26px;padding:0 8px">✕</button>
+              </div>
+            </div>`;
+              }
             )
             .join("")}
         </div>
@@ -586,12 +594,54 @@ function renderToday() {
     .join("");
 
   mList.querySelectorAll("[data-del-meal]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
       const list = getTodayMeals();
       list.splice(Number(btn.dataset.delMeal), 1);
       state.mealsByDate[dt] = list;
       saveLocalState({ syncNotion: true });
       renderAll();
+    });
+  });
+  mList.querySelectorAll("[data-edit-meal]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openMealEditModal(Number(btn.dataset.editMeal));
+    });
+  });
+  // MacroFactor-Style Long-Press (420ms hold without scrolling) on any meal chip
+  mList.querySelectorAll(".mf-meal-chip").forEach((chip) => {
+    let lpTimer = null;
+    let startX = 0;
+    let startY = 0;
+    const cancelLp = () => {
+      if (lpTimer) {
+        clearTimeout(lpTimer);
+        lpTimer = null;
+      }
+      chip.classList.remove("pressing");
+    };
+    chip.addEventListener("pointerdown", (ev) => {
+      if (ev.target.closest("button")) return;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      chip.classList.add("pressing");
+      lpTimer = setTimeout(() => {
+        lpTimer = null;
+        chip.classList.remove("pressing");
+        openMealEditModal(Number(chip.dataset.mealIdx));
+      }, 420);
+    });
+    chip.addEventListener("pointermove", (ev) => {
+      if (!lpTimer) return;
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) cancelLp();
+    });
+    chip.addEventListener("pointerup", cancelLp);
+    chip.addEventListener("pointercancel", cancelLp);
+    chip.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      cancelLp();
+      openMealEditModal(Number(chip.dataset.mealIdx));
     });
   });
   mList.querySelectorAll("[data-log-hour]").forEach((el) => {
@@ -600,6 +650,209 @@ function renderToday() {
       if (tInp) tInp.value = el.dataset.logHour;
       switchScreen("log");
     });
+  });
+}
+
+const EDIT_UNIT_GRAMS_FALLBACK = {
+  g: 1,
+  ml: 1,
+  TL: 5,
+  EL: 15,
+  Scheibe: 45,
+  Stück: 60,
+  Cup: 240,
+  Handvoll: 30,
+  Portion: 150,
+};
+
+function rescaleMealItem(origItem, newGrams, newUnit, newUnitAmount, gramsPerUnit) {
+  const oldGrams = Math.max(1, Number(origItem.grams) || 100);
+  const safeGrams = Math.max(1, Math.round(Number(newGrams) || oldGrams));
+  const factor = safeGrams / oldGrams;
+  const r1 = (v) => (v == null || !Number.isFinite(Number(v)) ? v : Math.round(Number(v) * factor * 10) / 10);
+  const r3 = (v) => (v == null || !Number.isFinite(Number(v)) ? v : Math.round(Number(v) * factor * 1000) / 1000);
+  const nextSnap = {};
+  if (origItem.micronutrients_snapshot && typeof origItem.micronutrients_snapshot === "object") {
+    for (const [k, v] of Object.entries(origItem.micronutrients_snapshot)) {
+      nextSnap[k] = v == null || !Number.isFinite(Number(v)) ? v : Math.round(Number(v) * factor * 100) / 100;
+    }
+  }
+  return {
+    ...origItem,
+    grams: safeGrams,
+    unit: newUnit || "g",
+    unit_amount: Number(newUnitAmount) || safeGrams,
+    grams_per_unit: Number(gramsPerUnit) || 1,
+    kcal: Math.round((Number(origItem.kcal) || 0) * factor * 10) / 10,
+    protein_g: r1(origItem.protein_g),
+    carbs_g: r1(origItem.carbs_g),
+    fat_g: r1(origItem.fat_g),
+    fiber_g: r1(origItem.fiber_g),
+    sugar_g: r1(origItem.sugar_g),
+    sat_fat_g: r1(origItem.sat_fat_g),
+    unsat_fat_g: r1(origItem.unsat_fat_g),
+    omega3_g: r3(origItem.omega3_g),
+    micronutrients_snapshot: nextSnap,
+  };
+}
+
+let activeMealEditCtx = null;
+
+function openMealEditModal(idx) {
+  const srcDate = state.selectedDate;
+  const list = state.mealsByDate[srcDate] || [];
+  const item = list[idx];
+  if (!item) return;
+
+  const modal = document.getElementById("mealEditModal");
+  if (!modal) return;
+  const origUnit = item.unit || "g";
+  const origAmount = Number(item.unit_amount) > 0 ? Number(item.unit_amount) : Number(item.grams) || 100;
+  const origGpu = Number(item.grams_per_unit) > 0
+    ? Number(item.grams_per_unit)
+    : (origUnit === "g" ? 1 : Math.max(1, (Number(item.grams) || 100) / origAmount));
+
+  activeMealEditCtx = { srcDate, idx, origItem: JSON.parse(JSON.stringify(item)), origUnit, origGpu };
+
+  document.getElementById("mealEditTitle").textContent = item.item_name || "Eintrag bearbeiten";
+  const amtEl = document.getElementById("mealEditAmount");
+  const unitEl = document.getElementById("mealEditUnit");
+  const dateEl = document.getElementById("mealEditDate");
+  const timeEl = document.getElementById("mealEditTime");
+  const slotEl = document.getElementById("mealEditSlot");
+
+  amtEl.value = String(origAmount);
+  unitEl.value = Object.prototype.hasOwnProperty.call(EDIT_UNIT_GRAMS_FALLBACK, origUnit) ? origUnit : "g";
+  dateEl.value = srcDate;
+  timeEl.value = getMealTimeStr(item);
+  slotEl.value = item.meal_slot || "lunch";
+
+  const todayIso = getLocalTodayIso();
+  const copyBtn = document.getElementById("mealEditCopyTodayBtn");
+  const copyHourBtn = document.getElementById("mealEditCopyHourBtn");
+  if (copyBtn) copyBtn.textContent = srcDate === todayIso ? "📋 Duplizieren" : "📋 Auf heute kopieren";
+  const srcHour = Math.max(0, Math.min(23, Number(getMealTimeStr(item).split(":")[0]) || 12));
+  const hourCount = list.filter((x) => (Number(getMealTimeStr(x).split(":")[0]) || 12) === srcHour).length;
+  if (copyHourBtn) {
+    copyHourBtn.textContent = srcDate === todayIso
+      ? `🍳 Alle ${hourCount} (${String(srcHour).padStart(2, "0")}h) dupl.`
+      : `🍳 Alle ${hourCount} (${String(srcHour).padStart(2, "0")}h) → Heute`;
+  }
+
+  updateMealEditPreview();
+  modal.style.display = "flex";
+}
+
+function getMealEditComputedItem() {
+  if (!activeMealEditCtx) return null;
+  const amt = Math.max(0.1, Number(document.getElementById("mealEditAmount").value) || 1);
+  const unit = document.getElementById("mealEditUnit").value || "g";
+  const gpu = unit === activeMealEditCtx.origUnit
+    ? activeMealEditCtx.origGpu
+    : (EDIT_UNIT_GRAMS_FALLBACK[unit] || 1);
+  const newGrams = Math.max(1, Math.round(amt * gpu));
+  const scaled = rescaleMealItem(activeMealEditCtx.origItem, newGrams, unit, amt, gpu);
+  scaled.logged_time = document.getElementById("mealEditTime").value || getMealTimeStr(activeMealEditCtx.origItem);
+  scaled.meal_slot = document.getElementById("mealEditSlot").value || activeMealEditCtx.origItem.meal_slot || "lunch";
+  return scaled;
+}
+
+function updateMealEditPreview() {
+  const scaled = getMealEditComputedItem();
+  const box = document.getElementById("mealEditLiveMacros");
+  if (!scaled || !box) return;
+  box.innerHTML = `<strong>${scaled.grams} g</strong> · <strong>${Math.round(scaled.kcal)} kcal</strong> · P ${scaled.protein_g} g · C ${scaled.carbs_g} g · F ${scaled.fat_g} g`;
+}
+
+function closeMealEditModal() {
+  const modal = document.getElementById("mealEditModal");
+  if (modal) modal.style.display = "none";
+  activeMealEditCtx = null;
+}
+
+function bindMealEditModalEvents() {
+  const modal = document.getElementById("mealEditModal");
+  if (!modal || modal.dataset.bound === "1") return;
+  modal.dataset.bound = "1";
+
+  document.getElementById("closeMealEditBtn")?.addEventListener("click", closeMealEditModal);
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal) closeMealEditModal();
+  });
+  document.getElementById("mealEditAmount")?.addEventListener("input", updateMealEditPreview);
+  document.getElementById("mealEditUnit")?.addEventListener("change", () => {
+    const u = document.getElementById("mealEditUnit").value;
+    const amtEl = document.getElementById("mealEditAmount");
+    if (activeMealEditCtx) {
+      const gpu = u === activeMealEditCtx.origUnit ? activeMealEditCtx.origGpu : (EDIT_UNIT_GRAMS_FALLBACK[u] || 1);
+      const approxAmt = u === "g" || u === "ml"
+        ? Math.round(activeMealEditCtx.origItem.grams || 100)
+        : Math.max(0.5, Math.round(((activeMealEditCtx.origItem.grams || 100) / gpu) * 2) / 2);
+      amtEl.value = String(approxAmt);
+    }
+    updateMealEditPreview();
+  });
+
+  document.getElementById("mealEditSaveBtn")?.addEventListener("click", () => {
+    if (!activeMealEditCtx) return;
+    const updated = getMealEditComputedItem();
+    const targetDate = document.getElementById("mealEditDate").value || activeMealEditCtx.srcDate;
+    const { srcDate, idx } = activeMealEditCtx;
+
+    if (targetDate === srcDate) {
+      state.mealsByDate[srcDate][idx] = updated;
+    } else {
+      state.mealsByDate[srcDate].splice(idx, 1);
+      if (!state.mealsByDate[targetDate]) state.mealsByDate[targetDate] = [];
+      state.mealsByDate[targetDate].push(updated);
+      scheduleAutoNotionNutritionPush(srcDate);
+      state.selectedDate = targetDate;
+    }
+    closeMealEditModal();
+    saveLocalState({ syncNotion: true });
+    renderAll();
+    showToast(targetDate === srcDate ? "Eintrag aktualisiert." : `Eintrag auf ${targetDate} verschoben.`);
+  });
+
+  document.getElementById("mealEditCopyTodayBtn")?.addEventListener("click", () => {
+    if (!activeMealEditCtx) return;
+    const copy = getMealEditComputedItem();
+    const todayIso = getLocalTodayIso();
+    if (!state.mealsByDate[todayIso]) state.mealsByDate[todayIso] = [];
+    state.mealsByDate[todayIso].push(copy);
+    state.selectedDate = todayIso;
+    closeMealEditModal();
+    saveLocalState({ syncNotion: true });
+    renderAll();
+    showToast(`„${copy.item_name}“ auf heute (${todayIso}) kopiert.`);
+  });
+
+  document.getElementById("mealEditCopyHourBtn")?.addEventListener("click", () => {
+    if (!activeMealEditCtx) return;
+    const { srcDate, origItem } = activeMealEditCtx;
+    const srcHour = Math.max(0, Math.min(23, Number(getMealTimeStr(origItem).split(":")[0]) || 12));
+    const srcList = state.mealsByDate[srcDate] || [];
+    const matching = srcList.filter((x) => (Number(getMealTimeStr(x).split(":")[0]) || 12) === srcHour);
+    const todayIso = getLocalTodayIso();
+    if (!state.mealsByDate[todayIso]) state.mealsByDate[todayIso] = [];
+    matching.forEach((m) => {
+      state.mealsByDate[todayIso].push(JSON.parse(JSON.stringify(m)));
+    });
+    state.selectedDate = todayIso;
+    closeMealEditModal();
+    saveLocalState({ syncNotion: true });
+    renderAll();
+    showToast(`${matching.length} Einträge (${String(srcHour).padStart(2, "0")}:00) auf heute kopiert.`);
+  });
+
+  document.getElementById("mealEditDeleteBtn")?.addEventListener("click", () => {
+    if (!activeMealEditCtx) return;
+    const { srcDate, idx } = activeMealEditCtx;
+    state.mealsByDate[srcDate].splice(idx, 1);
+    closeMealEditModal();
+    saveLocalState({ syncNotion: true });
+    renderAll();
+    showToast("Eintrag entfernt.");
   });
 }
 
@@ -2234,6 +2487,7 @@ async function init() {
   document.getElementById("loadTierSelect").value = state.loadTier;
 
   wireEvents();
+  bindMealEditModalEvents();
   const reqScreen = new URLSearchParams(window.location.search).get("screen");
   if (reqScreen) switchScreen(reqScreen);
   renderAll();

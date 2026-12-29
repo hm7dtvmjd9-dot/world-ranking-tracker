@@ -25,9 +25,13 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-const JUMP_MODEL = "gemini-2.5-flash";
-const JUMP_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
-const JUMP_INTERACTIONS_FALLBACK = "gemini-helium";
+const JUMP_MODEL = "gemini-helium";
+const JUMP_INTERACTION_CHAIN = [
+  { model: "gemini-helium", thinking_level: "minimal", timeoutMs: 26000 },
+  { model: "gemini-helium", thinking_level: "minimal", timeoutMs: 24000 },
+  { model: "gemini-4-hydrogen", thinking_level: "minimal", timeoutMs: 22000 },
+  { model: "gemini-3.5-flash-lite", thinking_level: "minimal", timeoutMs: 18000 },
+];
 
 const JUMP_ANALYSIS_SCHEMA = {
   type: "object",
@@ -194,64 +198,15 @@ Antworte ausschließlich auf Deutsch in validem JSON gemäß Schema.`;
       }
     }
 
-    // Fast resilient model chain: gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-helium
+    // Modern Gemini Interactions API chain: gemini-helium (with 1 fast retry) -> gemini-4-hydrogen -> gemini-3.5-flash-lite
     let analysis: any = null;
     let usedModel = JUMP_MODEL;
     const errors: string[] = [];
 
-    const stdParts: unknown[] = [{ text: promptText }];
-    for (const fr of frames) {
-      if (fr?.image_base64) {
-        stdParts.push({ text: `Frame ${fr.phase || "SAMPLE"} (t=${fr.t_s ?? "?"}s):` });
-        stdParts.push({
-          inline_data: {
-            mime_type: "image/jpeg",
-            data: String(fr.image_base64).replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, ""),
-          },
-        });
-      }
-    }
-
-    for (const m of JUMP_FALLBACK_MODELS) {
-      const ctrl = new AbortController();
-      const tmr = setTimeout(() => ctrl.abort(), 28000);
-      try {
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            signal: ctrl.signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: "user", parts: stdParts }],
-              generationConfig: {
-                temperature: 0.2,
-                responseMimeType: "application/json",
-                responseSchema: JUMP_ANALYSIS_SCHEMA,
-                thinkingConfig: { thinkingBudget: 0 },
-              },
-            }),
-          }
-        );
-        if (resp.ok) {
-          const j = await resp.json();
-          const txt = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || "").join("");
-          analysis = parseJsonSafely(txt || "{}");
-          usedModel = m;
-          break;
-        }
-        errors.push(`${m} (${resp.status})`);
-      } catch (e: any) {
-        errors.push(`${m}: ${String(e?.message || e)}`);
-      } finally {
-        clearTimeout(tmr);
-      }
-    }
-
-    if (!analysis) {
+    for (let i = 0; i < JUMP_INTERACTION_CHAIN.length; i++) {
+      const cfg = JUMP_INTERACTION_CHAIN[i];
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
+      const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
       try {
         const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
           method: "POST",
@@ -262,11 +217,11 @@ Antworte ausschließlich auf Deutsch in validem JSON gemäß Schema.`;
             "Api-Revision": "2026-05-20",
           },
           body: JSON.stringify({
-            model: JUMP_INTERACTIONS_FALLBACK,
+            model: cfg.model,
             system_instruction: systemInstruction,
             input: inputBlocks,
             store: false,
-            generation_config: { thinking_level: "minimal" },
+            generation_config: { thinking_level: cfg.thinking_level },
             response_format: {
               type: "text",
               mime_type: "application/json",
@@ -277,19 +232,20 @@ Antworte ausschließlich auf Deutsch in validem JSON gemäß Schema.`;
         if (resp.ok) {
           const interaction = await resp.json();
           analysis = parseJsonSafely(extractInteractionText(interaction) || "{}");
-          usedModel = JUMP_INTERACTIONS_FALLBACK;
-        } else {
-          errors.push(`helium (${resp.status})`);
+          usedModel = cfg.model;
+          break;
         }
+        errors.push(`${cfg.model} (${resp.status})`);
       } catch (e: any) {
-        errors.push(`helium: ${String(e?.message || e)}`);
+        errors.push(`${cfg.model}: ${String(e?.message || e)}`);
       } finally {
         clearTimeout(timer);
       }
+      await new Promise((r) => setTimeout(r, i === 0 ? 550 : 300));
     }
 
     if (!analysis) {
-      return jsonResponse({ error: `Gemini API aktuell überlastet — bitte kurz erneut versuchen (${errors.join(" | ").slice(0, 220)})` }, 502);
+      return jsonResponse({ error: `Gemini Helium aktuell überlastet — bitte kurz erneut versuchen (${errors.join(" | ").slice(0, 220)})` }, 502);
     }
 
     return jsonResponse({
