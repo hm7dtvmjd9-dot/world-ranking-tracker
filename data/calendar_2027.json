@@ -153780,6 +153780,7 @@
       "lukaHistory": [],
       "topHistoricalMarks": [
         7.88,
+        7.87,
         7.87
       ],
       "websiteUrl": null,
@@ -153831,6 +153832,77 @@
         "High Jump"
       ],
       "historicalEditions": [
+        {
+          "date": "2026-12-20",
+          "year": 2026,
+          "name": "V.P. Kuts Memorial, Znamenskikh Arena, Moskva (RUS)",
+          "category": "F",
+          "best_mark": 7.87,
+          "marks_over_8m": 0,
+          "luka_mark": null,
+          "top_results": [
+            {
+              "athlete": "Ilya TELKUNOV",
+              "country": "RUS",
+              "date": "20 DEC 2026",
+              "mark": "7.87",
+              "place": "1.",
+              "performance_score": 1152,
+              "round": "Final",
+              "remark": "",
+              "wind": null
+            },
+            {
+              "athlete": "Danil CHECHELA",
+              "country": "RUS",
+              "date": "20 DEC 2026",
+              "mark": "7.74",
+              "place": "2.",
+              "performance_score": 1123,
+              "round": "Final",
+              "remark": "",
+              "wind": null
+            },
+            {
+              "athlete": "Artemiy KOLENCHENKO",
+              "country": "RUS",
+              "date": "20 DEC 2026",
+              "mark": "7.72",
+              "place": "3.",
+              "performance_score": 1119,
+              "round": "Final",
+              "remark": "",
+              "wind": null
+            },
+            {
+              "athlete": "Yuriy OZHGIBESOV",
+              "country": "RUS",
+              "date": "20 DEC 2026",
+              "mark": "7.70",
+              "place": "4.",
+              "performance_score": 1115,
+              "round": "Final",
+              "remark": "",
+              "wind": null
+            },
+            {
+              "athlete": "Kirill LARKIN",
+              "country": "RUS",
+              "date": "20 DEC 2026",
+              "mark": "7.56",
+              "place": "5.",
+              "performance_score": 1084,
+              "round": "Final",
+              "remark": "",
+              "wind": null
+            }
+          ],
+          "top3": [
+            "Ilya TELKUNOV (RUS) 7.87m",
+            "Danil CHECHELA (RUS) 7.74m",
+            "Artemiy KOLENCHENKO (RUS) 7.72m"
+          ]
+        },
         {
           "date": "2024-06-06",
           "year": 2024,

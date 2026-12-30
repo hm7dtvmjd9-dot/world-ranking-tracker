@@ -1,8 +1,286 @@
 {
   "event": "Men's Long Jump",
-  "total_competitions": 1032,
+  "total_competitions": 1033,
   "separated_by_year": true,
   "competitions": [
+    {
+      "wa_id": 7244751,
+      "name": "V.P. Kuts Memorial, Znamenskikh Arena, Moskva (RUS)",
+      "raw_name": "V.P. Kuts Memorial",
+      "tour": "World Athletics Master Calendar",
+      "round": "Finale",
+      "year": 2026,
+      "iso_date": "2026-12-20",
+      "category": "F",
+      "venue": "Znamenskikh Arena, Moskva (RUS)",
+      "indoor": false,
+      "dates_seen": [
+        "20 DEC 2026"
+      ],
+      "results": [
+        {
+          "athlete": "Ilya TELKUNOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.87",
+          "place": "1.",
+          "performance_score": 1152,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Danil CHECHELA",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.74",
+          "place": "2.",
+          "performance_score": 1123,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Artemiy KOLENCHENKO",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.72",
+          "place": "3.",
+          "performance_score": 1119,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Yuriy OZHGIBESOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.70",
+          "place": "4.",
+          "performance_score": 1115,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Kirill LARKIN",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.56",
+          "place": "5.",
+          "performance_score": 1084,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Artyom OZHGIBESOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.34",
+          "place": "6.",
+          "performance_score": 1036,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Mark MELNICHENKO",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.30",
+          "place": "7.",
+          "performance_score": 1027,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Vitaliy PAVLOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.17",
+          "place": "8.",
+          "performance_score": 999,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Ivan BELOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "7.02",
+          "place": "9.",
+          "performance_score": 966,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Ilya ZVONIKOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.96",
+          "place": "10.",
+          "performance_score": 953,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Maksim SOGRIN",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.90",
+          "place": "11.",
+          "performance_score": 940,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Roman TKACH",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.88",
+          "place": "12.",
+          "performance_score": 936,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Sergey SOLOVEY",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.76",
+          "place": "13.",
+          "performance_score": 910,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Anton DRUZHAYEV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.66",
+          "place": "14.",
+          "performance_score": 888,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Kiril CHUDOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.62",
+          "place": "15.",
+          "performance_score": 879,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Vladislav TETERKIN",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.48",
+          "place": "16.",
+          "performance_score": 849,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Yegor STROGONOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.41",
+          "place": "17.",
+          "performance_score": 833,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Sergey CHERNOV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.41",
+          "place": "18.",
+          "performance_score": 833,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Vladislav TITOVETS",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.39",
+          "place": "19.",
+          "performance_score": 829,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Roman AYSIN",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.36",
+          "place": "20.",
+          "performance_score": 822,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Yaroslav AVDEYEV",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.30",
+          "place": "21.",
+          "performance_score": 809,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Ilya KISHKIN",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.23",
+          "place": "22.",
+          "performance_score": 794,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        },
+        {
+          "athlete": "Artyom GONCHARUK",
+          "country": "RUS",
+          "date": "20 DEC 2026",
+          "mark": "6.02",
+          "place": "23.",
+          "performance_score": 748,
+          "round": "Final",
+          "remark": "",
+          "wind": null
+        }
+      ],
+      "results_count": 23,
+      "total_results_count": 23,
+      "best_mark": 7.87,
+      "avg_mark": 6.9,
+      "marks_over_8m": 0,
+      "luka_mark": null,
+      "has_top100": true,
+      "is_tour_or_major": false
+    },
     {
       "wa_id": 7246752,
       "name": "Xmas-Cup, Helmut-Körnig-Halle, Dortmund (GER)",
@@ -73434,6 +73712,6 @@
       "is_tour_or_major": true
     }
   ],
-  "updated_at": "2026-12-29T12:01:10.217284",
+  "updated_at": "2026-12-30T23:55:30.891159",
   "filter_rule": "World Tour (OW/DF/GW/GL/A/B/C/D) + Top-100 Athlete + Siegerweite >= 7.70m (keine irrelevanten Kat. F Wettkämpfe)"
 }
