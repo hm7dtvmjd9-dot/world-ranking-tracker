@@ -53,9 +53,9 @@ function mapSupplementToNotionTag(name: string): string | null {
   if (s.includes("zink")) return "Zink";
   if (s.includes("d3") || s.includes("vit d")) return "Vit D";
   if (s.includes("kollagen") || s.includes("collagen")) return "Kollagen";
-  if (s.includes("elektrolyt")) return "Elektrolyte";
+  if (s.includes("perform") || s.includes("elektrolyt")) return "Elektrolyte";
   if (s.includes("koffein") || s.includes("caffeine")) return "Koffein";
-  if (s.includes("orthomol sport") && !s.includes("protein")) return "Multivitamin";
+  if (s.includes("orthomol sport") && !s.includes("protein") && !s.includes("perform")) return "Multivitamin";
   if (s.includes("b12")) return "B12";
   if (s.includes("probiot")) return "Probiotika";
   if (s.includes("greens") || s.includes("ag1")) return "Greens";

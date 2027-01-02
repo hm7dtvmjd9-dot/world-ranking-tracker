@@ -226,19 +226,26 @@
       "notes": "Achtung: zusammen mit Orthomol Sport (5 mg) + Nahrung ~38–42 mg nahe UL (40 mg)!"
     },
     {
-      "name": "Elektrolyte (Iso / Rapid Hydration)",
-      "brand": "Elektrolyte",
+      "name": "Orthomol Sport Perform",
+      "brand": "Orthomol",
       "default_dose_amount": 1,
-      "default_dose_unit": "Portion",
+      "default_dose_unit": "Portion (28 g / 2 Beutel)",
       "timing_slot": "pre_workout",
       "active": true,
       "sort_order": 8,
       "nutrients_per_dose": {
+        "kcal": 99,
+        "carbs_g": 21,
+        "sugar_g": 17,
         "sodium_mg": 500,
-        "potassium_mg": 200,
-        "magnesium_mg": 60
+        "potassium_mg": 300,
+        "magnesium_mg": 60,
+        "calcium_mg": 150,
+        "caffeine_mg": 50,
+        "vit_b6_mg": 4.2,
+        "vit_b12_mcg": 7.5
       },
-      "notes": "+6,43 % Recovery-Treiber in deinen 90d-Whoop-Daten!"
+      "notes": "Offizielle Werte pro Tagesportion (28 g): 99 kcal · 21 g KH (17 g Zucker) · 500 mg Na · 300 mg K · 60 mg Mg · 150 mg Ca · 50 mg Koffein · B6/B12"
     },
     {
       "name": "Orthomol Sport Protein",

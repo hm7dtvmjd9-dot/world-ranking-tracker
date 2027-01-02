@@ -104,6 +104,8 @@ function loadLocalState() {
     checklistByDate: {},
     mealsByDate: {},
     suppsByDate: {},
+    suppTimesByDate: {},
+    recentFoodHistory: [],
     customWeightsByDate: {},
     customFoods: [],
     customSupplements: [],
@@ -525,9 +527,18 @@ function renderToday() {
     ? "Defizit-Sperre aktiv (Wettkampf/Tapering)"
     : `Zielrate: ${phase.target_rate_kg_per_week} kg/Woche`;
 
-  // MacroFactor-Style Hourly Timeline (06:00 – 23:00 with time markers!)
+  // MacroFactor-Style Hourly Timeline (06:00 – 23:00 with Meals + Supplement Timestamps!)
   const meals = getTodayMeals();
-  document.getElementById("mealCountPill").textContent = `${meals.length} Einträge`;
+  const takenSupps = getTodaySupplements().filter((s) => s.taken);
+  const suppTimesMap = state.suppTimesByDate?.[dt] || {};
+  const defaultSlotTime = { morning: "08:00", pre_workout: "15:00", post_workout: "18:00", evening: "21:00" };
+  const getSuppTimeStr = (s) => {
+    const raw = suppTimesMap[s.name];
+    if (typeof raw === "string" && /^\d{2}:\d{2}/.test(raw)) return raw.slice(0, 5);
+    return defaultSlotTime[s.timing_slot] || "08:00";
+  };
+
+  document.getElementById("mealCountPill").textContent = `${meals.length} Essen · ${takenSupps.length} Supps`;
   document.getElementById("todayUndeclaredNote").textContent =
     `${agg.macros.undeclared_macro_items} Produkte ohne Mikronährstoff-Angabe`;
   const mList = document.getElementById("todayMealsList");
@@ -536,7 +547,13 @@ function renderToday() {
     const tStr = getMealTimeStr(it);
     const hr = Math.max(0, Math.min(23, Number(tStr.split(":")[0]) || 12));
     if (!byHour.has(hr)) byHour.set(hr, []);
-    byHour.get(hr).push({ it, idx, tStr });
+    byHour.get(hr).push({ kind: "meal", it, idx, tStr });
+  });
+  takenSupps.forEach((s) => {
+    const tStr = getSuppTimeStr(s);
+    const hr = Math.max(0, Math.min(23, Number(tStr.split(":")[0]) || 8));
+    if (!byHour.has(hr)) byHour.set(hr, []);
+    byHour.get(hr).push({ kind: "supp", supp: s, tStr });
   });
 
   const hoursToShow = [];
@@ -562,19 +579,40 @@ function renderToday() {
           </div>
         </div>`;
       }
-      const hourKcal = Math.round(bucket.reduce((s, b) => s + (Number(b.it.kcal) || 0), 0));
+      const hourKcal = Math.round(
+        bucket.reduce((s, b) => s + (b.kind === "meal" ? (Number(b.it.kcal) || 0) : (Number(b.supp?.nutrients_per_dose?.kcal) || 0)), 0)
+      );
       return `
       <div class="mf-hour-row has-meals">
-        <span class="mf-hour-label">${hh}<div style="font-size:9px;color:var(--text-muted);font-weight:600">${hourKcal} kcal</div></span>
+        <span class="mf-hour-label">${hh}<div style="font-size:9px;color:var(--text-muted);font-weight:600">${hourKcal > 0 ? `${hourKcal} kcal` : "💊 Supp"}</div></span>
         <span class="mf-hour-rail"><span class="mf-hour-dot"></span></span>
         <div class="mf-hour-items">
           ${bucket
-            .map(
-              ({ it, idx, tStr }) => {
-                const qtyTxt = it.unit && it.unit !== "g" && it.unit_amount
-                  ? `${it.unit_amount} ${it.unit} · ${it.grams} g`
-                  : `${it.grams} g`;
+            .map((entry) => {
+              if (entry.kind === "supp") {
+                const s = entry.supp;
+                const n = s.nutrients_per_dose || {};
+                const highlights = Object.entries(n)
+                  .slice(0, 3)
+                  .map(([k, v]) => `${k.replace(/_mg|_mcg|_g/g, "").replace("vit_", "Vit ").toUpperCase()} ${v}`)
+                  .join(" · ");
                 return `
+            <div class="mf-meal-chip" data-supp-tl-name="${s.name.replace(/"/g, "&quot;")}" style="border-left-color:#9B8CFF;background:rgba(155,140,255,0.10)" title="Tippen oder gedrückt halten um Supplement-Uhrzeit zu ändern">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:12.5px;font-weight:600"><span style="color:#c4b5fd;font-size:11px;margin-right:5px">💊 ${entry.tStr}</span>${s.name} <span style="color:var(--text-muted);font-weight:500">(${s.default_dose_amount} ${s.default_dose_unit})</span></div>
+                <div class="meal-meta">${highlights || s.brand || "Supplement"}</div>
+              </div>
+              <div class="mf-meal-actions">
+                <button class="btn-pill sm" data-edit-supp-time="${s.name.replace(/"/g, "&quot;")}" aria-label="Uhrzeit ändern" style="height:26px;padding:0 8px">🕒</button>
+                <button class="btn-pill sm" data-del-supp-tl="${s.name.replace(/"/g, "&quot;")}" aria-label="Abwählen" style="height:26px;padding:0 8px">✕</button>
+              </div>
+            </div>`;
+              }
+              const { it, idx, tStr } = entry;
+              const qtyTxt = it.unit && it.unit !== "g" && it.unit_amount
+                ? `${it.unit_amount} ${it.unit} · ${it.grams} g`
+                : `${it.grams} g`;
+              return `
             <div class="mf-meal-chip" data-meal-idx="${idx}" data-meal-hour="${h}" title="Gedrückt halten oder ⋯ tippen zum Bearbeiten &amp; Kopieren">
               <div style="min-width:0;flex:1">
                 <div style="font-size:12.5px;font-weight:600"><span style="color:var(--accent);font-size:11px;margin-right:5px">${tStr}</span>${it.item_name} <span style="color:var(--text-muted);font-weight:500">(${qtyTxt})</span></div>
@@ -585,13 +623,41 @@ function renderToday() {
                 <button class="btn-pill sm" data-del-meal="${idx}" aria-label="Entfernen" style="height:26px;padding:0 8px">✕</button>
               </div>
             </div>`;
-              }
-            )
+            })
             .join("")}
         </div>
       </div>`;
     })
     .join("");
+
+  mList.querySelectorAll("[data-edit-supp-time]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const sName = btn.dataset.editSuppTime;
+      const curT = state.suppTimesByDate?.[dt]?.[sName] || "08:00";
+      const nextT = prompt(`Einnahme-Uhrzeit für „${sName}“ (HH:MM):`, curT);
+      if (nextT && /^\d{1,2}:\d{2}$/.test(nextT.trim())) {
+        const [hh, mm] = nextT.trim().split(":");
+        const norm = `${String(Math.min(23, Math.max(0, Number(hh)))).padStart(2, "0")}:${String(Math.min(59, Math.max(0, Number(mm)))).padStart(2, "0")}`;
+        state.suppTimesByDate = state.suppTimesByDate || {};
+        state.suppTimesByDate[dt] = state.suppTimesByDate[dt] || {};
+        state.suppTimesByDate[dt][sName] = norm;
+        saveLocalState({ syncNotion: false });
+        renderAll();
+        showToast(`${sName} auf ${norm} Uhr verschoben.`);
+      }
+    });
+  });
+  mList.querySelectorAll("[data-del-supp-tl]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const sName = btn.dataset.delSuppTl;
+      state.suppsByDate[dt] = state.suppsByDate[dt] || {};
+      state.suppsByDate[dt][sName] = false;
+      saveLocalState({ syncNotion: true });
+      renderAll();
+    });
+  });
 
   mList.querySelectorAll("[data-del-meal]").forEach((btn) => {
     btn.addEventListener("click", (ev) => {
@@ -609,8 +675,8 @@ function renderToday() {
       openMealEditModal(Number(btn.dataset.editMeal));
     });
   });
-  // MacroFactor-Style Long-Press (420ms hold without scrolling) on any meal chip
-  mList.querySelectorAll(".mf-meal-chip").forEach((chip) => {
+  // MacroFactor-Style Long-Press (420ms hold without scrolling) on any meal or supplement chip
+  mList.querySelectorAll(".mf-meal-chip[data-meal-idx]").forEach((chip) => {
     let lpTimer = null;
     let startX = 0;
     let startY = 0;
@@ -1020,7 +1086,45 @@ function renderFavorites(filter = "") {
   });
 }
 
+function rememberLoggedFoodBrand(food) {
+  if (!food || !food.name || food.kcal_per_100g == null) return;
+  state.recentFoodHistory = Array.isArray(state.recentFoodHistory) ? state.recentFoodHistory : [];
+  const key = `${String(food.name).toLowerCase().trim()}|${String(food.brand || "").toLowerCase().trim()}`;
+  const existing = state.recentFoodHistory.find(
+    (f) => `${String(f.name).toLowerCase().trim()}|${String(f.brand || "").toLowerCase().trim()}` === key
+  );
+  if (existing) {
+    existing.use_count = (Number(existing.use_count) || 1) + 1;
+    existing.last_used_at = new Date().toISOString();
+  } else {
+    state.recentFoodHistory.unshift({
+      source: food.source || "recent_history",
+      external_id: food.external_id || null,
+      name: food.name,
+      brand: food.brand || "",
+      serving_default_g: food.serving_default_g || 100,
+      serving_label: food.serving_label || "100 g",
+      kcal_per_100g: food.kcal_per_100g,
+      protein_g: food.protein_g,
+      carbs_g: food.carbs_g,
+      fiber_g: food.fiber_g ?? null,
+      sugar_g: food.sugar_g ?? null,
+      fat_g: food.fat_g,
+      sat_fat_g: food.sat_fat_g ?? null,
+      unsat_fat_g: food.unsat_fat_g ?? null,
+      omega3_g: food.omega3_g ?? null,
+      micronutrients_per_100g: food.micronutrients_per_100g || {},
+      micro_completeness: food.micro_completeness || "partial",
+      use_count: 1,
+      last_used_at: new Date().toISOString(),
+    });
+  }
+  state.recentFoodHistory.sort((a, b) => (b.use_count || 1) - (a.use_count || 1));
+  if (state.recentFoodHistory.length > 60) state.recentFoodHistory = state.recentFoodHistory.slice(0, 60);
+}
+
 function logFoodItem(food, grams, confidence = 1.0, portionText = null) {
+  rememberLoggedFoodBrand(food);
   const scaled = scaleFoodToGrams(food, grams);
   const dt = state.selectedDate;
   const timeVal = document.getElementById("mealTimeInput")?.value || currentHHMM();
@@ -1242,7 +1346,13 @@ function renderMicrosAndSupps() {
       el.addEventListener("click", () => {
         const name = el.dataset.suppName;
         state.suppsByDate[dt] = state.suppsByDate[dt] || {};
-        state.suppsByDate[dt][name] = !state.suppsByDate[dt][name];
+        const nextVal = !state.suppsByDate[dt][name];
+        state.suppsByDate[dt][name] = nextVal;
+        if (nextVal) {
+          state.suppTimesByDate = state.suppTimesByDate || {};
+          state.suppTimesByDate[dt] = state.suppTimesByDate[dt] || {};
+          state.suppTimesByDate[dt][name] = currentHHMM();
+        }
         saveLocalState({ syncNotion: true });
         renderAll();
       });
@@ -1901,6 +2011,7 @@ function wireEvents() {
         image_base64: pendingPhotoBase64,
         mime_type: pendingPhotoMime,
         user_note: note,
+        recent_foods: (state.recentFoodHistory || []).slice(0, 30),
       });
       pendingReview = result;
       renderReviewPanel();
@@ -1992,6 +2103,12 @@ function wireEvents() {
       seenKeys.add(k);
       results.push({ food, tag });
     };
+
+    // 0. Personal Brand & Recent History Memory FIRST (REWE / Globus / dm / Rossmann products Luka actually used!)
+    const recentHits = (state.recentFoodHistory || []).filter(
+      (f) => f.name.toLowerCase().includes(q.toLowerCase()) || (f.brand || "").toLowerCase().includes(q.toLowerCase()) || f.external_id === q
+    );
+    recentHits.forEach((f) => addUnique(f, `⭐ Zuletzt genutzt (${f.use_count || 1}×)`));
 
     // 1. Local favorites & cached foods match
     const localHits = getAllFoods().filter(

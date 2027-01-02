@@ -45,7 +45,7 @@ const App = (() => {
 
     // Support direct deep links like index.html?tab=nutrition or index.html?tab=readiness
     const reqTab = new URLSearchParams(window.location.search).get('tab') || (window.location.hash || '').replace('#', '');
-    const validTabs = ['daily', 'readiness', 'nutrition', 'analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'];
+    const validTabs = ['daily', 'readiness', 'nutrition', 'bioclock', 'mental', 'analytics', 'rankings', 'qualification', 'venues', 'trainingplan', 'videobio'];
     state.activeTab = validTabs.includes(reqTab) ? reqTab : 'daily';
     switchTab(state.activeTab);
     updateAccountPill();
@@ -555,12 +555,21 @@ const App = (() => {
     }
   }
 
+  function toggleMobileDrawer(forceState) {
+    const drawer = document.getElementById('uMobileDrawer');
+    const backdrop = document.getElementById('uMobileDrawerBackdrop');
+    if (!drawer) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+    drawer.classList.toggle('open', nextOpen);
+    if (backdrop) backdrop.classList.toggle('open', nextOpen);
+  }
+
   function switchTab(tabId) {
     state.activeTab = tabId;
+    toggleMobileDrawer(false);
 
-    // Desktop tabs
-    // Unified Left Icon Rail + Mobile Bottom Dock + Legacy buttons
-    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab]').forEach(btn => {
+    // Unified Left Icon Rail + Mobile Bottom Dock + Mobile Slide-Over Drawer
+    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab], .u-drawer-item[data-tab]').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
     });
 
@@ -568,11 +577,13 @@ const App = (() => {
       daily: 'Heute',
       readiness: 'Readiness & Analyse',
       nutrition: 'Nutrition & Coach',
+      bioclock: 'Bio-Clock & RISE',
+      mental: 'Mental, Metronom & Yoga',
       analytics: 'Trainingsdaten & 1080',
       rankings: 'World Rankings',
       qualification: 'Quali-Hub',
       venues: 'Meetings & Kalender',
-      trainingplan: 'Trainingsplan',
+      trainingplan: 'Trainingsplan & VBT',
       videobio: 'Video-Bio (GPU)'
     };
     const activePill = document.getElementById('uActiveTabPill');
@@ -582,6 +593,8 @@ const App = (() => {
     const tabDaily = document.getElementById('tabContentDaily');
     const tabReadiness = document.getElementById('tabContentReadiness');
     const tabNutr = document.getElementById('tabContentNutrition');
+    const tabBioclock = document.getElementById('tabContentBioclock');
+    const tabMental = document.getElementById('tabContentMental');
     const tabNext = document.getElementById('tabContentNext');
     const tabRank = document.getElementById('tabContentRankings');
     const tabAna = document.getElementById('tabContentAnalytics');
@@ -593,6 +606,8 @@ const App = (() => {
     if (tabDaily) tabDaily.classList.toggle('hidden', tabId !== 'daily');
     if (tabReadiness) tabReadiness.classList.toggle('hidden', tabId !== 'readiness');
     if (tabNutr) tabNutr.classList.toggle('hidden', tabId !== 'nutrition');
+    if (tabBioclock) tabBioclock.classList.toggle('hidden', tabId !== 'bioclock');
+    if (tabMental) tabMental.classList.toggle('hidden', tabId !== 'mental');
     if (tabNext) tabNext.classList.toggle('hidden', tabId !== 'next');
     if (tabRank) tabRank.classList.toggle('hidden', tabId !== 'rankings');
     if (tabAna) tabAna.classList.toggle('hidden', tabId !== 'analytics');
@@ -628,6 +643,10 @@ const App = (() => {
       if (state.activeTab === 'daily' || state.activeTab === 'readiness' || state.activeTab === 'nutrition') {
         const curPreset = document.documentElement.getAttribute('data-theme') || 'olympic-dark';
         broadcastThemeToFrames(curPreset);
+      } else if (state.activeTab === 'bioclock') {
+        if (window.MindBioClockModule) MindBioClockModule.renderBioClock(state);
+      } else if (state.activeTab === 'mental') {
+        if (window.MindBioClockModule) MindBioClockModule.renderMental(state);
       } else if (state.activeTab === 'next') {
         if (window.NextSessionModule) NextSessionModule.renderTab1(state);
       } else if (state.activeTab === 'rankings') {
@@ -649,11 +668,14 @@ const App = (() => {
   }
 
   function setupNavigation() {
-    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab], .tab-btn, .mobile-dock-btn').forEach(btn => {
+    document.querySelectorAll('.u-rail-btn[data-tab], .u-mob-btn[data-tab], .u-drawer-item[data-tab], .tab-btn, .mobile-dock-btn').forEach(btn => {
       btn.onclick = () => {
         const tab = btn.getAttribute('data-tab');
         if (tab) switchTab(tab);
       };
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleMobileDrawer(false);
     });
     document.querySelectorAll('.u-theme-pill[data-set-theme]').forEach(btn => {
       btn.onclick = () => setThemePreset(btn.getAttribute('data-set-theme'));
@@ -1041,6 +1063,7 @@ const App = (() => {
     init, 
     state, 
     switchTab, 
+    toggleMobileDrawer,
     renderCurrentTab, 
     loadInitialData, 
     toggleTheme,

@@ -689,8 +689,103 @@ html[data-theme] #masterDataFreshnessBox {
   border-color: transparent;
 }
 
-/* ---------- MOBILE BOTTOM TAB BAR (EXACT PROVEN TARIN / OLYMPIC GLASS CA06CC1 SPEC) ---------- */
+/* ---------- NOTION-STYLE MOBILE SLIDE-OVER DRAWER & SLIM 5-BUTTON DOCK ---------- */
 .u-mobile-dock { display: none; }
+.u-menu-burger-btn { display: none; }
+.u-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(5, 8, 14, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.u-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.u-mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(84vw, 310px);
+  z-index: 110;
+  background: var(--u-rail);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border-right: 1px solid var(--u-border);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.42);
+  transform: translateX(-104%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  padding: calc(14px + var(--sat)) 12px calc(18px + var(--sab)) 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.u-mobile-drawer.open {
+  transform: translateX(0);
+}
+.u-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 12px 4px;
+  border-bottom: 1px solid var(--u-border-soft);
+  margin-bottom: 10px;
+}
+.u-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-card-deep);
+  color: var(--u-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.u-drawer-group-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--u-text-sub);
+  padding: 8px 10px 4px 10px;
+}
+.u-drawer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--u-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.u-drawer-item:hover {
+  background: var(--u-border-soft);
+}
+.u-drawer-item.active {
+  background: var(--u-pill-bg);
+  color: var(--u-pill-fg);
+}
+.u-drawer-icon {
+  width: 22px;
+  text-align: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
 
 @media (max-width: 767px) {
   html, body {
@@ -699,6 +794,21 @@ html[data-theme] #masterDataFreshnessBox {
   .u-sidebar { display: none !important; }
   .u-topbar, .u-main-wrap { margin-left: 0 !important; }
   .u-topbar-inner { padding: 7px 10px; gap: 6px; }
+  .u-menu-burger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--u-border);
+    background: var(--u-card-deep);
+    color: var(--u-text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
   .u-app-title { display: none; }
   .u-active-tab-pill {
     font-size: 12.5px;
@@ -722,33 +832,29 @@ html[data-theme] #masterDataFreshnessBox {
     backdrop-filter: var(--u-blur);
     -webkit-backdrop-filter: var(--u-blur);
     border-top: 1px solid var(--u-border);
-    padding: 6px 4px calc(6px + var(--sab)) 4px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    padding: 6px 8px calc(6px + var(--sab)) 8px;
     justify-content: space-around;
-    gap: 2px;
-    scrollbar-width: none;
+    gap: 6px;
   }
-  .u-mobile-dock::-webkit-scrollbar { display: none; }
   .u-mob-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 44px;
+    min-width: 54px;
     flex: 1;
-    padding: 4px 2px;
-    border-radius: 12px;
+    padding: 5px 4px;
+    border-radius: 14px;
     border: none;
     background: transparent;
     color: var(--u-text-sub);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
   }
-  .u-mob-btn svg { width: 18px; height: 18px; stroke-width: 1.9; }
+  .u-mob-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
   .u-mob-btn.active {
     color: var(--u-pill-fg);
     background: var(--u-pill-bg);

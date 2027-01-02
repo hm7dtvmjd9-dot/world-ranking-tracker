@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/unified-shell.css?v=10.9.0" />
+  <link rel="stylesheet" href="./css/unified-shell.css?v=11.0.0" />
 
   <!-- PWA Meta Tags for iOS & Safari -->
   <link rel="manifest" href="manifest.json" />
@@ -230,11 +230,17 @@
       <button data-tab="nutrition" class="u-rail-btn" data-tooltip="Nutrition, Mikros & Coach" aria-label="Nutrition & Coach">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
       </button>
+      <button data-tab="bioclock" class="u-rail-btn" data-tooltip="Bio-Clock & RISE (Biorhythmus)" aria-label="Bio-Clock & RISE">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <button data-tab="analytics" class="u-rail-btn" data-tooltip="Trainingsdaten, 1080 & DLV" aria-label="Trends, 1080 & DLV">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
       </button>
-      <button data-tab="trainingplan" class="u-rail-btn" data-tooltip="Trainingsplan" aria-label="Trainingsplan">
+      <button data-tab="trainingplan" class="u-rail-btn" data-tooltip="Trainingsplan & VBT" aria-label="Trainingsplan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </button>
+      <button data-tab="mental" class="u-rail-btn" data-tooltip="Mental, 8,18m Metronom & Yoga" aria-label="Mental, Metronom & Yoga">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M8 3l1 2M16 3l-1 2"/></svg>
       </button>
       <button data-tab="venues" class="u-rail-btn" data-tooltip="Meetings & Kalender" aria-label="Meetings & Kalender">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -255,6 +261,7 @@
   <header class="u-topbar">
     <div class="u-topbar-inner">
       <div class="u-title-wrap">
+        <button class="u-menu-burger-btn" onclick="App.toggleMobileDrawer()" aria-label="Alle Module öffnen" title="Alle Module">☰</button>
         <span class="u-app-title">Athletics Intelligence</span>
         <span id="uActiveTabPill" class="u-active-tab-pill">Heute</span>
       </div>
@@ -293,18 +300,24 @@
 
     <!-- ================= TAB 0 (DEFAULT START): HEUTE (ÜBERBLICK: WHOOP + ERNÄHRUNG + BRIEFING) ================= -->
     <div id="tabContentDaily" class="w-full">
-      <iframe id="dailyEmbedFrame" src="./daily.html?embed=1&amp;view=home&amp;v=10.11.0" class="u-embed-frame" title="Heute Überblick & Daily Briefing" allow="clipboard-write"></iframe>
+      <iframe id="dailyEmbedFrame" src="./daily.html?embed=1&amp;view=home&amp;v=11.0.0" class="u-embed-frame" title="Heute Überblick & Daily Briefing" allow="clipboard-write"></iframe>
     </div>
 
     <!-- ================= TAB 1: READINESS & ANALYSE (WHOOP, HEATMAPS, JOURNAL & 90D-TREIBER) ================= -->
     <div id="tabContentReadiness" class="hidden w-full">
-      <iframe id="readinessEmbedFrame" src="./daily.html?embed=1&view=readiness" class="u-embed-frame" title="Readiness, Whoop Heatmaps & Journal" allow="clipboard-write"></iframe>
+      <iframe id="readinessEmbedFrame" src="./daily.html?embed=1&amp;view=readiness&amp;v=11.0.0" class="u-embed-frame" title="Readiness, Whoop Heatmaps & Journal" allow="clipboard-write"></iframe>
     </div>
 
     <!-- ================= TAB 2: NUTRITION, MIKRONÄHRSTOFFE, SUPPLEMENTS & COACH ================= -->
     <div id="tabContentNutrition" class="hidden w-full">
-      <iframe id="nutritionEmbedFrame" src="./nutrition.html?embed=1&amp;v=10.8.0" class="u-embed-frame" title="Nutrition, Mikros & Adaptive TDEE Coach" allow="camera; clipboard-write"></iframe>
+      <iframe id="nutritionEmbedFrame" src="./nutrition.html?embed=1&amp;v=11.0.0" class="u-embed-frame" title="Nutrition, Mikros & Adaptive TDEE Coach" allow="camera; clipboard-write"></iframe>
     </div>
+
+    <!-- ================= TAB: BIO-CLOCK & RISE (CIRCADIANER RHYTHMUS, SCHLAFSCHULD & PEAK-TIMING) ================= -->
+    <div id="tabContentBioclock" class="hidden w-full"></div>
+
+    <!-- ================= TAB: MENTAL, 8,18m ANLAUF-METRONOM, MEDITATION & YOGA ================= -->
+    <div id="tabContentMental" class="hidden w-full"></div>
 
     <!-- ================= TAB 1 (LEGACY CONTAINER HIDDEN IN SEASON MODE) ================= -->
     <div id="tabContentNext" class="hidden space-y-4"></div>
@@ -2576,47 +2589,63 @@
     </div>
   </div>
 
-  <!-- ================= UNIFIED MOBILE BOTTOM DOCK (ALL 9 MODULES — SMOOTH SCROLL) ================= -->
-  <nav class="u-mobile-dock" aria-label="Mobile Navigation">
+  <!-- ================= NOTION-STYLE MOBILE SLIDE-OVER MODULE DRAWER ================= -->
+  <div id="uMobileDrawerBackdrop" class="u-drawer-backdrop" onclick="App.toggleMobileDrawer(false)"></div>
+  <aside id="uMobileDrawer" class="u-mobile-drawer" aria-label="Alle Module">
+    <div class="u-drawer-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="u-brand-badge" style="width:34px;height:34px;font-size:12px;margin-bottom:0">LH</span>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--u-text)">Athletics Hub</div>
+          <div style="font-size:10.5px;color:var(--u-text-sub)">Alle 11 Module</div>
+        </div>
+      </div>
+      <button class="u-drawer-close" onclick="App.toggleMobileDrawer(false)" aria-label="Menü schließen">✕</button>
+    </div>
+
+    <div class="u-drawer-group-title">Täglich &amp; Körper</div>
+    <button data-tab="daily" class="u-drawer-item active"><span class="u-drawer-icon">⚡</span><span>Heute &amp; Briefing</span></button>
+    <button data-tab="readiness" class="u-drawer-item"><span class="u-drawer-icon">💚</span><span>Readiness &amp; Whoop</span></button>
+    <button data-tab="nutrition" class="u-drawer-item"><span class="u-drawer-icon">🥗</span><span>Nutrition, Mikros &amp; Stack</span></button>
+    <button data-tab="bioclock" class="u-drawer-item"><span class="u-drawer-icon">🌙</span><span>Bio-Clock &amp; RISE</span></button>
+
+    <div class="u-drawer-group-title">Training &amp; Kopf</div>
+    <button data-tab="trainingplan" class="u-drawer-item"><span class="u-drawer-icon">📋</span><span>Trainingsplan &amp; VBT</span></button>
+    <button data-tab="analytics" class="u-drawer-item"><span class="u-drawer-icon">📈</span><span>Trainingsdaten &amp; 1080</span></button>
+    <button data-tab="videobio" class="u-drawer-item"><span class="u-drawer-icon">🎥</span><span>Video-Bio (GPU)</span></button>
+    <button data-tab="mental" class="u-drawer-item"><span class="u-drawer-icon">🧠</span><span>Mental, Metronom &amp; Yoga</span></button>
+
+    <div class="u-drawer-group-title">Wettkampf &amp; Saison</div>
+    <button data-tab="venues" class="u-drawer-item"><span class="u-drawer-icon">🏟️</span><span>Meetings &amp; Kalender</span></button>
+    <button data-tab="rankings" class="u-drawer-item"><span class="u-drawer-icon">🌍</span><span>World Rankings</span></button>
+    <button data-tab="qualification" class="u-drawer-item"><span class="u-drawer-icon">🏅</span><span>Quali-Hub (EM / WM)</span></button>
+  </aside>
+
+  <!-- ================= SLIM 5-BUTTON MOBILE BOTTOM DOCK (NOTION-STYLE) ================= -->
+  <nav class="u-mobile-dock" aria-label="Mobile Schnellnavigation">
     <button data-tab="daily" class="u-mob-btn active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       <span>Heute</span>
-    </button>
-    <button data-tab="readiness" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-      <span>Readiness</span>
     </button>
     <button data-tab="nutrition" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20a7 7 0 0 0 7-7c0-3.5-2.5-7-7-10-4.5 3-7 6.5-7 10a7 7 0 0 0 7 7z"/><path d="M12 10v10"/></svg>
       <span>Nutrition</span>
     </button>
-    <button data-tab="analytics" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
-      <span>Training</span>
-    </button>
     <button data-tab="trainingplan" class="u-mob-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg>
       <span>Plan</span>
     </button>
-    <button data-tab="venues" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
-      <span>Meetings</span>
+    <button data-tab="mental" class="u-mob-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Mental</span>
     </button>
-    <button data-tab="rankings" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>
-      <span>Ranking</span>
-    </button>
-    <button data-tab="qualification" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
-      <span>Quali</span>
-    </button>
-    <button data-tab="videobio" class="u-mob-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
-      <span>Video</span>
+    <button type="button" class="u-mob-btn" onclick="App.toggleMobileDrawer()" aria-label="Alle Module">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span>Mehr</span>
     </button>
   </nav>
 
-  <!-- Load Modular Application Logic (with Cache-Buster v10.9) -->
+  <!-- Load Modular Application Logic (with Cache-Buster v11.0) -->
   <script src="js/cloud_sync.js?v=1.2.0"></script>
   <script src="js/next_session.js?v=10.9.0"></script>
   <script src="js/rankings.js?v=10.6.0"></script>
@@ -2625,7 +2654,8 @@
   <script src="js/venues.js?v=10.6.0"></script>
   <script src="js/training_plan.js?v=10.10.0"></script>
   <script src="js/video_biomechanics.js?v=10.9.0"></script>
-  <script src="js/app.js?v=10.9.0"></script>
+  <script src="js/mind_bioclock.js?v=11.0.0"></script>
+  <script src="js/app.js?v=11.0.0"></script>
 
   <!-- Local M3 Pro GPU MediaPipe PoseLandmarker Engine (Calibrated to OSP / DLV Convention Info 1–6) -->
   <script type="module">

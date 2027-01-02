@@ -194,6 +194,11 @@ export function aggregateDayNutrition(mealItems = [], takenSupplements = [], cus
       macros.carbs_g += nv;
       pushMacroSource("carbs_g", sName, nv, "supplement", { dose: doseLabel });
     }
+    if (npd.sugar_g) {
+      const nv = Number(npd.sugar_g) * mult;
+      macros.sugar_g += nv;
+      pushMacroSource("sugar_g", sName, nv, "supplement", { dose: doseLabel });
+    }
     if (npd.omega3_epa_dha_mg) {
       const nvG = (Number(npd.omega3_epa_dha_mg) * mult) / 1000;
       macros.omega3_g += nvG;

@@ -216,21 +216,40 @@ async function callGeminiInteraction({
   return { parsed: parseJsonSafely(extractInteractionText(interaction) || "{}"), model };
 }
 
-async function callGeminiDecomposer(imageBase64: string | null, mimeType: string, userNote: string) {
+const PREFERRED_DACH_BRANDS = ["rewe", "rewe bio", "rewe beste wahl", "ja!", "globus", "dm", "dmbio", "rossmann", "enerbio", "orthomol", "vetain"];
+
+function brandPriorityScore(item: any, recentFoods: any[] = []): number {
+  const hay = `${item?.name || ""} ${item?.brand || ""}`.toLowerCase();
+  let score = 0;
+  for (const rf of recentFoods || []) {
+    const rName = String(rf?.name || "").toLowerCase();
+    const rBrand = String(rf?.brand || "").toLowerCase();
+    if (rBrand && rBrand.length >= 2 && hay.includes(rBrand)) score += 18;
+    if (rName && rName.length >= 4 && hay.includes(rName.slice(0, 12))) score += 25;
+  }
+  for (const pref of PREFERRED_DACH_BRANDS) {
+    if (hay.includes(pref)) { score += 12; break; }
+  }
+  return score;
+}
+
+async function callGeminiDecomposer(imageBase64: string | null, mimeType: string, userNote: string, recentFoods: any[] = []) {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) throw new Error("GEMINI_API_KEY secret missing in Supabase");
 
+  const recentHint = (recentFoods || []).slice(0, 18).map((f: any) => `${f.name}${f.brand ? ` (${f.brand})` : ""}`).join(", ");
   const systemInstruction = `Du bist ein präziser Lebensmittel-Analyst für einen Spitzenleichtathleten in Deutschland (Frankfurt am Main).
 REGELN:
 1. Erfinde NIEMALS Nährwerte! Deine Aufgabe ist es, die Mahlzeit sauber in einzelne Zutaten zu zerlegen, realistische Haushaltsmaße & Grammzahlen zu bestimmen und optimale Suchbegriffe für deutsche Supermarkt-Datenbanken (Open Food Facts DACH) sowie ggf. USDA zu liefern.
-2. DEUTSCHER MARKT ZUERST — Klassifikation von is_unprocessed_whole_food:
+2. DEUTSCHER MARKT & PERSÖNLICHE STAMM-SUPERMÄRKTE ZUERST:
+   - Der Athlet kauft fast immer bei **REWE (REWE Bio / Beste Wahl / ja!), Globus, dm (dmBio) und Rossmann (enerBiO)** ein!
+   ${recentHint ? `- ZULETZT HÄUFIG GELOGGTE PRODUKTE DES ATHLETEN (BEVORZUGEN, falls es passt!): ${recentHint}` : ""}
    - Setze is_unprocessed_whole_food = TRUE **NUR** für echte, unverarbeitete Naturprodukte mit weltweit identischer Zusammensetzung (z.B. frische Banane, Apfel, Ei, reine Haferflocken, Hähnchenbrust, Lachs, Kartoffel, Basmatireis, Brokkoli, Spinat, Olivenöl, Mandeln, Walnüsse, Milch).
-   - Setze is_unprocessed_whole_food = FALSE für **ALLES**, was verarbeitet, gebacken oder regional unterschiedlich ist — insbesondere Brot/Brötchen (Mischbrot, Vollkornbrot, Laugenbrötchen), Skyr, Magerquark, körniger Frischkäse, Joghurt, Apfelmark/Apfelmus, Käse, Wurst, Aufstriche, Müsli, Spekulatius, Proteinriegel, REWE/Aldi/Lidl/dm/Alnatura-Produkte! (US-Produkte wie angereichertes Brot oder Apfelmus mit Vitamin-C-Zusatz verfälschen die Werte!)
-3. de_search_queries: Liefere 2–3 kurze, treffsichere deutsche Suchbegriffe für Open Food Facts Deutschland — erst spezifisch (ohne unnötige Füllwörter), dann etwas allgemeiner. Beispiel für "REWE Apfelmark mit Banane": ["apfelmark banane", "apfelmark", "rewe bio apfelmark"]. Beispiel für "körniger Frischkäse": ["körniger frischkäse", "hüttenkäse"]. Beispiel für "Skyr": ["skyr natur", "skyr"].
+   - Setze is_unprocessed_whole_food = FALSE für **ALLES**, was verarbeitet, gebacken oder regional unterschiedlich ist — insbesondere Brot/Brötchen (Mischbrot, Vollkornbrot, Laugenbrötchen), Haferdrink, Skyr, Magerquark, körniger Frischkäse, Joghurt, Apfelmark/Apfelmus, Käse, Wurst, Aufstriche, Müsli, Spekulatius, Proteinriegel, REWE/Globus/dm/Rossmann-Produkte!
+3. de_search_queries: Liefere 2–3 kurze, treffsichere deutsche Suchbegriffe für Open Food Facts Deutschland — erst mit passender Stamm-Marke falls aus der Historie erkennbar (z.B. "rewe bio haferdrink ohne zucker", "rewe apfelmark banane"), dann allgemein ("haferdrink ungesüßt", "apfelmark banane").
 4. usda_query_en: Kurze, klare 1–3 englische Wörter OHNE Zusätze/Anreicherung (z.B. "banana raw", "oats rolled raw", "applesauce unsweetened", "cottage cheese lowfat", "rye bread").
 5. HAUSHALTSMASSE (unit, unit_amount, grams_per_unit, estimated_grams):
    - Wähle eine greifbare Einheit aus exakt dieser Liste: "g", "ml", "TL", "EL", "Scheibe", "Stück", "Cup", "Handvoll", "Portion".
-   - Nutze Haushaltsmaße immer, wenn der Athlet sie nennt oder sie im Alltag greifbarer sind (z.B. "1 EL körniger Frischkäse" -> unit="EL", unit_amount=1, grams_per_unit=25, estimated_grams=25; "2 Scheiben Mischbrot" -> unit="Scheibe", unit_amount=2, grams_per_unit=50, estimated_grams=100; "1 EL Olivenöl" -> unit="EL", unit_amount=1, grams_per_unit=10, estimated_grams=10; "250 g Skyr" -> unit="g", unit_amount=250, grams_per_unit=1, estimated_grams=250).
    - estimated_grams muss immer ungefähr unit_amount * grams_per_unit entsprechen!
 6. Bei typischen Kalorienfallen (Bratöl, Butter, Soßen, Dressing, Milch im Kaffee) füge max. 1–2 kurze followup_questions hinzu.
 7. Antworte ausschließlich mit validem JSON gemäß Schema.`;
@@ -547,7 +566,7 @@ async function searchOffDachFoods(query: string, pageSize = 8) {
     const mapped = (json?.hits || [])
       .map((p: any) => mapOffProduct(p, cleanQ))
       .filter(Boolean);
-    // Deduplicate identical name + brand + kcal rows
+    // Deduplicate identical name + brand + kcal rows, then prioritize REWE / Globus / dm / Rossmann
     const seen = new Set<string>();
     const unique: any[] = [];
     for (const m of mapped) {
@@ -555,9 +574,9 @@ async function searchOffDachFoods(query: string, pageSize = 8) {
       if (seen.has(key)) continue;
       seen.add(key);
       unique.push(m);
-      if (unique.length >= pageSize) break;
     }
-    return unique;
+    unique.sort((a, b) => brandPriorityScore(b) - brandPriorityScore(a));
+    return unique.slice(0, pageSize);
   } catch {
     return [];
   }
@@ -692,13 +711,39 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 4) AI-FIRST GERMAN-PRIORITY MEAL ANALYSIS (Foto + Notiz ODER Freitext)
-    const { image_base64 = null, mime_type = "image/jpeg", user_note = "" } = await req.json();
+    // 4) AI-FIRST GERMAN-PRIORITY MEAL ANALYSIS (Foto + Notiz ODER Freitext + Persönliches Marken-Gedächtnis)
+    const { image_base64 = null, mime_type = "image/jpeg", user_note = "", recent_foods = [] } = await req.json();
     if (!image_base64 && !String(user_note || "").trim()) {
       return jsonResponse({ error: "Bitte ein Foto aufnehmen oder eine Mahlzeit beschreiben." }, 400);
     }
 
-    const decomposed = await callGeminiDecomposer(image_base64, mime_type, user_note);
+    const recentList = Array.isArray(recent_foods) ? recent_foods : [];
+    const decomposed = await callGeminiDecomposer(image_base64, mime_type, user_note, recentList);
+
+    const findRecentHistoryMatch = (itemName: string, deQs: string[]) => {
+      if (!recentList.length) return null;
+      const tokens = `${itemName} ${(deQs || []).join(" ")}`
+        .toLowerCase()
+        .replace(/[^a-z0-9äöüß\s]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 3);
+      if (!tokens.length) return null;
+      let best: any = null;
+      let bestScore = 0;
+      for (const rf of recentList) {
+        if (!rf?.name || rf.kcal_per_100g == null) continue;
+        const rHay = `${rf.name} ${rf.brand || ""}`.toLowerCase();
+        const hits = tokens.filter((t) => rHay.includes(t)).length;
+        const ratio = hits / Math.max(1, Math.min(tokens.length, 4));
+        const freqBoost = Math.min(0.25, (Number(rf.use_count) || 1) * 0.04);
+        const sc = ratio + freqBoost;
+        if (hits >= 1 && ratio >= 0.5 && sc > bestScore) {
+          bestScore = sc;
+          best = rf;
+        }
+      }
+      return best;
+    };
 
     const resolvedItems = await Promise.all(
       (decomposed.items || []).map(async (item: DecomposedItem) => {
@@ -717,7 +762,18 @@ Deno.serve(async (req) => {
           estimated_grams: estGrams,
         };
 
-        // 1. User's own cached / favorite foods first
+        const deQueries = [
+          ...(Array.isArray(item.de_search_queries) ? item.de_search_queries : []),
+          item.name_de,
+        ];
+
+        // 0. PERSONAL BRAND & RECENT HISTORY MEMORY FIRST (REWE / Globus / dm / Rossmann products Luka actually ate!)
+        const recentHit = findRecentHistoryMatch(item.name_de, deQueries);
+        if (recentHit) {
+          return { ...baseItem, matched_food: recentHit, match_source: "recent_history", alternatives: [] };
+        }
+
+        // 1. User's own cached / favorite foods in Supabase DB
         try {
           const { data: cached } = await supabase
             .from("food_items").select("*").eq("user_id", user.id)
@@ -728,11 +784,6 @@ Deno.serve(async (req) => {
         } catch {
           // Non-fatal
         }
-
-        const deQueries = [
-          ...(Array.isArray(item.de_search_queries) ? item.de_search_queries : []),
-          item.name_de,
-        ];
 
         // 2. TRUE UNPROCESSED WHOLE FOOD -> USDA Foundation/SR (clean unfortified) first, DACH fallback
         if (item.is_unprocessed_whole_food === true) {
